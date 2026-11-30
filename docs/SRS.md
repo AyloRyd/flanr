@@ -4,10 +4,10 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.20 |
+| Version | 0.21 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
-| Date | 2026-11-26 |
+| Date | 2026-11-29 |
 | Source documents | CONCEPT.md |
 
 ## Revision history
@@ -34,6 +34,7 @@
 | 0.18 | 2026-11-21 | A. Malyshkin | Adding cities to a custom list by rules: country, regions, settlement types, population range and sorting, with a preview (FR-LIST-008, R2). Suggested rules from the cities of a list or from the Visited and Planned lists (FR-LIST-009, Later). OI-023 and OI-024 |
 | 0.19 | 2026-11-24 | A. Malyshkin | Lived-in cities are marked with a house; the population mode has a class below 5,000 people (FR-MAP-005). The map settings are a button at the top right that opens a popup, with an option to show the boundaries of all visited cities (§6.1). Satellite imagery from Sentinel-2 cloudless until Mapbox's is available (§6.3, NFR-LIC-001) |
 | 0.20 | 2026-11-26 | A. Malyshkin | The user can switch the map between the globe and a flat view (FR-MAP-002, §6.1). The criteria of the community rating are folded in the city panel (§6.1) |
+| 0.21 | 2026-11-29 | A. Malyshkin | Notes of list entries and of planned cities in plain text or Markdown, with links that open in Flanr or in the map service (FR-LIST-010, R2). Connecting the user's own AI assistant instead of a built-in chat (FR-AI-001…002, Later). OI-026 and OI-027 |
 
 ---
 
@@ -190,6 +191,7 @@ The web client does not access the database directly. All data access goes throu
 - User photos of cities with moderation (R2).
 - Places within cities (Later).
 - Affiliate travel offers (Later).
+- Connecting the user's own AI assistant (Later).
 
 ### 2.3 User classes and characteristics
 
@@ -715,7 +717,7 @@ Whether a city and its municipality are the same thing is taken from the source 
 #### FR-LIST-004 — List entries
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Lists
 
-**Description.** The user MUST be able to add any city to a custom list, remove it and reorder the entries. Each entry MAY have a note. A city MUST NOT appear twice in the same list.
+**Description.** The user MUST be able to add any city to a custom list, remove it and reorder the entries. Each entry MAY have a note, in plain text in the MVP and also in Markdown from R2 (FR-LIST-010). A city MUST NOT appear twice in the same list.
 
 **Acceptance criteria.**
 1. Given a list with three cities, when the user moves the third to the top, then the new order is saved.
@@ -786,6 +788,29 @@ Adding by rules is a one-time action. The list does not stay linked to the rules
 Accepting a suggestion MUST open the form of FR-LIST-008 filled in with the suggested rules, and for a new list with a suggested title, so that the user can change them. Nothing MUST be added or created without the user's confirmation. A suggestion the user dismisses SHOULD NOT be shown again. Suggestions are made only from the user's own data and are shown only to the user. How suggestions are found is still open, see OI-024.
 
 **Related.** FR-LIST-008, OI-024.
+
+#### FR-LIST-010 — Notes in Markdown
+**Priority:** Should · **Release:** R2 · **Status:** Draft · **Source:** Owner, 2026-11-29
+
+**Description.** The note of a list entry (FR-LIST-004) SHOULD be either plain text or Markdown, as the user chooses for each note. A Markdown note is a small guide to the city, for example a plan of what to see with a link to each place. Cities in the Planned list SHOULD be able to have a note of the same kind, since that is where a guide for an upcoming trip belongs.
+
+A Markdown note MUST be shown formatted, with headings, lists, emphasis and links. Raw HTML in a note MUST NOT be rendered, and the formatted note MUST be sanitised, because public lists show notes to other people. Links open as follows:
+
+- a link to a city or a place in Flanr opens it in Flanr, for example in the city panel (FR-MAP-004);
+- a link to Google Maps or another map service opens there, in a new tab; when the link points to a place that Flanr knows (FR-PLACE-001), it SHOULD open that place in Flanr instead (OI-027);
+- any other link opens in a new tab.
+
+A note keeps the visibility of its list: notes in a public list are public, notes in the Planned list follow the profile (FR-LIST-005). What happens to the note of a planned city when the user logs a visit to it and it moves to the Visited list is still open, see OI-026.
+
+**Rationale.** Users already write or generate travel guides for the cities they plan to visit, often in Markdown. Keeping the guide with the city in Flanr puts the plan and the map in one place.
+
+**Acceptance criteria.**
+1. Given a Markdown note with a heading and a bulleted list of links, when the list page is opened, then the note is shown formatted.
+2. Given a note with a `<script>` tag, when the list page is opened, then no script runs and the tag is not rendered.
+3. Given a plain-text note with `*` characters, then they are shown as they are.
+4. Given a note with a link to a Flanr city page, when the user clicks it, then the city opens in Flanr.
+
+**Related.** FR-LIST-004, FR-LIST-002, FR-AI-002, OI-026, OI-027.
 
 ### 4.7 Map (`FR-MAP`)
 
@@ -1125,6 +1150,28 @@ A private profile MUST show only the username, the display name, the avatar, the
 
 **Description.** The system MAY show offers for tours and activities, for example linked to places, and MAY offer to plan a route to the city through a transport search service.
 
+### 4.17 AI assistants (`FR-AI`)
+
+Flanr does not have an AI chat of its own. Instead, users connect the AI assistant they already use, such as Claude or ChatGPT, the way these assistants connect to services like GitHub.
+
+#### FR-AI-001 — Connect an AI assistant
+**Priority:** Could · **Release:** Later · **Status:** Draft · **Source:** Owner, 2026-11-29
+
+**Description.** The system MAY offer an integration through which a registered user connects their own AI assistant to their Flanr account, over an open protocol that such assistants support, for example the Model Context Protocol with OAuth sign-in. The user MUST grant access explicitly, MUST see which assistants are connected and MUST be able to revoke the access of each of them at any time. Flanr MUST NOT run or pay for the AI model: the user's assistant does the work, under the user's own subscription.
+
+**Rationale.** A built-in chat would cost Flanr the price of a model API for every user, and few people would use it next to the assistant they already have. A connection lets that assistant work with Flanr directly.
+
+**Related.** FR-AI-002, OI-027.
+
+#### FR-AI-002 — What a connected assistant can do
+**Priority:** Could · **Release:** Later · **Status:** Draft · **Source:** Owner, 2026-11-29
+
+**Description.** A connected assistant MAY act for the user through the same API as the web client: find cities and places, read the user's own visits and lists, create custom lists, add cities to lists and to the Planned list, and write notes, including Markdown guides (FR-LIST-010). For example, the user asks it to plan a weekend in Lyon, and it adds Lyon to the Planned list with a guide of what to see in the note.
+
+The assistant MUST act with the user's permissions only: every request is checked like a request of the user (NFR-SEC-003), validated and rate-limited (NFR-SEC-002, NFR-SEC-004), and the privacy rules apply to what it reads (FR-PRIV-001). Content it creates is the user's content, with the usual default visibility (BR-013). Which actions are offered, whether the user can limit an assistant to reading, and whether actions that delete data are offered at all is still open, see OI-027.
+
+**Related.** FR-AI-001, FR-LIST-010, OI-027.
+
 ---
 
 ## 5. Data requirements
@@ -1147,6 +1194,7 @@ User 1───* Photo *───1 City          (R2)
 City 1───* Place *───1 PlaceCategory (Later)
 User 1───* PlaceRating *───1 Place   (Later)
 User 1───* Contribution              (moderation queue, R2)
+User 1───* AssistantConnection       (connected AI assistants, Later)
 ```
 
 The two default lists are not stored as list entries. Visited is derived from visits, and Planned is stored as a set of cities per user. This guarantees BR-004 by design.
@@ -1250,7 +1298,7 @@ user_id, city_id, criterion_id, value (1–10, step 0.5).
 id, key, name, active, sort_order.
 
 #### List and ListEntry
-List: id, user_id, title, description, visibility, created_at. ListEntry: list_id, city_id, position, note. Planned: user_id, city_id, created_at.
+List: id, user_id, title, description, visibility, created_at. ListEntry: list_id, city_id, position, note, note_format (plain text or Markdown, R2). Planned: user_id, city_id, created_at, note and note_format (R2).
 
 ### 5.3 External data sources
 
@@ -1311,6 +1359,7 @@ The web client MUST be responsive and usable on desktop and mobile screens. It i
 | OpenStreetMap, Wikidata | City data import | MVP |
 | Object storage | Photos | R2 |
 | Accommodation aggregator | Affiliate offers | Later |
+| The user's AI assistant, for example Claude or ChatGPT | Acting for the user through a connection (FR-AI-001) | Later |
 
 ---
 
@@ -1455,6 +1504,8 @@ City pages are the main way new people find Flanr, so public pages must be reada
 | OI-022 | The population threshold above which city pages are indexed by search engines (NFR-SEO-006). | SEO | Resolved 2026-11-17: 50,000 people, plus a hand-picked list of well-known smaller cities, see NFR-SEO-006 |
 | OI-023 | How many cities one addition by rules can add (FR-LIST-008), and what the preview shows when the rules match more, for example all villages of a country. | Lists | Open, before R2 |
 | OI-024 | How suggested rules are found (FR-LIST-009): how many cities of a list or of the default lists it takes, which population thresholds are offered, and how dismissed suggestions are remembered. | Lists | Open |
+| OI-026 | What happens to the note of a planned city when the user logs a visit to it and the city moves to the Visited list (FR-LIST-010): it is kept with the city, moved to the first visit, or dropped after a warning. | Lists | Open, before R2 |
+| OI-027 | Details of connected AI assistants (FR-AI-001…002): the protocol, which actions are offered and with which permissions, whether deleting is allowed, limits per assistant, and how a Google Maps link in a note is matched to a place in Flanr (FR-LIST-010). | AI assistants | Open |
 
 ---
 
@@ -1468,7 +1519,8 @@ City pages are the main way new people find Flanr, so public pages must be reada
 | Visits and dates | BR-002, BR-003, BR-011, BR-012, FR-VIS-001…009, FR-STAT-004 |
 | Cities the user has lived in | BR-016, FR-VIS-010, FR-MAP-005, FR-STAT-001 |
 | Rating cities | BR-005…BR-009, FR-RATE-001…008, FR-CITY-003, FR-SRCH-003 |
-| Lists | BR-004, FR-LIST-001…009, FR-MAP-006, FR-SRCH-004 |
+| Lists | BR-004, FR-LIST-001…010, FR-MAP-006, FR-SRCH-004 |
+| AI assistants | FR-AI-001…002, FR-LIST-010 |
 | Map and statistics | FR-MAP-001…008, FR-STAT-001…006, FR-IMP-001, BR-014, §6.1 |
 | Social features | FR-PROF-004, FR-SOC-001…006, FR-SRCH-005 |
 | Privacy | BR-013, FR-PRIV-001…003, FR-LIST-005 |
