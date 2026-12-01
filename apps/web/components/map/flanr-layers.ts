@@ -347,11 +347,8 @@ const labelRank: ExpressionSpecification = [
 const nameGap = 16;
 /** The radius of the dot beside a name, in pixels. */
 const dotRadius = 3.5;
-/**
- * How far Mapbox draws a name's text beyond its offset, in pixels, as measured on the map: more
- * beside a dot, which is the icon of the name's own symbol, than beside a marker of another layer.
- */
-const textLead = { dot: 19, marker: 3 };
+/** How far Mapbox draws a name's text beyond its offset, in pixels, as measured on the map. */
+const textLead = 1;
 
 /**
  * The offset of a name, in ems, so that its text starts `nameGap` beyond the `edge` of its dot or
@@ -363,7 +360,6 @@ function nameOffset(
   size: ExpressionSpecification | number,
   selectedId: number | null,
   edge: (scale: number) => ExpressionSpecification | number,
-  lead: number,
 ): ExpressionSpecification {
   const at = ({ scale, ring }: (typeof zoomStops)[number]): ExpressionSpecification => {
     const beyond: ExpressionSpecification = [
@@ -372,7 +368,7 @@ function nameOffset(
       ['max', edge(scale), ring + ringStroke],
       edge(scale),
     ];
-    return ['/', ['max', 0, ['+', beyond, nameGap - lead]], size];
+    return ['/', ['max', 0, ['+', beyond, nameGap - textLead]], size];
   };
   return [
     'interpolate',
@@ -389,9 +385,9 @@ const markerEdge = (scale: number): ExpressionSpecification => [
   scale,
 ];
 const dotNameOffset = (selectedId: number | null) =>
-  nameOffset(labelSize, selectedId, () => dotRadius, textLead.dot);
+  nameOffset(labelSize, selectedId, () => dotRadius);
 const markerNameOffset = (selectedId: number | null) =>
-  nameOffset(markedNameSize, selectedId, markerEdge, textLead.marker);
+  nameOffset(markedNameSize, selectedId, markerEdge);
 
 /** The size of the names of the cities with a marker. */
 const markedNameSize = 13;
@@ -399,9 +395,8 @@ const markedNameSize = 13;
 /**
  * Flanr's names of the cities from the tiles, which the user clicks to select a city
  * (FR-MAP-003). They lie below the user's markers and make way for them: a name that would
- * overlap a marker moves to another side of its city or is left out, as are names that would
- * overlap a larger place's. The cities with a marker (`marked`) have their names beside the
- * marker instead (addMarkerNames).
+ * overlap a marker is left out, as are names that would overlap a larger place's. The cities
+ * with a marker (`marked`) have their names beside the marker instead (addMarkerNames).
  */
 export function addCityLabels(map: MapboxMap, dark: boolean, marked: number[]): void {
   addMarkerNames(map, dark);
@@ -428,9 +423,10 @@ export function addCityLabels(map: MapboxMap, dark: boolean, marked: number[]): 
         'text-field': labelText(marked),
         'text-font': labelFont,
         'text-size': labelSize,
-        // Right of the dot, as on common map services; left of it where the right has no room.
-        'text-variable-anchor': ['left', 'right'],
-        'text-justify': 'auto',
+        // Right of the dot, as on common map services. A name without room there is left out:
+        // Mapbox draws names with a choice of sides apart from their dots on the globe.
+        'text-anchor': 'left',
+        'text-justify': 'left',
         'text-radial-offset': dotNameOffset(null),
         // A dot where the city is, as on common map services.
         // A name and its dot are shown together or not at all.
@@ -478,8 +474,8 @@ function addMarkerNames(map: MapboxMap, dark: boolean): void {
           'text-field': markerText,
           'text-font': labelFont,
           'text-size': markedNameSize,
-          'text-variable-anchor': ['left', 'right'],
-          'text-justify': 'auto',
+          'text-anchor': 'left',
+          'text-justify': 'left',
           'text-radial-offset': markerNameOffset(null),
           'text-max-width': 8,
           // Little room around the name, which would reach into its own marker.
