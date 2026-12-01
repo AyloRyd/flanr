@@ -150,7 +150,13 @@ export function addVisitedLayer(map: MapboxMap, data: MarkerCollection): void {
       'icon-padding': 0,
       'symbol-sort-key': ['get', 'sortKey'],
     },
-    paint: { 'icon-emissive-strength': emissive },
+    paint: {
+      'icon-emissive-strength': emissive,
+      // The same opacity either way. Mapbox 3.34 throws when a source with a feature state (the
+      // selected city, for the name beside its marker) gets a new image and one of its symbol
+      // layers does not depend on the state; a new value or mode adds marker images.
+      'icon-opacity': ['case', selected, 1, 1],
+    },
   });
 }
 

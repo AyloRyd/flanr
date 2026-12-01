@@ -4,10 +4,10 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.21 |
+| Version | 0.22 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
-| Date | 2026-11-29 |
+| Date | 2026-12-01 |
 | Source documents | CONCEPT.md |
 
 ## Revision history
@@ -35,6 +35,7 @@
 | 0.19 | 2026-11-24 | A. Malyshkin | Lived-in cities are marked with a house; the population mode has a class below 5,000 people (FR-MAP-005). The map settings are a button at the top right that opens a popup, with an option to show the boundaries of all visited cities (§6.1). Satellite imagery from Sentinel-2 cloudless until Mapbox's is available (§6.3, NFR-LIC-001) |
 | 0.20 | 2026-11-26 | A. Malyshkin | The user can switch the map between the globe and a flat view (FR-MAP-002, §6.1). The criteria of the community rating are folded in the city panel (§6.1). Zoomed out, only capitals and large cities have names, sized by population and capital status, each with a dot (FR-MAP-003). The trip calendar left the left panel; its place is OI-025 (FR-MAP-008, §6.1) |
 | 0.21 | 2026-11-29 | A. Malyshkin | Notes of list entries and of planned cities in plain text or Markdown, with links that open in Flanr or in the map service (FR-LIST-010, R2). Connecting the user's own AI assistant instead of a built-in chat (FR-AI-001…002, Later). OI-026 and OI-027 |
+| 0.22 | 2026-12-01 | A. Malyshkin | On small screens the map has a search bar across the top and an account screen with the lists and the theme instead of the left panel, and the city panel takes at most half of the screen (FR-MAP-008); a compass turns the map back to north up; a selected city is moved into the part of the map that the city panel leaves free (§6.1) |
 
 ---
 
@@ -887,7 +888,7 @@ Each mode MUST have a legend. The user MAY choose to show the value of the mode 
 #### FR-MAP-008 — Map as the main screen
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Owner, 2026-11-18
 
-**Description.** The map MUST be the main screen of the web client, the user's workspace (§6.1). A guest sees the world map with Flanr's cities and can select any of them. A signed-in user sees their own map with their visited cities in the modes of FR-MAP-005. A panel at the left side of the map MUST offer the user's Visited and Planned lists; selecting a city in a list moves the map to it and opens its city panel (FR-MAP-004).
+**Description.** The map MUST be the main screen of the web client, the user's workspace (§6.1). A guest sees the world map with Flanr's cities and can select any of them. A signed-in user sees their own map with their visited cities in the modes of FR-MAP-005. A panel at the left side of the map, on small screens the account screen (§6.1), MUST offer the user's Visited and Planned lists; selecting a city in a list moves the map to it and opens its city panel (FR-MAP-004).
 
 **Acceptance criteria.**
 1. Given a guest, when they open the map, then the world map is shown without personal data.
@@ -1330,10 +1331,11 @@ The web client MUST be responsive and usable on desktop and mobile screens. It i
 | Screen | Content |
 |---|---|
 | Landing page | What Flanr is, with pictures of the product, for guests and search engines; a button that opens the map. A signed-in user goes to the map instead |
-| Map | The full-screen map. A guest sees the world map, a signed-in user their own cities. Top left: the account menu (profile, settings) and the button for the left panel. Top right: the map settings button, which opens a popup with the modes, the options (values on markers, planned cities, boundaries of all visited cities, markers for all cities), the style switch, the choice of globe or flat map and the legend; it moves aside while the city panel is open |
-| City panel | Opens at the right side of the map when a city is selected: the city's data, community rating, the user's own data and the actions to log a visit, rate and plan. The criteria of the community rating are folded and open on a click. On small screens it opens from the bottom. It can expand to the city page |
+| Map | The full-screen map. A guest sees the world map, a signed-in user their own cities. Top left: the account menu (profile, settings), the theme and the button for the left panel. On small screens a search bar across the top takes their place: it finds cities as the user types and opens a found city on the map, with a link to all results on the search page, and its account button opens the account screen. Top right, below the search bar on small screens: the map settings button, which opens a popup with the modes, the options (values on markers, planned cities, boundaries of all visited cities, markers for all cities), the style switch, the choice of globe or flat map and the legend; it moves aside while the city panel is open. Below it a compass that shows where north is and turns the map back to north up |
+| City panel | Opens at the right side of the map when a city is selected: the city's data, community rating, the user's own data and the actions to log a visit, rate and plan. The criteria of the community rating are folded and open on a click. On small screens it opens from the bottom and takes at most half of the screen. The map moves the city into the part of the map that the panel leaves free. It can expand to the city page |
 | City page | The full page of a city: everything of the city panel and a small map with the boundary. The page that search engines index |
-| Left panel | Next to the map: the Visited and Planned lists |
+| Left panel | Next to the map: the Visited and Planned lists. Small screens have no left panel; the lists are on the account screen |
+| Account screen | On small screens, over the whole map: the account (profile, settings, account management, signing out), the theme and the Visited and Planned lists. Going back closes it |
 | Profile | Profile information, lists, ratings, map, statistics |
 | List page | Title, description, entries with notes |
 | Search | Cities and lists with filters and sorting |
