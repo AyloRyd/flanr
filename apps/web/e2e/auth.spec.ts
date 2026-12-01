@@ -36,6 +36,8 @@ test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async
   await page.goto('/');
   await signInTestUser(page, testInfo, 'signOut');
   await page.reload();
+  // Clerk draws its account menu only once it has loaded in the browser.
+  await clerk.loaded({ page });
 
   // A signed-in user lands on the map. On a phone its account screen replaces the menu (§6.1).
   if (isNarrow(page)) {
