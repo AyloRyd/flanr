@@ -66,6 +66,8 @@ Lists work the same way as on Letterboxd: they group cities together by some ide
 
 Every user has two default lists: visited and planned. A city can be in only one of these two lists at a time: when the user logs a visit to a city from the planned list, it automatically moves to the visited list. On top of that, users can create as many custom lists as they want. A custom list can have a description, its cities can be ordered, and each entry can have a note. Users can like and save other people's lists.
 
+A note can be plain text or Markdown. Markdown turns a note into a small guide to the city: what to see, in which order, with a link to each place. Cities in the planned list can have such a note too, since that is where the guide for an upcoming trip belongs. Links in a note open where they make sense: a link to a city or place in Flanr opens in Flanr, a Google Maps link opens in Google Maps, unless the place it points to is also in Flanr.
+
 Cities can also be added to a list in bulk, by rules instead of one by one. The rules work like the city filters in search: first a country, then optionally one or more regions, settlement types and a population range, and a sorting that sets the order of the added cities. That way, a list of all German cities with more than 100,000 people, to visit them all over time, takes one step to create. The cities are added once, and the list does not follow the rules afterwards.
 
 Flanr can also suggest such rules. When a user adds a few cities to a list, for example two large German cities from different regions, the app may notice what they have in common and offer to add the rest, such as "Large cities in Germany, more than 200,000 people". Suggestions can also come before a list exists, from the cities the user has already visited or planned.
@@ -107,6 +109,10 @@ Another important part is the ability to add places to cities. These can be land
 Users can contribute such places by attaching them to specific cities. Adding a place publicly requires a moderator's approval. A place is essentially a point on the map with a name and some basic information, and its exact fields will be defined later.
 
 Places can also be rated, so that people can see which places matter most in a given city. Unlike cities, a place has a single rating on a scale from 1 to 5, with no separate criteria, and a user does not need to have visited the city to rate a place in it.
+
+## AI assistants
+
+Flanr does not get its own AI chat. It would cost model API prices for every user, and few people would use it next to the assistant they already have. Instead, users can connect their own AI assistant, such as Claude or ChatGPT, to their Flanr account, the same way these assistants connect to GitHub. The assistant then works with Flanr for the user: it can create a list, add a city to the planned list and write a Markdown guide for the trip into its note, with links to the places worth seeing. How exactly this works is still to be defined; it comes after the MVP, together with places.
 
 ## Moderation
 
