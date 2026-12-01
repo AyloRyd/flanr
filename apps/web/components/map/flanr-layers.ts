@@ -145,8 +145,7 @@ export function addVisitedLayer(map: MapboxMap, data: MarkerCollection): void {
       'icon-image': ['get', 'image'],
       'icon-size': markerScale,
       'icon-allow-overlap': true,
-      // City names make way for the markers (addCityLabels), up to the marker's edge, so that
-      // the name beside it fits.
+      // City names make way for the markers (addCityLabels).
       'icon-ignore-placement': false,
       'icon-padding': 0,
       'symbol-sort-key': ['get', 'sortKey'],
@@ -157,6 +156,11 @@ export function addVisitedLayer(map: MapboxMap, data: MarkerCollection): void {
 
 /** The planned cities as hollow markers, apart from the visited ones (FR-MAP-006). */
 export function addPlannedLayer(map: MapboxMap, data: MarkerCollection, visible: boolean): void {
+  // The planned markers are circles; their images serve only the names beside them.
+  addMarkerImages(
+    map,
+    data.features.map((marker) => marker.properties),
+  );
   setSourceData(map, layerIds.planned, data);
   if (!map.getLayer(layerIds.planned)) {
     // Below the visited cities: a city is never in both lists (BR-004).
@@ -339,25 +343,27 @@ const labelRank: ExpressionSpecification = [
   ['+', population, ['match', capital, 'national', 2e9, 'regional', 1e9, 0]],
 ];
 
+/** How far a name's text starts beyond the edge of its dot or marker, in pixels. */
+const nameGap = 16;
+/** The radius of the dot beside a name, in pixels. */
+const dotRadius = 3.5;
 /**
- * The gap between a name's box and the edge of its dot or marker, in pixels. The box keeps a few
- * pixels beside the text, which already make the gap.
+ * How far Mapbox draws a name's text beyond its offset, in pixels, as measured on the map: more
+ * beside a dot, which is the icon of the name's own symbol, than beside a marker of another layer.
  */
-const nameGap = 0.5;
-/** Half the box of the dot's image, in pixels, from which Mapbox measures a name's offset. */
-const dotBox = 6;
+const textLead = { dot: 19, marker: 3 };
 
 /**
- * The offset of a name, in ems: beyond the `edge` of its dot or marker (in pixels at a scale of
- * the markers), or beyond the ring around the selected city. Mapbox measures the offset from the
- * edge of the symbol's own icon (`icon`), or from the city where the symbol has none. It does not
- * let the state of a feature move a name, so the selected city is part of the expression.
+ * The offset of a name, in ems, so that its text starts `nameGap` beyond the `edge` of its dot or
+ * marker (in pixels at a scale of the markers), or beyond the ring around the selected city.
+ * Mapbox does not let the state of a feature move a name, so the selected city is part of the
+ * expression.
  */
 function nameOffset(
   size: ExpressionSpecification | number,
   selectedId: number | null,
-  icon: number,
   edge: (scale: number) => ExpressionSpecification | number,
+  lead: number,
 ): ExpressionSpecification {
   const at = ({ scale, ring }: (typeof zoomStops)[number]): ExpressionSpecification => {
     const beyond: ExpressionSpecification = [
@@ -366,7 +372,7 @@ function nameOffset(
       ['max', edge(scale), ring + ringStroke],
       edge(scale),
     ];
-    return ['/', ['+', ['-', beyond, icon], nameGap], size];
+    return ['/', ['max', 0, ['+', beyond, nameGap - lead]], size];
   };
   return [
     'interpolate',
@@ -376,16 +382,16 @@ function nameOffset(
   ] as ExpressionSpecification;
 }
 
-/** A name beside its dot, which is the icon of the same symbol. */
+/** The outer radius of a marker at a scale, in pixels. */
+const markerEdge = (scale: number): ExpressionSpecification => [
+  '*',
+  ['+', ['get', 'radius'], ['get', 'strokeWidth']],
+  scale,
+];
 const dotNameOffset = (selectedId: number | null) =>
-  nameOffset(labelSize, selectedId, dotBox, () => dotBox);
-/** A name beside a marker, which is in a layer of its own. */
+  nameOffset(labelSize, selectedId, () => dotRadius, textLead.dot);
 const markerNameOffset = (selectedId: number | null) =>
-  nameOffset(markedNameSize, selectedId, 0, (scale) => [
-    '*',
-    ['+', ['get', 'radius'], ['get', 'strokeWidth']],
-    scale,
-  ]);
+  nameOffset(markedNameSize, selectedId, markerEdge, textLead.marker);
 
 /** The size of the names of the cities with a marker. */
 const markedNameSize = 13;
@@ -476,12 +482,16 @@ function addMarkerNames(map: MapboxMap, dark: boolean): void {
           'text-justify': 'auto',
           'text-radial-offset': markerNameOffset(null),
           'text-max-width': 8,
-          // No room around the name: the room would reach into its own marker.
-          'text-padding': 0,
+          // Little room around the name, which would reach into its own marker.
+          'text-padding': 2,
           'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'population'], 0]],
           visibility: map.getLayoutProperty(source, 'visibility') ?? 'visible',
         },
-        paint: { ...nameColors(dark), 'text-halo-width': 1.5, 'text-emissive-strength': emissive },
+        paint: {
+          ...nameColors(dark),
+          'text-halo-width': 1.5,
+          'text-emissive-strength': emissive,
+        },
       },
       below,
     );
