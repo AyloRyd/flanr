@@ -49,6 +49,8 @@ export function isNarrow(page: Page): boolean {
  * item can leave the page under the click; the menu is then opened and the item clicked again.
  */
 export async function chooseFromAccountMenu(page: Page, item: string): Promise<void> {
+  // A signed-in user on the landing page is sent to the map once Clerk has refreshed the page.
+  if (new URL(page.url()).pathname === '/') await page.waitForURL(/\/map$/);
   // The map of a phone has an account screen instead (§6.1).
   if (page.url().includes('/map') && isNarrow(page)) {
     await page.getByRole('button', { name: en.workspace.account.open }).click();
@@ -56,7 +58,8 @@ export async function chooseFromAccountMenu(page: Page, item: string): Promise<v
     return;
   }
   const menuButton = page.getByRole('button', { name: /open user menu/i });
-  const entry = page.getByRole('button', { name: item });
+  // Exactly, so that the map's "Map settings" button is not taken for "Settings".
+  const entry = page.getByRole('button', { name: item, exact: true });
   await expect(async () => {
     if (!(await entry.isVisible())) await menuButton.click();
     await entry.click({ timeout: 2_000 });
