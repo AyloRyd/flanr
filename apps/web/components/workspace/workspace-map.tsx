@@ -29,25 +29,29 @@ import {
   visitedLayer,
   type Bounds,
 } from '@/lib/map/layers';
+import { fitPadding, panelRoom, wideScreen } from '@/lib/map/panel-room';
 import type { MapPrefs } from '@/lib/map/view-prefs';
 
 interface WorkspaceMapProps {
   /** The signed-in user's cities; null for a guest. */
   data: UserMap | null;
   prefs: MapPrefs;
+  /** Gets the map once it is there, and null when it is gone. */
+  onMap?: (map: MapboxMap | null) => void;
   className?: string;
 }
 
 const worldView: InitialView = { center: [10, 35], zoom: 1.5 };
 
-/** The room the city panel takes on the right of wide screens, in pixels. */
-function panelWidth() {
-  return window.innerWidth >= 640 ? 428 : 0;
+/** The part of the map that the city panel and the bars cover now. */
+function coveredRoom() {
+  return panelRoom(window.innerWidth, window.innerHeight);
 }
 
-/** Room around a city the map moves to: for the city panel on the right of wide screens. */
-function panelPadding() {
-  return window.innerWidth >= 640 ? { top: 80, bottom: 80, left: 80, right: 480 } : 40;
+/** Room around a city the map fits: beside the panel on wide screens, above it on phones. */
+function cityPadding() {
+  const margin = window.innerWidth >= wideScreen ? 80 : 24;
+  return fitPadding(window.innerWidth, window.innerHeight, margin);
 }
 
 /**
@@ -59,13 +63,13 @@ function flyToCity(map: MapboxMap, position: [number, number], type: SettlementT
   map.flyTo({
     center: position,
     zoom: Math.max(map.getZoom(), boundaryZoom(type)),
-    padding: { top: 0, bottom: 0, left: 0, right: panelWidth() },
+    padding: coveredRoom(),
   });
 }
 
 /** Fits a city's boundary beside the city panel. */
 function fitCity(map: MapboxMap, bounds: Bounds) {
-  map.fitBounds(bounds, { padding: panelPadding(), maxZoom: 12 });
+  map.fitBounds(bounds, { padding: cityPadding(), maxZoom: 12 });
 }
 
 /** Gives the map its whole width back once the city panel has closed. */
@@ -77,11 +81,18 @@ function clearPanelRoom(map: MapboxMap) {
  * The map of the workspace (FR-MAP-008): Flanr's city names to click (FR-MAP-003), the user's
  * cities in the chosen mode (FR-MAP-005, FR-MAP-006) and the selected city (FR-MAP-004).
  */
-export function WorkspaceMap({ data, prefs, className }: WorkspaceMapProps) {
+export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProps) {
   const t = useTranslations('map');
   const router = useRouter();
   const { selection, select } = useWorkspace();
   const [map, setMap] = useState<MapboxMap | null>(null);
+  const handOver = useCallback(
+    (next: MapboxMap | null) => {
+      setMap(next);
+      onMap?.(next);
+    },
+    [onMap],
+  );
 
   const visited = useMemo(
     () => visitedLayer(prefs.mode, data?.visited ?? [], { values: prefs.values }),
@@ -247,7 +258,7 @@ export function WorkspaceMap({ data, prefs, className }: WorkspaceMapProps) {
       initialView={initialView}
       onStyleLoad={onStyleLoad}
       onThemeChange={setLabelTheme}
-      onMap={setMap}
+      onMap={handOver}
       baseStyle={prefs.baseStyle}
       projection={prefs.projection}
       ownCityNames

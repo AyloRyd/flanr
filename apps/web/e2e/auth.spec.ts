@@ -1,7 +1,7 @@
 import { clerk, setupClerkTestingToken } from '@clerk/testing/playwright';
 import en from '../messages/en.json' with { type: 'json' };
 import { signInTestUser } from './users';
-import { expect, test } from './test';
+import { expect, isNarrow, test } from './test';
 
 const signInButton = (page: import('@playwright/test').Page) =>
   page.getByRole('button', { name: en.auth.signIn });
@@ -36,6 +36,18 @@ test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async
   await page.goto('/');
   await signInTestUser(page, testInfo, 'signOut');
   await page.reload();
+
+  // A signed-in user lands on the map. On a phone its account screen replaces the menu (§6.1).
+  if (isNarrow(page)) {
+    await page.getByRole('button', { name: en.workspace.account.open }).click();
+    const screen = page.getByRole('region', { name: en.workspace.account.label });
+    // The screen also has "Manage account", where the email address is changed (FR-AUTH-008).
+    await expect(screen.getByRole('button', { name: en.workspace.account.manage })).toBeVisible();
+    await screen.getByRole('button', { name: en.workspace.account.signOut }).click();
+    await page.getByRole('button', { name: en.workspace.account.open }).click();
+    await expect(signInButton(page)).toBeVisible();
+    return;
+  }
 
   // The server renders the signed-in header, so the session reached the proxy too.
   await expect(signInButton(page)).toBeHidden();

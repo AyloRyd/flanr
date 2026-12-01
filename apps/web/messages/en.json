@@ -403,6 +403,20 @@
       "period": "The calendar covers the days from {from}, from which on every visit has a day.",
       "before": "{count, plural, one {# earlier visit is} other {# earlier visits are}} not on it.",
       "notShown": "The calendar needs a period in which every visit has a day. {count, plural, =0 {Log a visit with its day to start it.} other {Your # visits have no day or a less exact date for now.}}"
+    },
+    "north": "Turn the map north up",
+    "search": {
+      "label": "Search cities",
+      "results": "Cities found",
+      "none": "No city matches this search.",
+      "all": "All results"
+    },
+    "account": {
+      "open": "Your account",
+      "label": "Your account",
+      "close": "Back to the map",
+      "manage": "Manage account",
+      "signOut": "Sign out"
     }
   },
   "lists": {

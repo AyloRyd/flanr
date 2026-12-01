@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import { createFreshUser, deleteClerkUser, type ClerkTestUser } from './fresh-user';
+import en from '../messages/en.json' with { type: 'json' };
 
 /** Waits until React has hydrated the page, see components/hydration-marker.tsx. */
 export async function waitForHydration(page: Page): Promise<void> {
@@ -38,11 +39,22 @@ export const test = base.extend<{ freshUser: ClerkTestUser }>({
 
 export { expect };
 
+/** Whether the page is as narrow as a phone, where the map's panels open differently (§6.1). */
+export function isNarrow(page: Page): boolean {
+  return (page.viewportSize()?.width ?? 1280) < 640;
+}
+
 /**
  * Chooses an item of Clerk's account menu. Clerk renders the menu again while it settles, so an
  * item can leave the page under the click; the menu is then opened and the item clicked again.
  */
 export async function chooseFromAccountMenu(page: Page, item: string): Promise<void> {
+  // The map of a phone has an account screen instead (§6.1).
+  if (page.url().includes('/map') && isNarrow(page)) {
+    await page.getByRole('button', { name: en.workspace.account.open }).click();
+    await page.getByRole('link', { name: item }).click();
+    return;
+  }
   const menuButton = page.getByRole('button', { name: /open user menu/i });
   const entry = page.getByRole('button', { name: item });
   await expect(async () => {

@@ -1,16 +1,27 @@
 'use client';
 
-import type { MapCity, UserMap } from '@flanr/shared';
+import type { CitySearchResult, MapCity, UserMap } from '@flanr/shared';
+import type { Map as MapboxMap } from 'mapbox-gl';
 import { PanelLeft } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { AccountMenu } from '@/components/account-menu';
+import { AccountButton, AccountScreen } from '@/components/workspace/account-screen';
+import { NorthButton } from '@/components/map/north-button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { LeftPanel } from '@/components/workspace/left-panel';
 import { MapControls } from '@/components/workspace/map-controls';
+import { MapSearch } from '@/components/workspace/map-search';
 import {
   WorkspaceContext,
   type Selection,
@@ -64,6 +75,33 @@ function useMapPrefs(): [MapPrefs, (change: Partial<MapPrefs>) => void] {
   return [prefs, change];
 }
 
+/**
+ * The account screen of phones. It opens as a step in the browser's history, so that going back
+ * closes it, as on common map services.
+ */
+function useAccountScreen() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onBack = () => setOpen(false);
+    window.addEventListener('popstate', onBack);
+    return () => window.removeEventListener('popstate', onBack);
+  }, [open]);
+
+  return {
+    open,
+    show: () => {
+      // The same address and router state: only a step to go back from.
+      window.history.pushState(window.history.state, '');
+      setOpen(true);
+    },
+    close: () => window.history.back(),
+    /** Closes it for a page that takes its place in the history. */
+    leave: () => setOpen(false),
+  };
+}
+
 interface MapWorkspaceProps {
   /** The signed-in user's cities; null for a guest. */
   data: UserMap | null;
@@ -73,8 +111,9 @@ interface MapWorkspaceProps {
 
 /**
  * The map as the main screen and the user's workspace (FR-MAP-008, SRS §6.1): the full-screen
- * map, the account menu and the left panel at the top left, the map controls, and the city panel
- * on the right that the pages under /map render.
+ * map, the account menu and the left panel at the top left, with the search bar on phones, the
+ * map controls and the compass, and the city panel on the right that the pages under /map
+ * render.
  */
 export function MapWorkspace({ data, children }: MapWorkspaceProps) {
   const t = useTranslations('workspace');
@@ -84,6 +123,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
   const [prefs, changePrefs] = useMapPrefs();
   const [leftOpen, setLeftOpen] = useState(false);
   const [selection, setSelection] = useState<Selection | null>(null);
+  const [map, setMap] = useState<MapboxMap | null>(null);
 
   const select = useCallback((next: Selection | null) => {
     setSelection((before) => {
@@ -100,6 +140,8 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
   }, []);
   const workspace = useMemo<Workspace>(() => ({ selection, select }), [selection, select]);
 
+  const account = useAccountScreen();
+
   const openCity = (city: MapCity) => {
     select({
       cityId: city.cityId,
@@ -107,52 +149,85 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
       settlementType: city.settlementType,
       bounds: null,
     });
-    router.push(`/map/cities/${city.cityId}`);
-    // On a phone the list covers the map, so it makes way for the city.
-    if (window.innerWidth < 640) setLeftOpen(false);
+    // From the account screen of a phone the city takes the screen's place in the history.
+    if (account.open) {
+      account.leave();
+      router.replace(`/map/cities/${city.cityId}`);
+    } else {
+      router.push(`/map/cities/${city.cityId}`);
+    }
+  };
+
+  // A found city has no position; the map moves once its panel has the boundary.
+  const openFoundCity = (city: CitySearchResult) => {
+    select({ cityId: city.id, position: null, settlementType: city.settlementType, bounds: null });
+    router.push(`/map/cities/${city.id}`);
   };
 
   return (
     <WorkspaceContext.Provider value={workspace}>
       <main id="main" className="relative h-svh w-full overflow-hidden">
         <h1 className="sr-only">{t('title')}</h1>
-        <WorkspaceMap data={data} prefs={prefs} className="absolute inset-0" />
+        <WorkspaceMap data={data} prefs={prefs} onMap={setMap} className="absolute inset-0" />
 
-        <div className="absolute top-3 left-3 z-20 flex items-center gap-1 rounded-xl border bg-background/95 p-1 shadow-md backdrop-blur">
+        {/* On phones a search bar across the top with the account button, as on common map
+            services; its results lie above the panels. */}
+        <div className="absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur sm:right-auto sm:z-20 sm:rounded-xl sm:pl-1">
           <Button
             variant="ghost"
             size="icon"
             aria-label={t('toggleLeftPanel')}
             aria-expanded={leftOpen}
             onClick={() => setLeftOpen(!leftOpen)}
+            className="hidden sm:inline-flex"
           >
             <PanelLeft />
           </Button>
-          <Link href="/" className="px-1.5 text-lg font-bold tracking-tight text-primary">
+          <Link
+            href="/"
+            className="hidden px-1.5 text-lg font-bold tracking-tight text-primary sm:block"
+          >
             {tApp('name')}
           </Link>
-          <ThemeToggle />
-          <AccountMenu />
+          <MapSearch onSelectCity={openFoundCity} className="flex-1 sm:hidden" />
+          <div className="hidden items-center gap-1 sm:flex">
+            <ThemeToggle />
+            <AccountMenu />
+          </div>
+          <AccountButton onClick={account.show} className="sm:hidden" />
         </div>
 
+        {/* Phones have the lists on the account screen instead. */}
         {leftOpen && (
           <LeftPanel
             data={data}
             onSelectCity={openCity}
-            // On a phone the open list lies above the city panel, which opens from the bottom.
-            className="absolute top-17 bottom-0 left-0 z-40 w-full rounded-none sm:bottom-3 sm:left-3 sm:z-10 sm:w-[24rem] sm:rounded-xl"
+            className="absolute top-17 bottom-3 left-3 z-10 hidden w-[24rem] sm:flex"
           />
         )}
 
-        <MapControls
-          data={data}
-          prefs={prefs}
-          onChange={changePrefs}
-          // Beside the city panel while it is open; on phones the panel opens from the bottom.
-          className={cn('absolute top-3 right-3 z-20', panelOpen && 'sm:right-[27.75rem]')}
-        />
+        {/* Below the search bar on phones. Beside the city panel while it is open on wide
+            screens; on phones the panel opens from the bottom. */}
+        <div
+          className={cn(
+            'absolute top-17 right-3 z-20 flex flex-col gap-2 sm:top-3',
+            panelOpen && 'sm:right-[27.75rem]',
+          )}
+        >
+          <MapControls data={data} prefs={prefs} onChange={changePrefs} />
+          <NorthButton map={map} />
+        </div>
 
         {children}
+
+        {account.open && (
+          <AccountScreen
+            data={data}
+            onSelectCity={openCity}
+            onClose={account.close}
+            onLeave={account.leave}
+          />
+        )}
       </main>
     </WorkspaceContext.Provider>
   );

@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import en from '../messages/en.json' with { type: 'json' };
 import { e2eCities } from './database';
 import type { ClerkTestUser } from './fresh-user';
-import { expect, test } from './test';
+import { expect, isNarrow, test } from './test';
 import { callApiAsUser, fetchApiAsUser } from './users';
 
 // The map workspace (FR-MAP-008, SRS §6.1). As in map.spec.ts, the tests run without a Mapbox
@@ -37,6 +37,12 @@ const cityPanel = (page: Page, city: string) =>
   page.getByRole('complementary', { name: workspace.panel.label.replace('{city}', city) });
 const leftPanel = (page: Page) => page.getByRole('complementary', { name: workspace.leftPanel });
 
+/** Opens the user's lists: the left panel, or on a phone the account screen (§6.1). */
+async function openLists(page: Page) {
+  const button = isNarrow(page) ? workspace.account.open : workspace.toggleLeftPanel;
+  await page.getByRole('button', { name: button }).click();
+}
+
 test('a guest goes from the landing page to the map and opens a city (FR-MAP-008, FR-MAP-004)', async ({
   page,
 }) => {
@@ -45,7 +51,7 @@ test('a guest goes from the landing page to the map and opens a city (FR-MAP-008
   await page.getByRole('link', { name: en.home.explore }).click();
   await expect(page).toHaveURL(/\/map$/);
   // No personal data for a guest: the left panel offers to sign in.
-  await page.getByRole('button', { name: workspace.toggleLeftPanel }).click();
+  await openLists(page);
   await expect(leftPanel(page)).toContainText(workspace.guest);
   await expect(page.getByRole('radio', { name: en.map.mode.visits })).toHaveCount(0);
 
@@ -57,6 +63,26 @@ test('a guest goes from the landing page to the map and opens a city (FR-MAP-008
   // Logging a visit asks a guest to sign in or sign up.
   await panel.getByRole('button', { name: en.city.logVisit }).click();
   await expect(page.getByRole('dialog', { name: en.city.signInPrompt.visitTitle })).toBeVisible();
+});
+
+test('phones have a search bar above the map that opens a found city (FR-SRCH-001, FR-MAP-004, §6.1)', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/map');
+  await expect(page.getByRole('button', { name: workspace.north })).toBeVisible();
+  const search = page.getByRole('combobox', { name: workspace.search.label });
+  if (!isMobile) {
+    // Wide screens have the search page instead.
+    await expect(search).toBeHidden();
+    return;
+  }
+
+  await search.fill('Cologne');
+  await page.getByRole('option', { name: /Köln/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/map/cities/${cologne}$`));
+  await expect(cityPanel(page, 'Köln').getByRole('heading', { level: 1 })).toHaveText('Köln');
+  await expect(search).toHaveValue('');
 });
 
 test('the city panel expands to the city page and the page leads back to the map (FR-MAP-004)', async ({
@@ -118,7 +144,7 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008)'
   await page.keyboard.press('Escape');
 
   // The Visited list opens a city's panel.
-  await page.getByRole('button', { name: workspace.toggleLeftPanel }).click();
+  await openLists(page);
   const visitedList = leftPanel(page).getByRole('list', { name: workspace.lists.visited });
   await expect(visitedList.getByRole('listitem')).toHaveCount(2);
   await expect(visitedList).toContainText(workspace.lists.livedIn);
@@ -127,9 +153,7 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008)'
   await expect(cityPanel(page, 'Leverkusen')).toBeVisible();
 
   // The Planned list.
-  if (!(await leftPanel(page).isVisible())) {
-    await page.getByRole('button', { name: workspace.toggleLeftPanel }).click();
-  }
+  if (!(await leftPanel(page).isVisible())) await openLists(page);
   await leftPanel(page)
     .getByRole('tab', { name: /Planned/ })
     .click();
