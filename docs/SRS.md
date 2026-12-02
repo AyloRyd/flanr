@@ -4,10 +4,10 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.22 |
+| Version | 0.23 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
-| Date | 2026-12-01 |
+| Date | 2026-12-02 |
 | Source documents | CONCEPT.md |
 
 ## Revision history
@@ -36,6 +36,7 @@
 | 0.20 | 2026-11-26 | A. Malyshkin | The user can switch the map between the globe and a flat view (FR-MAP-002, §6.1). The criteria of the community rating are folded in the city panel (§6.1). Zoomed out, only capitals and large cities have names, sized by population and capital status, each with a dot (FR-MAP-003). The trip calendar left the left panel; its place is OI-025 (FR-MAP-008, §6.1) |
 | 0.21 | 2026-11-29 | A. Malyshkin | Notes of list entries and of planned cities in plain text or Markdown, with links that open in Flanr or in the map service (FR-LIST-010, R2). Connecting the user's own AI assistant instead of a built-in chat (FR-AI-001…002, Later). OI-026 and OI-027 |
 | 0.22 | 2026-12-01 | A. Malyshkin | On small screens the map has a search bar across the top and an account screen with the lists and the theme instead of the left panel, and the city panel takes at most half of the screen (FR-MAP-008); a compass turns the map back to north up; a selected city is moved into the part of the map that the city panel leaves free (§6.1) |
+| 0.23 | 2026-12-02 | A. Malyshkin | Rated markers have a white ring and a white value whatever their colour (FR-MAP-005) |
 
 ---
 
@@ -858,7 +859,7 @@ A note keeps the visibility of its list: notes in a public list are public, note
 
 **Description.** The personal map MUST offer at least three modes for the user's cities:
 1. By number of visits: marker size and colour depend on the number of visits.
-2. By rating: marker colour depends on the user's subjective rating, using the rating colour scale in Appendix C.
+2. By rating: marker colour depends on the user's subjective rating, using the rating colour scale in Appendix C. Rated markers have a white ring and a white value whatever their colour.
 3. By population: marker size and colour depend on the city's population, with places under 5,000 people in a near-white colour. Larger markers are drawn above smaller ones and cover them completely, value included, and the sizes are chosen so that the smaller markers stay visible.
 
 Each mode MUST have a legend. The user MAY choose to show the value of the mode inside the markers: the number of visits, the rating or the population. A marker has the same size with and without its value.

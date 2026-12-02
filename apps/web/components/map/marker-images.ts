@@ -22,7 +22,7 @@ export function drawMarker(marker: MarkerImage): ImageData {
   context.scale(pixelRatio, pixelRatio);
 
   const centre = size / pixelRatio / 2;
-  const ink = textColorOn(color);
+  const ink = marker.whiteInk ? '#ffffff' : textColorOn(color);
   const light = ink !== '#ffffff';
   context.beginPath();
   context.arc(centre, centre, radius, 0, Math.PI * 2);

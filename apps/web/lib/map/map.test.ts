@@ -81,6 +81,12 @@ describe('rating mode (FR-MAP-005)', () => {
     expect(markerClass('rating', city(1, { rating: 7.5 })).style.color).toBe(ratingColor(7.5));
   });
 
+  it('gives every rated marker a white ring and value, whatever its colour', () => {
+    const styles = [1, 5.5, 10].map((rating) => markerClass('rating', city(1, { rating })).style);
+
+    expect(styles.map((style) => style.whiteInk)).toEqual([true, true, true]);
+  });
+
   it('shows unrated cities in a neutral colour that the legend explains', () => {
     const unrated = markerClass('rating', city(1));
     const legend = legendFor('rating', [city(1), city(2, { rating: 8 })]);

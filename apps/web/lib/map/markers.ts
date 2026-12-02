@@ -14,6 +14,8 @@ export interface MarkerStyle {
   strokeWidth: number;
   /** A sign inside the marker in place of the value: a house for a lived-in city (BR-016). */
   symbol?: 'house';
+  /** White ring and value whatever the colour, as the rating markers have them. */
+  whiteInk?: boolean;
 }
 
 /**
@@ -114,7 +116,12 @@ export function ratingClass(city: VisitedMapCity): MarkerClass {
   return {
     key: `rating${city.rating}`,
     rank: city.rating * 2,
-    style: { color: ratingColor(city.rating), radius: ratedRadius, strokeWidth: stroke },
+    style: {
+      color: ratingColor(city.rating),
+      radius: ratedRadius,
+      strokeWidth: stroke,
+      whiteInk: true,
+    },
   };
 }
 
@@ -200,6 +207,15 @@ export interface MarkerImage extends MarkerStyle {
 }
 
 /** The name of a marker's image on the map, which tells every image apart. */
-export function markerImageId({ color, radius, strokeWidth, symbol, value }: MarkerImage): string {
-  return ['flanr-marker', color, radius, strokeWidth, symbol ?? '', value].join('|');
+export function markerImageId(marker: MarkerImage): string {
+  const { color, radius, strokeWidth, symbol, whiteInk, value } = marker;
+  return [
+    'flanr-marker',
+    color,
+    radius,
+    strokeWidth,
+    symbol ?? '',
+    whiteInk ? 'white' : '',
+    value,
+  ].join('|');
 }
