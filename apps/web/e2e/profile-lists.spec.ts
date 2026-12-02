@@ -81,6 +81,9 @@ test.describe('a public profile', () => {
 test('the owner creates a list, fills it from city pages and reorders it (FR-LIST-003, FR-LIST-004)', async ({
   page,
 }, testInfo) => {
+  // A long walk through several pages: it takes 20-30 s on its own and runs over the default
+  // 30 s when the machine is busy.
+  test.slow();
   const username = await signIn(page, testInfo);
   const title = `Trams ${testInfo.project.name} ${testInfo.repeatEachIndex} ${Date.now()}`;
 
