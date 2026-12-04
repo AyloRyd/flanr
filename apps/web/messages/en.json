@@ -370,6 +370,7 @@
       "population": "Population"
     },
     "values": "Values on markers",
+    "smallMarkers": "Small markers",
     "cityMarkers": "Markers for all cities",
     "boundaries": "Boundaries of visited cities",
     "showOnMap": "Show on the map",

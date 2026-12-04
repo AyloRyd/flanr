@@ -4,10 +4,10 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.23 |
+| Version | 0.24 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
-| Date | 2026-12-02 |
+| Date | 2026-12-04 |
 | Source documents | CONCEPT.md |
 
 ## Revision history
@@ -37,6 +37,7 @@
 | 0.21 | 2026-11-29 | A. Malyshkin | Notes of list entries and of planned cities in plain text or Markdown, with links that open in Flanr or in the map service (FR-LIST-010, R2). Connecting the user's own AI assistant instead of a built-in chat (FR-AI-001…002, Later). OI-026 and OI-027 |
 | 0.22 | 2026-12-01 | A. Malyshkin | On small screens the map has a search bar across the top and an account screen with the lists and the theme instead of the left panel, and the city panel takes at most half of the screen (FR-MAP-008); a compass turns the map back to north up; a selected city is moved into the part of the map that the city panel leaves free (§6.1) |
 | 0.23 | 2026-12-02 | A. Malyshkin | Rated markers have a white ring and a white value whatever their colour (FR-MAP-005) |
+| 0.24 | 2026-12-04 | A. Malyshkin | Small markers in the map settings: every marker one small dot of the same size, without a value (FR-MAP-005, §6.1) |
 
 ---
 
@@ -862,7 +863,7 @@ A note keeps the visibility of its list: notes in a public list are public, note
 2. By rating: marker colour depends on the user's subjective rating, using the rating colour scale in Appendix C. Rated markers have a white ring and a white value whatever their colour.
 3. By population: marker size and colour depend on the city's population, with places under 5,000 people in a near-white colour. Larger markers are drawn above smaller ones and cover them completely, value included, and the sizes are chosen so that the smaller markers stay visible.
 
-Each mode MUST have a legend. The user MAY choose to show the value of the mode inside the markers: the number of visits, the rating or the population. A marker has the same size with and without its value.
+Each mode MUST have a legend. The user MAY choose to show the value of the mode inside the markers: the number of visits, the rating or the population. A marker has the same size with and without its value. The user MAY also choose small markers: in every mode, every marker, planned cities included, is then one small dot of the same size in its colour, without a value or a sign, so that nearby cities stay apart when a whole country is in view.
 
 **Acceptance criteria.**
 1. Given a user with one city visited once and another visited ten times, when the visits mode is selected, then the second marker is larger and has a different colour.
@@ -1332,7 +1333,7 @@ The web client MUST be responsive and usable on desktop and mobile screens. It i
 | Screen | Content |
 |---|---|
 | Landing page | What Flanr is, with pictures of the product, for guests and search engines; a button that opens the map. A signed-in user goes to the map instead |
-| Map | The full-screen map. A guest sees the world map, a signed-in user their own cities. Top left: the account menu (profile, settings), the theme and the button for the left panel. On small screens a search bar across the top takes their place: it finds cities as the user types and opens a found city on the map, with a link to all results on the search page, and its account button opens the account screen. Top right, below the search bar on small screens: the map settings button, which opens a popup with the modes, the options (values on markers, planned cities, boundaries of all visited cities, markers for all cities), the style switch, the choice of globe or flat map and the legend; it moves aside while the city panel is open. Below it a compass that shows where north is and turns the map back to north up |
+| Map | The full-screen map. A guest sees the world map, a signed-in user their own cities. Top left: the account menu (profile, settings), the theme and the button for the left panel. On small screens a search bar across the top takes their place: it finds cities as the user types and opens a found city on the map, with a link to all results on the search page, and its account button opens the account screen. Top right, below the search bar on small screens: the map settings button, which opens a popup with the modes, the options (small markers, values on markers, planned cities, boundaries of all visited cities, markers for all cities), the style switch, the choice of globe or flat map and the legend; it moves aside while the city panel is open. Below it a compass that shows where north is and turns the map back to north up |
 | City panel | Opens at the right side of the map when a city is selected: the city's data, community rating, the user's own data and the actions to log a visit, rate and plan. The criteria of the community rating are folded and open on a click. On small screens it opens from the bottom and takes at most half of the screen. The map moves the city into the part of the map that the panel leaves free. It can expand to the city page |
 | City page | The full page of a city: everything of the city panel and a small map with the boundary. The page that search engines index |
 | Left panel | Next to the map: the Visited and Planned lists. Small screens have no left panel; the lists are on the account screen |

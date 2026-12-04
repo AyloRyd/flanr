@@ -136,6 +136,10 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008)'
     legendList.getByRole('listitem').filter({ hasText: legend.population100k }),
   ).toHaveText(new RegExp(`${legend.population100k}\\s*1$`));
   await page.getByRole('checkbox', { name: workspace.values }).check();
+  // Small markers have no room for values.
+  await page.getByRole('checkbox', { name: workspace.smallMarkers }).check();
+  await expect(page.getByRole('checkbox', { name: workspace.values })).toBeDisabled();
+  await page.getByRole('checkbox', { name: workspace.smallMarkers }).uncheck();
   // The choice is remembered in this browser.
   await page.reload();
   await settings.click();

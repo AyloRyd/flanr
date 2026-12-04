@@ -11,6 +11,7 @@ import {
   markerValue,
   markerImageId,
   plannedStyle,
+  smallMarker,
   type MapMode,
   type MarkerImage,
   type MarkerStyle,
@@ -58,17 +59,19 @@ function feature(
 /**
  * The visited cities of a user, styled for the mode (FR-MAP-005). A higher class is drawn
  * above a lower one: in the population mode larger markers cover smaller ones. With `values`,
- * every marker shows the value of the mode inside, at the same size.
+ * every marker shows the value of the mode inside, at the same size. With `small`, every marker
+ * is a small dot of its colour without a value.
  */
 export function visitedLayer(
   mode: MapMode,
   cities: VisitedMapCity[],
-  { values = false }: { values?: boolean } = {},
+  { values = false, small = false }: { values?: boolean; small?: boolean } = {},
 ): MarkerCollection {
   return {
     type: 'FeatureCollection',
     features: cities.map((city) => {
       const { style, rank } = markerClass(mode, city);
+      if (small) return feature(city, smallMarker(style), rank);
       // A sign such as the house of a lived-in city stays in place of the value.
       const value = values && !style.symbol ? markerValue(mode, city) : '';
       return feature(city, style, rank, value);
@@ -77,10 +80,14 @@ export function visitedLayer(
 }
 
 /** The planned cities of a user, in a style of their own (FR-MAP-006). */
-export function plannedLayer(cities: MapCity[]): MarkerCollection {
+export function plannedLayer(
+  cities: MapCity[],
+  { small = false }: { small?: boolean } = {},
+): MarkerCollection {
+  const style = small ? smallMarker(plannedStyle) : plannedStyle;
   return {
     type: 'FeatureCollection',
-    features: cities.map((city) => feature(city, plannedStyle, 0)),
+    features: cities.map((city) => feature(city, style, 0)),
   };
 }
 

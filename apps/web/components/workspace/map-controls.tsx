@@ -27,7 +27,7 @@ interface MapControlsProps {
 
 /**
  * How the map shows things, behind a small button at the corner of the map: the mode with its
- * legend (FR-MAP-005), the planned cities (FR-MAP-006), values inside markers, markers for all
+ * legend (FR-MAP-005), the planned cities (FR-MAP-006), small markers, values inside markers, markers for all
  * cities (FR-MAP-003), the base style (FR-MAP-001) and the projection (FR-MAP-002).
  */
 export function MapControls({ data, prefs, onChange, className }: MapControlsProps) {
@@ -35,10 +35,15 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
   const tw = useTranslations('workspace');
   const legend = useMemo(() => legendFor(prefs.mode, data?.visited ?? []), [prefs.mode, data]);
 
-  const toggle = (key: 'planned' | 'values' | 'cityMarkers' | 'boundaries', label: string) => (
+  const toggle = (
+    key: 'planned' | 'values' | 'smallMarkers' | 'cityMarkers' | 'boundaries',
+    label: string,
+    disabled = false,
+  ) => (
     <Label className="font-normal">
       <Checkbox
         checked={prefs[key]}
+        disabled={disabled}
         onCheckedChange={(checked) => onChange({ [key]: checked === true })}
       />
       {label}
@@ -94,7 +99,9 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
           </div>
         )}
         <div className="flex flex-col gap-3 p-3">
-          {data && toggle('values', tw('values'))}
+          {data && toggle('smallMarkers', tw('smallMarkers'))}
+          {/* A small dot has no room for a value. */}
+          {data && toggle('values', tw('values'), prefs.smallMarkers)}
           {data && toggle('planned', t('showPlanned'))}
           {data && toggle('boundaries', tw('boundaries'))}
           {toggle('cityMarkers', tw('cityMarkers'))}
