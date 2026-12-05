@@ -6,6 +6,7 @@ describe('remembered map preferences (FR-MAP-008, FR-MAP-002)', () => {
     const stored = JSON.stringify({
       mode: 'population',
       values: true,
+      smallMarkers: true,
       boundaries: true,
       baseStyle: 'satellite',
       projection: 'mercator',
@@ -15,6 +16,7 @@ describe('remembered map preferences (FR-MAP-008, FR-MAP-002)', () => {
       ...defaultMapPrefs,
       mode: 'population',
       values: true,
+      smallMarkers: true,
       boundaries: true,
       baseStyle: 'satellite',
       projection: 'mercator',

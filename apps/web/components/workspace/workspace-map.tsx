@@ -95,10 +95,17 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   );
 
   const visited = useMemo(
-    () => visitedLayer(prefs.mode, data?.visited ?? [], { values: prefs.values }),
-    [prefs.mode, prefs.values, data],
+    () =>
+      visitedLayer(prefs.mode, data?.visited ?? [], {
+        values: prefs.values,
+        small: prefs.smallMarkers,
+      }),
+    [prefs.mode, prefs.values, prefs.smallMarkers, data],
   );
-  const planned = useMemo(() => plannedLayer(data?.planned ?? []), [data]);
+  const planned = useMemo(
+    () => plannedLayer(data?.planned ?? [], { small: prefs.smallMarkers }),
+    [prefs.smallMarkers, data],
+  );
   const marked = useMemo(
     () =>
       [...(data?.visited ?? []), ...(prefs.planned ? (data?.planned ?? []) : [])].map(

@@ -174,6 +174,14 @@ export function legendFor(mode: MapMode, cities: VisitedMapCity[]): LegendEntry[
 /** Planned cities have a hollow marker, apart from the visited ones (FR-MAP-006). */
 export const plannedStyle = { color: '#7c3aed', radius: 9, strokeWidth: 2.5 } as const;
 
+/**
+ * With small markers every marker is one small dot of its colour, so that cities stay apart
+ * when the whole country is in view (FR-MAP-005). A dot has no room for a value or a sign.
+ */
+export function smallMarker({ color, whiteInk }: MarkerStyle): MarkerStyle {
+  return { color, radius: 5.6, strokeWidth: 1.5, ...(whiteInk ? { whiteInk } : {}) };
+}
+
 const compactNumber = new Intl.NumberFormat('en', {
   notation: 'compact',
   maximumSignificantDigits: 2,

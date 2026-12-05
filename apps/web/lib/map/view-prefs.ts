@@ -13,6 +13,8 @@ export interface MapPrefs {
   planned: boolean;
   /** The value of the mode inside the markers (FR-MAP-005). */
   values: boolean;
+  /** Every marker as one small dot, without values (FR-MAP-005). */
+  smallMarkers: boolean;
   /** A marker for every city of Flanr (FR-MAP-003). */
   cityMarkers: boolean;
   /** The boundaries of all visited cities, shown as the selected one's (FR-MAP-004). */
@@ -26,6 +28,7 @@ export const defaultMapPrefs: MapPrefs = {
   mode: 'visits',
   planned: false,
   values: false,
+  smallMarkers: false,
   cityMarkers: false,
   boundaries: false,
   baseStyle: 'standard',
@@ -47,6 +50,7 @@ export function readMapPrefs(stored: string | null): MapPrefs {
     mode: mapModes.find((mode) => mode === raw.mode) ?? defaultMapPrefs.mode,
     planned: flag('planned'),
     values: flag('values'),
+    smallMarkers: flag('smallMarkers'),
     cityMarkers: flag('cityMarkers'),
     boundaries: flag('boundaries'),
     baseStyle: baseStyleNames.find((style) => style === raw.baseStyle) ?? defaultMapPrefs.baseStyle,

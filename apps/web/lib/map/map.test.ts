@@ -296,3 +296,45 @@ describe('values inside the markers (FR-MAP-005)', () => {
     expect(textColorOn('#172554')).toBe('#ffffff');
   });
 });
+
+describe('small markers (FR-MAP-005)', () => {
+  const cities = [
+    city(1, { visitCount: 1 }),
+    city(2, { visitCount: 12 }),
+    city(3, { livedIn: true, rating: 9 }),
+  ];
+
+  it('makes every marker of every mode the same small dot of its colour, without a value', () => {
+    for (const mode of mapModes) {
+      const markers = visitedLayer(mode, cities, { values: true, small: true }).features;
+      const large = visitedLayer(mode, cities).features;
+
+      expect(new Set(markers.map(({ properties }) => properties.radius)).size).toBe(1);
+      expect(markers[0]?.properties.radius).toBeLessThan(plannedStyle.radius);
+      expect(markers.map(({ properties }) => properties.value)).toEqual(['', '', '']);
+      expect(markers.map(({ properties }) => properties.symbol)).toEqual([
+        undefined,
+        undefined,
+        undefined,
+      ]);
+      expect(markers.map(({ properties }) => properties.color)).toEqual(
+        large.map(({ properties }) => properties.color),
+      );
+    }
+  });
+
+  it('keeps the white ring of rated markers and the order of drawing', () => {
+    const [rated] = visitedLayer('rating', [city(1, { rating: 8 })], { small: true }).features;
+
+    expect(rated?.properties.whiteInk).toBe(true);
+    expect(rated?.properties.sortKey).toBe(markerClass('rating', city(1, { rating: 8 })).rank);
+  });
+
+  it('makes planned cities as small as the visited ones', () => {
+    const [planned] = plannedLayer([city(4)], { small: true }).features;
+    const [visited] = visitedLayer('visits', [city(1)], { small: true }).features;
+
+    expect(planned?.properties.radius).toBe(visited?.properties.radius);
+    expect(planned?.properties.color).toBe(plannedStyle.color);
+  });
+});
