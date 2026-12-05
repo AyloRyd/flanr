@@ -1,17 +1,17 @@
 import { createWriteStream } from 'node:fs';
 import { once } from 'node:events';
-import { boundaryMinZoom, pointMinZoom } from '@flanr/shared';
+import { boundaryMinZoom, municipalityMinZoom, pointMinZoom } from '@flanr/shared';
 import type { Sql } from 'postgres';
 
 /**
  * Writes the city layer as newline-delimited GeoJSON for tippecanoe: one file with a point per
- * city and one with the boundaries. Each feature carries the zoom from which it is shown, the
+ * city, one with the boundaries and one with the outlines of municipalities. Each feature carries the zoom from which it is shown, the
  * same rules that the API tile endpoint applies.
  */
 export async function exportCityFeatures(
   sql: Sql,
-  files: { points: string; boundaries: string },
-): Promise<{ points: number; boundaries: number }> {
+  files: { points: string; boundaries: string; municipalities: string },
+): Promise<{ points: number; boundaries: number; municipalities: number }> {
   const minZoomOf = (zooms: Record<string, number>) => sql.json(zooms);
 
   const points = await writeRows(
@@ -44,7 +44,21 @@ export async function exportCityFeatures(
     `.cursor(500),
   );
 
-  return { points, boundaries };
+  const municipalities = await writeRows(
+    files.municipalities,
+    sql<{ feature: string }[]>`
+      SELECT json_build_object(
+        'type', 'Feature',
+        'tippecanoe', json_build_object('minzoom', ${municipalityMinZoom}::int),
+        'properties', json_build_object('id', m.id),
+        'geometry', ST_AsGeoJSON(ST_Boundary(m.boundary), 6)::json
+      )::text AS feature
+      FROM municipalities m
+      WHERE m.in_source
+    `.cursor(500),
+  );
+
+  return { points, boundaries, municipalities };
 }
 
 async function writeRows(

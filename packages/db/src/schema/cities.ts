@@ -16,7 +16,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
-import { multiPolygon, multiPolygonMercator, point } from './geometry.ts';
+import { multiLineStringMercator, multiPolygon, multiPolygonMercator, point } from './geometry.ts';
 
 /** OSM element type: node, way or relation. */
 export const osmTypeEnum = pgEnum('osm_type', ['node', 'way', 'relation']);
@@ -217,5 +217,25 @@ export const cityTileShapes = pgTable(
   (t) => [
     primaryKey({ columns: [t.cityId, t.minZoom] }),
     index('city_tile_shapes_geom_gix').using('gist', t.geom),
+  ],
+);
+
+/**
+ * Outlines of municipalities simplified for a range of map zooms, in Web Mercator, ready for
+ * vector tiles. Rebuilt by the import together with the municipalities.
+ */
+export const municipalityTileShapes = pgTable(
+  'municipality_tile_shapes',
+  {
+    municipalityId: integer('municipality_id')
+      .notNull()
+      .references(() => municipalities.id, { onDelete: 'cascade' }),
+    minZoom: smallint('min_zoom').notNull(),
+    maxZoom: smallint('max_zoom').notNull(),
+    geom: multiLineStringMercator('geom').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.municipalityId, t.minZoom] }),
+    index('municipality_tile_shapes_geom_gix').using('gist', t.geom),
   ],
 );

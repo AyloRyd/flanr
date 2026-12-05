@@ -1,6 +1,7 @@
-import { cityTileLayers, cityTileMaxZoom } from '@flanr/shared';
+import { cityTileLayers, cityTileMaxZoom, municipalityMinZoom } from '@flanr/shared';
 import type { ExpressionSpecification, GeoJSONSource, Map as MapboxMap } from 'mapbox-gl';
 import { addCityDot, addMarkerImages, cityDotImage } from '@/components/map/marker-images';
+import { basemapId } from '@/lib/map/base-styles';
 import type { MarkerCollection } from '@/lib/map/layers';
 
 /**
@@ -11,6 +12,7 @@ import type { MarkerCollection } from '@/lib/map/layers';
 
 export const citySourceId = 'flanr-cities';
 export const layerIds = {
+  municipalities: 'flanr-municipality-outlines',
   boundaryFill: 'flanr-city-boundary-fill',
   boundaryLine: 'flanr-city-boundary-line',
   boundaryCasing: 'flanr-city-boundary-casing',
@@ -45,6 +47,7 @@ export function addCityTiles(map: MapboxMap): void {
     tiles: [`${window.location.origin}/tiles/cities/{z}/{x}/{y}.mvt`],
     maxzoom: cityTileMaxZoom,
   });
+  addMunicipalityOutlines(map);
   const boundaries = { source: citySourceId, 'source-layer': cityTileLayers.boundaries };
   // Boundaries are invisible until shown; the fill also lets a click inside a city find it.
   map.addLayer({
@@ -92,6 +95,42 @@ export function addCityTiles(map: MapboxMap): void {
       'circle-stroke-color': casing,
       'circle-stroke-width': 0.75,
       'circle-emissive-strength': emissive,
+    },
+  });
+}
+
+/**
+ * Thin, pale outlines of municipalities (FR-MAP-001), a little lighter than the land at night and
+ * a little darker by day. They lie under the roads and labels of the base map. The colour is
+ * opaque: a neighbour's outline on the same edge must not make the edge darker.
+ */
+function addMunicipalityOutlines(map: MapboxMap): void {
+  map.addLayer({
+    id: layerIds.municipalities,
+    type: 'line',
+    source: citySourceId,
+    'source-layer': cityTileLayers.municipalities,
+    minzoom: municipalityMinZoom,
+    slot: 'middle',
+    paint: {
+      'line-color': [
+        'match',
+        ['config', 'lightPreset', basemapId],
+        'night',
+        'hsl(215, 12%, 36%)',
+        'hsl(220, 8%, 66%)',
+      ],
+      'line-width': ['interpolate', ['linear'], ['zoom'], municipalityMinZoom, 0.5, 12, 1],
+      'line-opacity': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        municipalityMinZoom,
+        0,
+        municipalityMinZoom + 0.5,
+        1,
+      ],
+      'line-emissive-strength': emissive,
     },
   });
 }
