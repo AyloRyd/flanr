@@ -16,6 +16,7 @@ const outDir = resolve(repoRoot, 'data/tiles');
 const files = {
   points: resolve(workDir, 'city-points.ndjson'),
   boundaries: resolve(workDir, 'city-boundaries.ndjson'),
+  municipalities: resolve(workDir, 'municipality-outlines.ndjson'),
 };
 const output = resolve(outDir, 'cities.pmtiles');
 const inContainer = (path: string) => pathInDataDir(repoRoot, path);
@@ -41,8 +42,10 @@ await runTool(repoRoot, 'tippecanoe', [
   `${cityTileLayers.points}:${inContainer(files.points)}`,
   '-L',
   `${cityTileLayers.boundaries}:${inContainer(files.boundaries)}`,
+  '-L',
+  `${cityTileLayers.municipalities}:${inContainer(files.municipalities)}`,
   '--read-parallel',
-  // The city ID becomes the feature ID, which the map uses for feature-state.
+  // The city or municipality ID becomes the feature ID, which the map uses for feature-state.
   '--use-attribute-for-id=id',
   // Each feature has its own minimum zoom, so tippecanoe must not drop features by itself.
   '--drop-rate=1',

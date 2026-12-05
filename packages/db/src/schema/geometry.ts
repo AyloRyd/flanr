@@ -15,3 +15,8 @@ export const multiPolygon = customType<{ data: string; driverData: string }>({
 export const multiPolygonMercator = customType<{ data: string; driverData: string }>({
   dataType: () => 'geometry(MultiPolygon, 3857)',
 });
+
+/** Lines in Web Mercator, such as the outlines of boundaries in map tiles. */
+export const multiLineStringMercator = customType<{ data: string; driverData: string }>({
+  dataType: () => 'geometry(MultiLineString, 3857)',
+});

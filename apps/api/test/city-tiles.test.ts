@@ -83,7 +83,24 @@ beforeAll(async () => {
     lat: 51.1,
     inSource: false,
   });
+  await insertMunicipality(1, true);
+  await insertMunicipality(2, false);
 });
+
+// A municipality around the test cities, with outlines for the zooms from 8 to 10 only.
+async function insertMunicipality(id: number, inSource: boolean) {
+  await sql`
+    INSERT INTO municipalities (id, osm_type, osm_id, country_code, name_local, name_en, boundary, in_source)
+    OVERRIDING SYSTEM VALUE
+    VALUES (${id}, 'relation', ${id}, 'DE', 'Gemeinde', 'Gemeinde',
+      ST_Multi(ST_SetSRID(ST_MakeEnvelope(8.9, 50.9, 9.5, 51.5), 4326)), ${inSource})
+  `;
+  await sql`
+    INSERT INTO municipality_tile_shapes (municipality_id, min_zoom, max_zoom, geom)
+    SELECT id, 8, 10, ST_Multi(ST_Boundary(ST_Transform(boundary, 3857)))
+    FROM municipalities WHERE id = ${id}
+  `;
+}
 
 afterAll(async () => {
   await sql.end();
@@ -124,5 +141,18 @@ describe('getCityTile (FR-MAP-003)', () => {
 
   it('returns null for a tile without cities', async () => {
     expect(await getCityTile(sql, { z: 8, x: 0, y: 0 })).toBeNull();
+  });
+});
+
+describe('municipality outlines in the city tiles (FR-MAP-001)', () => {
+  it('are in the tiles from zoom 8, with the municipality ID', async () => {
+    const outlines = await layerFeatures(tile, cityTileLayers.municipalities);
+
+    expect(outlines.map((o) => o.id)).toEqual([1]);
+  });
+
+  it('are not in the tiles further out', async () => {
+    // Tile 7/67/42 holds tile 8/134/85 and so the municipality.
+    expect(await layerFeatures({ z: 7, x: 67, y: 42 }, cityTileLayers.municipalities)).toEqual([]);
   });
 });

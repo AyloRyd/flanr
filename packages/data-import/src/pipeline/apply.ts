@@ -1,7 +1,7 @@
 import type { Sql, TransactionSql } from 'postgres';
 import type { CountryConfig } from '../countries.ts';
 import { enrichCitiesFromWikidata } from '../wikidata/enrich.ts';
-import { rebuildTileShapes } from './tile-shapes.ts';
+import { rebuildMunicipalityTileShapes, rebuildTileShapes } from './tile-shapes.ts';
 
 /**
  * Replaces the live city data of one country with staging.city in a single transaction
@@ -23,6 +23,7 @@ export async function applyCities(sql: Sql, country: CountryConfig): Promise<voi
     // The upsert above reset the fields that come from OSM, so the Wikidata data is applied again.
     await enrichCitiesFromWikidata(tx, country);
     await rebuildTileShapes(tx, countryCode);
+    await rebuildMunicipalityTileShapes(tx, countryCode);
   });
 }
 
