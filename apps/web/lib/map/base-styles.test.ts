@@ -1,6 +1,6 @@
 import type { StyleSpecification } from 'mapbox-gl';
 import { describe, expect, it } from 'vitest';
-import { withDarkerSpace } from './base-styles.ts';
+import { withCalmerLowZoom, withDarkerSpace } from './base-styles.ts';
 
 const style = (fog: StyleSpecification['fog']): StyleSpecification => ({
   version: 8,
@@ -26,5 +26,52 @@ describe('the space around the globe (FR-MAP-002)', () => {
 
     expect(withDarkerSpace(standard)).toBe(standard);
     expect(withDarkerSpace(style(undefined)).fog).toBeUndefined();
+  });
+});
+
+describe('roads and region boundaries at low zoom (FR-MAP-001)', () => {
+  const line = (id: string, width: unknown) =>
+    ({ id, type: 'line', source: 'composite', paint: { 'line-width': width } }) as never;
+  const standardWith = (...layers: never[]): StyleSpecification => ({
+    version: 8,
+    sources: {},
+    layers,
+  });
+  const widthOf = (style: StyleSpecification, id: string) =>
+    (style.layers.find((layer) => layer.id === id) as { paint: Record<string, unknown> }).paint[
+      'line-width'
+    ];
+
+  it('draws the main roads thinner where whole countries are in view and keeps them closer in', () => {
+    const roads = ['interpolate', ['exponential', 1.5], ['zoom'], 3, 0.8, 12, 3.2, 18, 30];
+
+    const width = widthOf(withCalmerLowZoom(standardWith(line('roads', roads))), 'roads');
+
+    expect(width).toEqual([
+      'interpolate',
+      ['exponential', 1.5],
+      ['zoom'],
+      3,
+      ['*', 0.4, 0.8],
+      12,
+      ['*', 0.7, 3.2],
+      18,
+      30,
+    ]);
+  });
+
+  it('draws the boundaries of regions wider than the Standard style', () => {
+    const style = withCalmerLowZoom(standardWith(line('admin-1-boundary', 0.3)));
+
+    expect(widthOf(style, 'admin-1-boundary')).toEqual(
+      expect.arrayContaining(['interpolate', 3, 0.5]),
+    );
+  });
+
+  it('leaves roads alone whose width it does not know, and every other layer', () => {
+    const style = withCalmerLowZoom(standardWith(line('roads', 2), line('water-line', 1)));
+
+    expect(widthOf(style, 'roads')).toBe(2);
+    expect(widthOf(style, 'water-line')).toBe(1);
   });
 });
