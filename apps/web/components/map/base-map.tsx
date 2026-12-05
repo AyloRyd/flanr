@@ -7,6 +7,8 @@ import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
 import { Segmented } from '@/components/ui/segmented';
 import { cn } from '@/lib/utils';
+import { attachZoomMeter } from './zoom-meter'; // TEMP measurement
+import { limitWheelZoomSpeed } from '@/lib/map/zoom-speed';
 import {
   basemapConfig,
   basemapId,
@@ -139,6 +141,7 @@ export function BaseMap({
           projection: latest.current.projection,
           customAttribution: attribution,
           cooperativeGestures: cooperative,
+          fadeDuration: new URLSearchParams(window.location.search).has('nofade') ? 0 : 300, // TEMP measurement
           ...viewOptions,
         });
       } catch (error) {
@@ -148,10 +151,13 @@ export function BaseMap({
         return;
       }
       map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
+      limitWheelZoomSpeed(map);
       map.on('style.load', () => {
         latest.current.onStyleLoad(map, { dark: latest.current.dark });
       });
       mapRef.current = map;
+      (window as unknown as { __flanrMap?: MapboxMap }).__flanrMap = map; // TEMP measurement
+      if (process.env.NODE_ENV === 'development') attachZoomMeter(map); // TEMP measurement
       shown.current = `${latest.current.style}-${latest.current.dark}`;
       latest.current.onMap?.(map);
     });

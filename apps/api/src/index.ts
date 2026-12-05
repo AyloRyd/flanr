@@ -4,6 +4,7 @@ import { createCityStore } from './cities.ts';
 import { createApp } from './app.ts';
 import { createCitySearch, createGeography } from './city-search.ts';
 import { getCityTile } from './city-tiles.ts';
+import { cacheTiles } from './tile-cache.ts';
 import {
   createClerkAccountRemover,
   createClerkTokenVerifier,
@@ -27,7 +28,11 @@ const env = loadEnv();
 const sql = createSql(env.DATABASE_URL);
 const app = createApp({
   checkDatabase: () => isDatabaseReachable(sql),
-  getCityTile: (params) => getCityTile(sql, params),
+  getCityTile: cacheTiles((params) => getCityTile(sql, params), {
+    maxBytes: 64 * 1024 * 1024,
+    // As long as browsers may keep a tile (Cache-Control in app.ts).
+    maxAgeMs: 60 * 60 * 1000,
+  }),
   searchCities: createCitySearch(sql),
   cities: createCityStore(sql),
   geography: createGeography(sql),
