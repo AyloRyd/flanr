@@ -159,10 +159,8 @@ export function legendFor(mode: MapMode, cities: VisitedMapCity[]): LegendEntry[
   if (mode === 'rating') {
     const rated = cities.filter((city) => city.rating !== null).length;
     const ratedStyle = { color: ratingColor(10), radius: ratedRadius, strokeWidth: stroke };
-    return [
-      { key: 'rated', style: ratedStyle, count: rated, scale: ratingScaleColors },
-      entry(unratedClass),
-    ];
+    // Unrated cities keep their neutral colour without a line of their own.
+    return [{ key: 'rated', style: ratedStyle, count: rated, scale: ratingScaleColors }];
   }
   const classes =
     mode === 'visits'

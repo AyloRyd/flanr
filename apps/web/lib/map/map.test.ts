@@ -87,14 +87,13 @@ describe('rating mode (FR-MAP-005)', () => {
     expect(styles.map((style) => style.whiteInk)).toEqual([true, true, true]);
   });
 
-  it('shows unrated cities in a neutral colour that the legend explains', () => {
+  it('shows unrated cities in a neutral colour and only the rating scale in the legend', () => {
     const unrated = markerClass('rating', city(1));
     const legend = legendFor('rating', [city(1), city(2, { rating: 8 })]);
 
     expect(unrated.style.color).toBe(neutralColor);
     expect(legend).toEqual([
       expect.objectContaining({ key: 'rated', count: 1, scale: expect.any(Array) }),
-      expect.objectContaining({ key: 'unrated', count: 1, style: unrated.style }),
     ]);
   });
 

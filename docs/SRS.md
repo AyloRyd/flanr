@@ -4,10 +4,10 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.25 |
+| Version | 0.26 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
-| Date | 2026-12-05 |
+| Date | 2026-12-06 |
 | Source documents | CONCEPT.md |
 
 ## Revision history
@@ -39,6 +39,7 @@
 | 0.23 | 2026-12-02 | A. Malyshkin | Rated markers have a white ring and a white value whatever their colour (FR-MAP-005) |
 | 0.24 | 2026-12-04 | A. Malyshkin | Small markers in the map settings: every marker one small dot of the same size, without a value (FR-MAP-005, §6.1) |
 | 0.25 | 2026-12-05 | A. Malyshkin | The base map shows the boundaries of first-level regions and, closer in, thin pale outlines of municipalities; zoomed out to countries its roads are thinner (FR-MAP-001) |
+| 0.26 | 2026-12-06 | A. Malyshkin | The rating legend no longer has a line for unrated cities; they keep their neutral colour (FR-MAP-005) |
 
 ---
 
@@ -870,7 +871,7 @@ Each mode MUST have a legend. The user MAY choose to show the value of the mode 
 
 **Acceptance criteria.**
 1. Given a user with one city visited once and another visited ten times, when the visits mode is selected, then the second marker is larger and has a different colour.
-2. Given the rating mode, then cities without a rating are shown in a neutral colour that is explained in the legend.
+2. Given the rating mode, then cities without a rating are shown in a neutral colour; the legend shows the rating scale only.
 3. Given the visits mode, then lived-in cities are shown with a distinct marker with a house that is explained in the legend.
 4. Given the rating mode with values shown, then each rated city's marker shows its rating.
 
