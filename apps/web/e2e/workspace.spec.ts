@@ -87,7 +87,9 @@ test('phones have a search bar above the map that opens a found city (FR-SRCH-00
 
 test('the city panel expands to the city page and the page leads back to the map (FR-MAP-004)', async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, 'On a phone the expand button fills the screen with the panel instead');
   await page.goto(`/map/cities/${cologne}`);
   await cityPanel(page, 'Köln').getByRole('link', { name: workspace.panel.expand }).click();
   await expect(page).toHaveURL(new RegExp(`/cities/${cologne}$`));
