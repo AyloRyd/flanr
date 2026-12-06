@@ -3084,6 +3084,14 @@
                               "hamlet"
                             ]
                           },
+                          "capitalStatus": {
+                            "type": "string",
+                            "enum": [
+                              "national",
+                              "regional",
+                              "none"
+                            ]
+                          },
                           "population": {
                             "type": [
                               "integer",
@@ -3111,6 +3119,7 @@
                           "longitude",
                           "latitude",
                           "settlementType",
+                          "capitalStatus",
                           "population",
                           "visitCount",
                           "livedIn",
@@ -3147,6 +3156,14 @@
                               "hamlet"
                             ]
                           },
+                          "capitalStatus": {
+                            "type": "string",
+                            "enum": [
+                              "national",
+                              "regional",
+                              "none"
+                            ]
+                          },
                           "population": {
                             "type": [
                               "integer",
@@ -3161,6 +3178,7 @@
                           "longitude",
                           "latitude",
                           "settlementType",
+                          "capitalStatus",
                           "population"
                         ]
                       }
@@ -9813,6 +9831,14 @@
                               "hamlet"
                             ]
                           },
+                          "capitalStatus": {
+                            "type": "string",
+                            "enum": [
+                              "national",
+                              "regional",
+                              "none"
+                            ]
+                          },
                           "population": {
                             "type": [
                               "integer",
@@ -9840,6 +9866,7 @@
                           "longitude",
                           "latitude",
                           "settlementType",
+                          "capitalStatus",
                           "population",
                           "visitCount",
                           "livedIn",
@@ -9876,6 +9903,14 @@
                               "hamlet"
                             ]
                           },
+                          "capitalStatus": {
+                            "type": "string",
+                            "enum": [
+                              "national",
+                              "regional",
+                              "none"
+                            ]
+                          },
                           "population": {
                             "type": [
                               "integer",
@@ -9890,6 +9925,7 @@
                           "longitude",
                           "latitude",
                           "settlementType",
+                          "capitalStatus",
                           "population"
                         ]
                       }

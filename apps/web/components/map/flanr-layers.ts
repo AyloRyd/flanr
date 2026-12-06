@@ -367,11 +367,21 @@ const labelFilter = byZoom((people, farthest) =>
       ],
 );
 
-/** The name beside a marker, by the same rule as the names of the tiles, without capitals. */
-const markerText = byZoom((people) =>
+/** The name beside a marker, by the same rule as the names of the tiles. */
+const markerText = byZoom((people, farthest) =>
   people === 0
     ? ['get', 'name']
-    : ['case', ['>=', ['coalesce', ['get', 'population'], 0], people], ['get', 'name'], ''],
+    : [
+        'case',
+        [
+          'any',
+          ['==', capital, 'national'],
+          ['==', capital, farthest ? 'national' : 'regional'],
+          ['>=', population, people],
+        ],
+        ['get', 'name'],
+        '',
+      ],
 );
 
 /**
@@ -438,10 +448,7 @@ const markerEdge = (scale: number): ExpressionSpecification => [
 const dotNameOffset = (selectedId: number | null) =>
   nameOffset(labelSize, selectedId, () => dotRadius);
 const markerNameOffset = (selectedId: number | null) =>
-  nameOffset(markedNameSize, selectedId, markerEdge);
-
-/** The size of the names of the cities with a marker. */
-const markedNameSize = 13;
+  nameOffset(labelSize, selectedId, markerEdge);
 
 /**
  * Flanr's names of the cities from the tiles, which the user clicks to select a city
@@ -523,7 +530,7 @@ function addMarkerNames(map: MapboxMap, dark: boolean): void {
         layout: {
           'text-field': markerText,
           'text-font': labelFont,
-          'text-size': markedNameSize,
+          'text-size': labelSize,
           'text-anchor': 'left',
           'text-justify': 'left',
           'text-radial-offset': markerNameOffset(null),

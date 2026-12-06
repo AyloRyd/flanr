@@ -21,6 +21,7 @@ const city = (cityId: number, own: Partial<VisitedMapCity> = {}): VisitedMapCity
   longitude: 7,
   latitude: 51,
   settlementType: 'city',
+  capitalStatus: 'none',
   population: null,
   visitCount: 1,
   livedIn: false,
@@ -159,6 +160,7 @@ describe('map layers', () => {
         longitude: 13.4,
         latitude: 52.5,
         settlementType: 'city' as const,
+        capitalStatus: 'none' as const,
         population: null,
       },
     ],
@@ -175,6 +177,7 @@ describe('map layers', () => {
         cityId: 1,
         color: ratingColor(8),
         settlementType: 'city',
+        capital: 'none',
       }),
     });
   });

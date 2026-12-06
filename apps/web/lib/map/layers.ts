@@ -1,6 +1,7 @@
 import {
   boundaryMinZoom,
   cityTileMaxZoom,
+  type CapitalStatus,
   type MapCity,
   type SettlementType,
   type UserMap,
@@ -25,6 +26,8 @@ export interface MarkerProperties extends MarkerImage {
   /** Larger places have their name from farther out. */
   population: number | null;
   settlementType: SettlementType;
+  /** Named as in the city tiles, so that a capital's name has the same size beside a marker. */
+  capital: CapitalStatus;
   /** Higher keys are drawn above lower ones. */
   sortKey: number;
   /** The name of the marker's image on the map (markerImageId). */
@@ -48,6 +51,7 @@ function feature(
       name: city.name,
       population: city.population,
       settlementType: city.settlementType,
+      capital: city.capitalStatus,
       sortKey,
       image: markerImageId({ ...style, value }),
       value,

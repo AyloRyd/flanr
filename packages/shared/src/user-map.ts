@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { capitalStatusSchema } from './city.ts';
 import { settlementTypeSchema } from './city-search.ts';
 
 /** What the map needs to place a city and size its marker (FR-MAP-005), and to list it. */
@@ -10,6 +11,8 @@ export const mapCitySchema = z.object({
   longitude: z.number(),
   latitude: z.number(),
   settlementType: settlementTypeSchema,
+  /** A capital's name on the map is as large as that of a capital without a marker. */
+  capitalStatus: capitalStatusSchema,
   population: z.number().int().nullable(),
 });
 
