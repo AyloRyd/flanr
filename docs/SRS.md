@@ -39,7 +39,7 @@
 | 0.23 | 2026-12-02 | A. Malyshkin | Rated markers have a white ring and a white value whatever their colour (FR-MAP-005) |
 | 0.24 | 2026-12-04 | A. Malyshkin | Small markers in the map settings: every marker one small dot of the same size, without a value (FR-MAP-005, §6.1) |
 | 0.25 | 2026-12-05 | A. Malyshkin | The base map shows the boundaries of first-level regions and, closer in, thin pale outlines of municipalities; zoomed out to countries its roads are thinner (FR-MAP-001) |
-| 0.26 | 2026-12-06 | A. Malyshkin | The rating legend no longer has a line for unrated cities; they keep their neutral colour (FR-MAP-005) |
+| 0.26 | 2026-12-06 | A. Malyshkin | The rating legend no longer has a line for unrated cities; they keep their neutral colour (FR-MAP-005). On small screens a swipe up expands the city panel to the city page, which has a cross back to the map (FR-MAP-004, §6.1) |
 
 ---
 
@@ -852,12 +852,13 @@ A note keeps the visibility of its list: notes in a public list are public, note
 #### FR-MAP-004 — Selecting a city on the map
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Map and statistics
 
-**Description.** When the user selects a city on the map, the system MUST highlight its boundary and open the city panel at the side of the map. The panel shows what the city page shows (FR-CITY-001…004), with the user's own data and the actions for logging a visit, rating and planning. The panel MUST be able to expand to the full city page, which replaces the map and shows a small map with the city's boundary.
+**Description.** When the user selects a city on the map, the system MUST highlight its boundary and open the city panel at the side of the map. The panel shows what the city page shows (FR-CITY-001…004), with the user's own data and the actions for logging a visit, rating and planning. The panel MUST be able to expand to the full city page, which replaces the map and shows a small map with the city's boundary. On small screens a swipe up on the panel, with the panel scrolled to its top, also expands it, and the city page has a cross at the top right that leads back to the map with the city selected.
 
 **Acceptance criteria.**
 1. Given the map, when the user clicks Cologne, then its boundary is highlighted and the city panel of Cologne is shown.
 2. Given the city panel, when the user expands it, then the full city page of the city is shown.
 3. Given a guest in the city panel, when they choose to log a visit, then they are offered to sign in or to sign up.
+4. Given the city panel on a small screen, when the user swipes it up, then the full city page is shown; when they tap its cross, then the map is shown again with the city panel.
 
 #### FR-MAP-005 — Map modes
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Map and statistics
@@ -1338,8 +1339,8 @@ The web client MUST be responsive and usable on desktop and mobile screens. It i
 |---|---|
 | Landing page | What Flanr is, with pictures of the product, for guests and search engines; a button that opens the map. A signed-in user goes to the map instead |
 | Map | The full-screen map. A guest sees the world map, a signed-in user their own cities. Top left: the account menu (profile, settings), the theme and the button for the left panel. On small screens a search bar across the top takes their place: it finds cities as the user types and opens a found city on the map, with a link to all results on the search page, and its account button opens the account screen. Top right, below the search bar on small screens: the map settings button, which opens a popup with the modes, the options (small markers, values on markers, planned cities, boundaries of all visited cities, markers for all cities), the style switch, the choice of globe or flat map and the legend; it moves aside while the city panel is open. Below it a compass that shows where north is and turns the map back to north up |
-| City panel | Opens at the right side of the map when a city is selected: the city's data, community rating, the user's own data and the actions to log a visit, rate and plan. The criteria of the community rating are folded and open on a click. On small screens it opens from the bottom and takes at most half of the screen. The map moves the city into the part of the map that the panel leaves free. It can expand to the city page |
-| City page | The full page of a city: everything of the city panel and a small map with the boundary. The page that search engines index |
+| City panel | Opens at the right side of the map when a city is selected: the city's data, community rating, the user's own data and the actions to log a visit, rate and plan. The criteria of the community rating are folded and open on a click. On small screens it opens from the bottom and takes at most half of the screen. The map moves the city into the part of the map that the panel leaves free. It can expand to the city page, on small screens also with a swipe up |
+| City page | The full page of a city: everything of the city panel and a small map with the boundary. On small screens a cross at the top right leads back to the map. The page that search engines index |
 | Left panel | Next to the map: the Visited and Planned lists. Small screens have no left panel; the lists are on the account screen |
 | Account screen | On small screens, over the whole map: the account (profile, settings, account management, signing out), the theme and the Visited and Planned lists. Going back closes it |
 | Profile | Profile information, lists, ratings, map, statistics |

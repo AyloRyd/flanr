@@ -1,6 +1,6 @@
 import { clerk } from '@clerk/testing/playwright';
 import type { CurrentUser } from '@flanr/shared';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import en from '../messages/en.json' with { type: 'json' };
 import { e2eCities } from './database';
 import type { ClerkTestUser } from './fresh-user';
@@ -102,6 +102,36 @@ test('the city panel expands to the city page and the page leads back to the map
   await expect(page).toHaveURL(/\/map$/);
   await expect(cityPanel(page, 'Köln')).toHaveCount(0);
 });
+
+test('on a phone a swipe up expands the city panel and a cross leads back to the map (FR-MAP-004)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The swipe and the cross are for phones');
+  await page.goto(`/map/cities/${cologne}`);
+  const panel = cityPanel(page, 'Köln');
+  await expect(panel).toBeVisible();
+
+  await swipeUp(panel);
+  await expect(page).toHaveURL(new RegExp(`/cities/${cologne}$`));
+  // The full page, which is compiled on its first visit in development.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Köln', { timeout: 15_000 });
+
+  await page.getByRole('link', { name: workspace.panel.backToMap }).click();
+  await expect(page).toHaveURL(new RegExp(`/map/cities/${cologne}$`));
+  await expect(cityPanel(page, 'Köln')).toBeVisible();
+});
+
+/** A finger moved 150 px up from the middle of the element, as touch events. */
+async function swipeUp(element: Locator) {
+  const box = await element.boundingBox();
+  if (!box) throw new Error('The element is not shown');
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const touch = (clientY: number) => [{ identifier: 1, clientX: x, clientY }];
+  await element.dispatchEvent('touchstart', { touches: touch(y), changedTouches: touch(y) });
+  await element.dispatchEvent('touchend', { touches: [], changedTouches: touch(y - 150) });
+}
 
 test('the city panel is not indexed and points to the city page (NFR-SEO-003)', async ({
   page,

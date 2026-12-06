@@ -390,7 +390,8 @@
     "panel": {
       "label": "City panel of {city}",
       "expand": "Open the full page",
-      "close": "Close the panel"
+      "close": "Close the panel",
+      "backToMap": "Back to the map"
     },
     "calendar": {
       "title": "Trip calendar",
