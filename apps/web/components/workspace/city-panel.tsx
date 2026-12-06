@@ -22,7 +22,7 @@ interface CityPanelProps {
 /**
  * The city panel at the side of the map (FR-MAP-004): what the city page shows, with the
  * actions, and a way to expand it to the full city page. It opens from the bottom on phones,
- * where a swipe up also expands it.
+ * where it can also be dragged up to expand it.
  */
 export function CityPanel({ city, rating, own }: CityPanelProps) {
   const t = useTranslations('workspace.panel');
@@ -44,7 +44,7 @@ export function CityPanel({ city, rating, own }: CityPanelProps) {
         }}
       />
       <div className="sticky top-0 z-10 flex justify-end gap-1 bg-background/95 p-2 backdrop-blur">
-        {/* The handle of the sheet on phones, a hint that it can be swiped up. */}
+        {/* The handle of the sheet on phones, a hint that it can be dragged. */}
         <span
           aria-hidden
           className="absolute top-1.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-muted-foreground/40 sm:hidden"

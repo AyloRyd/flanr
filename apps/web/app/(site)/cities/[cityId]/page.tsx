@@ -1,4 +1,4 @@
-import { Map as MapIcon, X } from 'lucide-react';
+import { ArrowLeft, Map as MapIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -34,14 +34,14 @@ export default async function CityPage({ params }: CityPageProps) {
 
   return (
     <article className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      {/* On phones the page is the city panel swiped up; a cross takes it back to the map. */}
+      {/* On phones the page is the city panel dragged up; this takes it back to the map. */}
       <Button variant="ghost" size="icon" asChild className="absolute top-2 right-2 sm:hidden">
         <Link
           href={`/map/cities/${city.id}`}
           aria-label={t('panel.backToMap')}
           title={t('panel.backToMap')}
         >
-          <X />
+          <ArrowLeft />
         </Link>
       </Button>
       <CityHeader

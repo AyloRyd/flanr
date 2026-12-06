@@ -103,34 +103,42 @@ test('the city panel expands to the city page and the page leads back to the map
   await expect(cityPanel(page, 'Köln')).toHaveCount(0);
 });
 
-test('on a phone a swipe up expands the city panel and a cross leads back to the map (FR-MAP-004)', async ({
+test('on a phone the city panel dragged up expands to the city page, which leads back to the map (FR-MAP-004)', async ({
   page,
   isMobile,
 }) => {
-  test.skip(!isMobile, 'The swipe and the cross are for phones');
+  test.skip(!isMobile, 'The panel is a sheet on phones only');
   await page.goto(`/map/cities/${cologne}`);
   const panel = cityPanel(page, 'Köln');
   await expect(panel).toBeVisible();
 
-  await swipeUp(panel);
+  await dragUp(panel);
   await expect(page).toHaveURL(new RegExp(`/cities/${cologne}$`));
   // The full page, which is compiled on its first visit in development.
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Köln', { timeout: 15_000 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Köln' })).toBeVisible({
+    timeout: 15_000,
+  });
 
   await page.getByRole('link', { name: workspace.panel.backToMap }).click();
   await expect(page).toHaveURL(new RegExp(`/map/cities/${cologne}$`));
   await expect(cityPanel(page, 'Köln')).toBeVisible();
 });
 
-/** A finger moved 150 px up from the middle of the element, as touch events. */
-async function swipeUp(element: Locator) {
+/** A finger that drags the element up by most of the screen, as touch events. */
+async function dragUp(element: Locator) {
   const box = await element.boundingBox();
   if (!box) throw new Error('The element is not shown');
   const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
+  const y = box.y + 40;
   const touch = (clientY: number) => [{ identifier: 1, clientX: x, clientY }];
   await element.dispatchEvent('touchstart', { touches: touch(y), changedTouches: touch(y) });
-  await element.dispatchEvent('touchend', { touches: [], changedTouches: touch(y - 150) });
+  for (let up = 20; up <= 600; up += 20) {
+    if ((await element.count()) === 0) return;
+    await element.dispatchEvent('touchmove', {
+      touches: touch(y - up),
+      changedTouches: touch(y - up),
+    });
+  }
 }
 
 test('the city panel is not indexed and points to the city page (NFR-SEO-003)', async ({
