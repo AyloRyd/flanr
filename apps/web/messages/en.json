@@ -71,6 +71,8 @@
     "criteria": "By criterion",
     "notRated": "Not rated",
     "links": "Links",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
     "wikipedia": "Wikipedia",
     "website": "Official website",
     "openIn": "Open in {service}",

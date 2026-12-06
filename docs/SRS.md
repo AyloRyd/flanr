@@ -39,7 +39,7 @@
 | 0.23 | 2026-12-02 | A. Malyshkin | Rated markers have a white ring and a white value whatever their colour (FR-MAP-005) |
 | 0.24 | 2026-12-04 | A. Malyshkin | Small markers in the map settings: every marker one small dot of the same size, without a value (FR-MAP-005, §6.1) |
 | 0.25 | 2026-12-05 | A. Malyshkin | The base map shows the boundaries of first-level regions and, closer in, thin pale outlines of municipalities; zoomed out to countries its roads are thinner (FR-MAP-001) |
-| 0.26 | 2026-12-06 | A. Malyshkin | The rating legend no longer has a line for unrated cities; they keep their neutral colour (FR-MAP-005). On small screens the city panel is a sheet that can be dragged up and down and fills the screen in place from 90% of it; the city page has a back button to the map (FR-MAP-004, §6.1) |
+| 0.26 | 2026-12-06 | A. Malyshkin | The rating legend no longer has a line for unrated cities; they keep their neutral colour (FR-MAP-005). On small screens the city panel is a sheet that can be dragged up and down and fills the screen in place from 90% of it; the city page has a back button to the map (FR-MAP-004, §6.1). A button copies the link of a city (FR-CITY-011) |
 
 ---
 
@@ -512,6 +512,14 @@ Whether a city and its municipality are the same thing is taken from the source 
 **Acceptance criteria.**
 1. Given the page of Cologne, when the user follows the OpenStreetMap link, then OpenStreetMap opens the object that Flanr imported the city from.
 2. Given a new map service added to the list of templates, then its link appears on every city page without changes to city data.
+
+#### FR-CITY-011 — Copying the link of a city
+**Priority:** Should · **Release:** MVP · **Status:** Draft · **Source:** Owner, 2026-12-06
+
+**Description.** The city page and the city panel SHOULD offer a button that copies the link of the city page to the clipboard, so that the user can share the city. The link is the address of the full city page, also when the button is pressed in the city panel.
+
+**Acceptance criteria.**
+1. Given the city panel of Cologne, when the user presses the button, then the address of the city page of Cologne is copied and the button says so.
 
 #### FR-CITY-010 — City districts
 **Priority:** Could · **Release:** Later · **Status:** Draft · **Source:** Owner, 2026-11-11
@@ -1525,7 +1533,7 @@ City pages are the main way new people find Flanr, so public pages must be reada
 |---|---|
 | Idea | §1.2, §2.2 |
 | Accounts and guests | FR-AUTH-001…010, FR-PROF-001…003, FR-STAT-005 |
-| Cities | BR-001, BR-017, FR-CITY-001…010, FR-SRCH-001…002, §5.2 City, §5.2 Municipality |
+| Cities | BR-001, BR-017, FR-CITY-001…011, FR-SRCH-001…002, §5.2 City, §5.2 Municipality |
 | Visits and dates | BR-002, BR-003, BR-011, BR-012, FR-VIS-001…009, FR-STAT-004 |
 | Cities the user has lived in | BR-016, FR-VIS-010, FR-MAP-005, FR-STAT-001 |
 | Rating cities | BR-005…BR-009, FR-RATE-001…008, FR-CITY-003, FR-SRCH-003 |

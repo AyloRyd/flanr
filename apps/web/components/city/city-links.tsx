@@ -1,6 +1,7 @@
 import { cityMapLinks, type CityDetails } from '@flanr/shared';
 import { ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { CopyLinkButton } from '@/components/city/copy-link-button';
 
 /** The map services that have a name in the messages; any other is shown by its ID. */
 const namedServices = ['openstreetmap', 'google-maps', 'apple-maps'] as const;
@@ -8,7 +9,10 @@ type NamedService = (typeof namedServices)[number];
 const isNamed = (id: string): id is NamedService =>
   (namedServices as readonly string[]).includes(id);
 
-/** Wikipedia, the official website and the city in external map services (FR-CITY-009). */
+/**
+ * A button that copies the link of the city (FR-CITY-011), Wikipedia, the official website and
+ * the city in external map services (FR-CITY-009).
+ */
 export function CityLinks({ city }: { city: CityDetails }) {
   const t = useTranslations('city');
   const mapLinks = cityMapLinks({
@@ -41,6 +45,9 @@ export function CityLinks({ city }: { city: CityDetails }) {
         {t('links')}
       </h2>
       <ul className="mt-3 space-y-2">
+        <li>
+          <CopyLinkButton path={`/cities/${city.id}`} />
+        </li>
         {links.map((link) => (
           <li key={link.key}>
             <a

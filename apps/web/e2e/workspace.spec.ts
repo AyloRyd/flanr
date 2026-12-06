@@ -148,6 +148,17 @@ async function dragUp(element: Locator) {
   }
 }
 
+test('the city panel copies the link of the city page (FR-CITY-011)', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto(`/map/cities/${cologne}`);
+  const panel = cityPanel(page, 'Köln');
+
+  await panel.getByRole('button', { name: en.city.copyLink }).click();
+  await expect(panel.getByRole('button', { name: en.city.linkCopied })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(copied).pathname).toBe(`/cities/${cologne}`);
+});
+
 test('the city panel is not indexed and points to the city page (NFR-SEO-003)', async ({
   page,
 }) => {
