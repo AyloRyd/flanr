@@ -103,22 +103,28 @@ export function addMarkerImages(
 export const cityDotImage = 'flanr-city-dot';
 
 /**
- * Adds the dot beside the city names: a signed distance field, so that the map gives it the
- * theme's colour and an outline. The alpha falls from 0.75 at the dot's edge, as Mapbox
- * expects of such images.
+ * Adds the dot beside the city names: pure white with a dark ring, the same in both themes. It is
+ * a plain image and not a signed distance field, whose ring is drawn as a full disc under the
+ * fill and showed through it while the dots faded in after a zoom.
  */
 export function addCityDot(map: MapboxMap) {
   if (map.hasImage(cityDotImage)) return;
-  const size = 24;
-  const radius = 3.5 * pixelRatio;
-  const spread = 4 * pixelRatio;
-  const data = new Uint8ClampedArray(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const distance = Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) - radius;
-      const alpha = Math.min(1, Math.max(0, 0.75 - (distance / spread) * 0.75));
-      data.set([255, 255, 255, Math.round(alpha * 255)], (y * size + x) * 4);
-    }
-  }
-  map.addImage(cityDotImage, { width: size, height: size, data }, { pixelRatio, sdf: true });
+  const radius = 3.5;
+  const ring = 1.5;
+  const size = Math.ceil((radius + ring) * 2 * pixelRatio);
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('The browser cannot draw the map markers');
+  context.scale(pixelRatio, pixelRatio);
+  const centre = size / pixelRatio / 2;
+  context.beginPath();
+  context.arc(centre, centre, radius + ring / 2, 0, Math.PI * 2);
+  context.fillStyle = '#ffffff';
+  context.fill();
+  context.lineWidth = ring;
+  context.strokeStyle = '#111827';
+  context.stroke();
+  map.addImage(cityDotImage, context.getImageData(0, 0, size, size), { pixelRatio });
 }

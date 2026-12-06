@@ -90,9 +90,9 @@ export function addCityTiles(map: MapboxMap): void {
     minzoom: 3,
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 1.5, 8, 3, 12, 4],
-      'circle-color': '#64748b',
-      'circle-opacity': 0.75,
-      'circle-stroke-color': casing,
+      // White with a dark ring, as the dots beside the names.
+      'circle-color': '#ffffff',
+      'circle-stroke-color': highlight,
       'circle-stroke-width': 0.75,
       'circle-emissive-strength': emissive,
     },
@@ -483,10 +483,9 @@ export function addCityLabels(map: MapboxMap, dark: boolean, marked: number[]): 
         'symbol-sort-key': labelRank,
       },
       paint: {
-        ...labelColors(dark),
+        ...nameColors(dark),
         'text-halo-width': 1.5,
         'text-emissive-strength': emissive,
-        'icon-halo-width': 1.5,
         'icon-emissive-strength': emissive,
       },
     },
@@ -551,19 +550,10 @@ function nameColors(dark: boolean) {
   };
 }
 
-/** The dots beside the names: light with a dark outline in both themes. */
-function labelColors(dark: boolean) {
-  return {
-    ...nameColors(dark),
-    'icon-color': '#d1d5db',
-    'icon-halo-color': '#111827',
-  };
-}
-
 /** Gives the names the colours of the site's light or dark theme. */
 export function setLabelTheme(map: MapboxMap, dark: boolean): void {
   const layers = [
-    { id: layerIds.cityLabels, colors: labelColors(dark) },
+    { id: layerIds.cityLabels, colors: nameColors(dark) },
     { id: layerIds.visitedNames, colors: nameColors(dark) },
     { id: layerIds.plannedNames, colors: nameColors(dark) },
   ];
