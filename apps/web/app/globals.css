@@ -129,3 +129,13 @@
 .mapboxgl-map .mapboxgl-ctrl.mapboxgl-ctrl-attrib a {
   cursor: pointer;
 }
+
+/*
+ * The folded attribution button under the middle of the zoom buttons: it is 24 px wide and they
+ * are 32 px, both at the right edge of the map.
+ */
+.mapboxgl-map
+  .mapboxgl-ctrl-bottom-right
+  .mapboxgl-ctrl-attrib.mapboxgl-compact:not(.mapboxgl-compact-show) {
+  margin-right: 14px;
+}

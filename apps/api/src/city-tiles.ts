@@ -2,6 +2,7 @@ import {
   boundaryMinZoom,
   cityTileLayers,
   cityTileMaxZoom,
+  municipalityMinZoom,
   pointMinZoom,
   type SettlementType,
 } from '@flanr/shared';
@@ -25,7 +26,8 @@ const tileExtent = 4096;
 const tileBuffer = 64;
 
 /**
- * Builds one vector tile of the city layer straight from PostGIS (FR-MAP-003).
+ * Builds one vector tile of the city layer straight from PostGIS (FR-MAP-003), with the
+ * outlines of municipalities from `municipalityMinZoom` on (FR-MAP-001).
  * Returns null when the tile has no features.
  */
 export async function getCityTile(sql: Sql, { z, x, y }: TileParams): Promise<Uint8Array | null> {
@@ -52,12 +54,23 @@ export async function getCityTile(sql: Sql, { z, x, y }: TileParams): Promise<Ui
         AND ${typeIn(sql, boundaryTypes)}
         AND ${z} BETWEEN s.min_zoom AND s.max_zoom
         AND s.geom && b.geom
+    ),
+    municipalities AS (
+      SELECT m.id, ST_AsMVTGeom(s.geom, b.geom, ${tileExtent}, ${tileBuffer}) AS geom
+      FROM municipality_tile_shapes s
+      JOIN municipalities m ON m.id = s.municipality_id, bounds b
+      WHERE ${z >= municipalityMinZoom}
+        AND m.in_source
+        AND ${z} BETWEEN s.min_zoom AND s.max_zoom
+        AND s.geom && b.geom
     )
     SELECT
       coalesce((SELECT ST_AsMVT(points, ${cityTileLayers.points}, ${tileExtent}, 'geom', 'id')
                 FROM points WHERE geom IS NOT NULL), ''::bytea) ||
       coalesce((SELECT ST_AsMVT(boundaries, ${cityTileLayers.boundaries}, ${tileExtent}, 'geom', 'id')
-                FROM boundaries WHERE geom IS NOT NULL), ''::bytea) AS tile
+                FROM boundaries WHERE geom IS NOT NULL), ''::bytea) ||
+      coalesce((SELECT ST_AsMVT(municipalities, ${cityTileLayers.municipalities}, ${tileExtent}, 'geom', 'id')
+                FROM municipalities WHERE geom IS NOT NULL), ''::bytea) AS tile
   `;
   return row && row.tile.length > 0 ? row.tile : null;
 }

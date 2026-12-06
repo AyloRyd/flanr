@@ -1,4 +1,9 @@
-import { boundaryDetailLevels, boundaryMinZoom, type SettlementType } from '@flanr/shared';
+import {
+  boundaryDetailLevels,
+  boundaryMinZoom,
+  municipalityDetailLevels,
+  type SettlementType,
+} from '@flanr/shared';
 import type { TransactionSql } from 'postgres';
 
 /**
@@ -35,4 +40,36 @@ export async function rebuildTileShapes(tx: TransactionSql, countryCode: string)
     `;
   }
   await tx`ANALYZE city_tile_shapes`;
+}
+
+/**
+ * Rebuilds the simplified outlines of the municipalities of one country for vector tiles. The
+ * map draws them as lines, so they are stored as lines: a polygon cut at a tile edge would get
+ * an outline along the edge.
+ */
+export async function rebuildMunicipalityTileShapes(
+  tx: TransactionSql,
+  countryCode: string,
+): Promise<void> {
+  await tx`
+    DELETE FROM municipality_tile_shapes s USING municipalities m
+    WHERE s.municipality_id = m.id AND m.country_code = ${countryCode}
+  `;
+
+  for (const level of municipalityDetailLevels) {
+    await tx`
+      INSERT INTO municipality_tile_shapes (municipality_id, min_zoom, max_zoom, geom)
+      SELECT id, ${level.minZoom}, ${level.maxZoom}, geom
+      FROM (
+        SELECT m.id,
+               ST_Multi(ST_CollectionExtract(ST_Boundary(ST_MakeValid(
+                 ST_SimplifyPreserveTopology(ST_Transform(m.boundary, 3857), ${level.toleranceMetres})
+               )), 2)) AS geom
+        FROM municipalities m
+        WHERE m.country_code = ${countryCode} AND m.in_source
+      ) simplified
+      WHERE NOT ST_IsEmpty(geom)
+    `;
+  }
+  await tx`ANALYZE municipality_tile_shapes`;
 }

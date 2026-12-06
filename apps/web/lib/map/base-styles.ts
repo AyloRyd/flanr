@@ -36,6 +36,56 @@ export function withoutSettlementLabels(standard: StyleSpecification): StyleSpec
   };
 }
 
+/**
+ * How much thinner the main roads of the Standard style are drawn, by the zoom of the stops of
+ * their width. Zoomed out to countries the roads are many and would cover the map.
+ */
+const roadWidthScale: Record<number, number> = { 3: 0.4, 12: 0.7 };
+
+/**
+ * Wider boundaries of first-level regions, such as the German states: the Standard style draws
+ * them about 0.4 px wide where whole countries are in view, too faint to see.
+ */
+const regionBoundaryWidth = ['interpolate', ['linear'], ['zoom'], 3, 0.5, 5, 0.8, 12, 1.5];
+
+/**
+ * The Standard style with thinner roads at low zoom and visible boundaries of regions
+ * (FR-MAP-001). A road layer whose width it does not know is left as it is.
+ */
+export function withCalmerLowZoom(standard: StyleSpecification): StyleSpecification {
+  return {
+    ...standard,
+    layers: standard.layers.map((layer) => {
+      if (layer.id === 'roads') {
+        const width = scaledStops(layer.paint?.['line-width' as never], roadWidthScale);
+        return width ? withPaint(layer, { 'line-width': width }) : layer;
+      }
+      if (layer.id === 'admin-1-boundary') {
+        return withPaint(layer, { 'line-width': regionBoundaryWidth });
+      }
+      return layer;
+    }),
+  };
+}
+
+function withPaint(layer: LayerSpecification, paint: Record<string, unknown>): LayerSpecification {
+  return { ...layer, paint: { ...layer.paint, ...paint } } as LayerSpecification;
+}
+
+/**
+ * Multiplies the outputs of an ["interpolate", easing, ["zoom"], zoom, output, ...] expression by
+ * the scale of their zoom. Returns null for any other value.
+ */
+export function scaledStops(value: unknown, scale: Record<number, number>): unknown[] | null {
+  if (!Array.isArray(value) || value[0] !== 'interpolate' || value.length < 5) return null;
+  const scaled: unknown[] = [...value];
+  for (let i = 3; i + 1 < scaled.length; i += 2) {
+    const factor = scale[scaled[i] as number];
+    if (factor !== undefined) scaled[i + 1] = ['*', factor, scaled[i + 1]];
+  }
+  return scaled;
+}
+
 /** The space around the globe, darker than Mapbox's blue so that the stars stand out. */
 const spaceColor = 'hsl(222, 45%, 3%)';
 

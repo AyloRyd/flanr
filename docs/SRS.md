@@ -4,10 +4,10 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.24 |
+| Version | 0.25 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
-| Date | 2026-12-04 |
+| Date | 2026-12-05 |
 | Source documents | CONCEPT.md |
 
 ## Revision history
@@ -38,6 +38,7 @@
 | 0.22 | 2026-12-01 | A. Malyshkin | On small screens the map has a search bar across the top and an account screen with the lists and the theme instead of the left panel, and the city panel takes at most half of the screen (FR-MAP-008); a compass turns the map back to north up; a selected city is moved into the part of the map that the city panel leaves free (§6.1) |
 | 0.23 | 2026-12-02 | A. Malyshkin | Rated markers have a white ring and a white value whatever their colour (FR-MAP-005) |
 | 0.24 | 2026-12-04 | A. Malyshkin | Small markers in the map settings: every marker one small dot of the same size, without a value (FR-MAP-005, §6.1) |
+| 0.25 | 2026-12-05 | A. Malyshkin | The base map shows the boundaries of first-level regions and, closer in, thin pale outlines of municipalities; zoomed out to countries its roads are thinner (FR-MAP-001) |
 
 ---
 
@@ -820,10 +821,12 @@ A note keeps the visibility of its list: notes in a public list are public, note
 #### FR-MAP-001 — Base map
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Technology
 
-**Description.** The system MUST show an interactive world map with country borders and place labels, in a standard style and a satellite style that the user can switch between.
+**Description.** The system MUST show an interactive world map with country borders and place labels, in a standard style and a satellite style that the user can switch between. The map MUST also show the boundaries of first-level regions (for example the German states) and, from the zoom at which single towns can be told apart, thin pale outlines of municipalities (BR-017), which do not compete with the cities drawn on top. Zoomed out to whole countries, roads are drawn thin, so that they do not cover the map.
 
 **Acceptance criteria.**
 1. Given the map, when the user switches to the satellite style, then satellite imagery with labels is shown.
+2. Given the map zoomed out to a group of countries, then the boundaries of their first-level regions are visible and no municipality outlines are shown.
+3. Given the map zoomed in to a few towns, then the outlines of their municipalities are visible.
 
 #### FR-MAP-002 — Globe and flat view
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Technology

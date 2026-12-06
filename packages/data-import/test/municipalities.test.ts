@@ -115,3 +115,28 @@ describe('Cities and municipalities (BR-001, BR-017)', () => {
     });
   });
 });
+
+describe('Municipality outlines for the map tiles (FR-MAP-001)', () => {
+  it('stores each municipality as lines for the zooms from 8 on, one shape per detail level', async () => {
+    const shapes = await sql<{ name: string; min_zoom: number; max_zoom: number; type: string }[]>`
+      SELECT m.name_local AS name, s.min_zoom, s.max_zoom, GeometryType(s.geom) AS type
+      FROM municipality_tile_shapes s JOIN municipalities m ON m.id = s.municipality_id
+      WHERE m.name_local = 'Gemeinde Seeland'
+      ORDER BY s.min_zoom
+    `;
+
+    expect(shapes).toEqual([
+      { name: 'Gemeinde Seeland', min_zoom: 8, max_zoom: 10, type: 'MULTILINESTRING' },
+      { name: 'Gemeinde Seeland', min_zoom: 11, max_zoom: 12, type: 'MULTILINESTRING' },
+    ]);
+  });
+
+  it('builds outlines for every municipality', async () => {
+    const [row] = await sql<{ without: number }[]>`
+      SELECT count(*)::int AS without FROM municipalities m
+      WHERE NOT EXISTS (SELECT 1 FROM municipality_tile_shapes s WHERE s.municipality_id = m.id)
+    `;
+
+    expect(row?.without).toBe(0);
+  });
+});

@@ -155,6 +155,13 @@
       "when": 1794828610646,
       "tag": "0021_single_privacy_setting",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796467726069,
+      "tag": "0022_municipality_tile_shapes",
+      "breakpoints": true
     }
   ]
 }
