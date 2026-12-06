@@ -551,11 +551,12 @@ function nameColors(dark: boolean) {
   };
 }
 
+/** The dots beside the names: light with a dark outline in both themes. */
 function labelColors(dark: boolean) {
   return {
     ...nameColors(dark),
-    'icon-color': dark ? '#d1d5db' : '#4b5563',
-    'icon-halo-color': dark ? '#111827' : '#ffffff',
+    'icon-color': '#d1d5db',
+    'icon-halo-color': '#111827',
   };
 }
 
