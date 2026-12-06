@@ -179,7 +179,7 @@ export const plannedStyle = { color: '#7c3aed', radius: 9, strokeWidth: 2.5 } as
  * when the whole country is in view (FR-MAP-005). A dot has no room for a value or a sign.
  */
 export function smallMarker({ color, whiteInk }: MarkerStyle): MarkerStyle {
-  return { color, radius: 5.6, strokeWidth: 1.5, ...(whiteInk ? { whiteInk } : {}) };
+  return { color, radius: 7, strokeWidth: 1.9, ...(whiteInk ? { whiteInk } : {}) };
 }
 
 const compactNumber = new Intl.NumberFormat('en', {
