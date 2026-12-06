@@ -101,8 +101,9 @@ export function addCityTiles(map: MapboxMap): void {
 
 /**
  * Thin, pale outlines of municipalities (FR-MAP-001), a little lighter than the land at night and
- * a little darker by day. They lie under the roads and labels of the base map. The colour is
- * opaque: a neighbour's outline on the same edge must not make the edge darker.
+ * a little darker by day. They lie under the roads and the boundaries of regions and countries of
+ * the base map, which stay visible on top. The colour is opaque: a neighbour's outline on the
+ * same edge must not make the edge darker.
  */
 function addMunicipalityOutlines(map: MapboxMap): void {
   map.addLayer({
@@ -111,7 +112,7 @@ function addMunicipalityOutlines(map: MapboxMap): void {
     source: citySourceId,
     'source-layer': cityTileLayers.municipalities,
     minzoom: municipalityMinZoom,
-    slot: 'middle',
+    slot: 'bottom',
     paint: {
       'line-color': [
         'match',

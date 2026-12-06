@@ -46,7 +46,7 @@ const roadWidthScale: Record<number, number> = { 3: 0.4, 12: 0.7 };
  * Wider boundaries of first-level regions, such as the German states: the Standard style draws
  * them about 0.4 px wide where whole countries are in view, too faint to see.
  */
-const regionBoundaryWidth = ['interpolate', ['linear'], ['zoom'], 3, 0.5, 5, 0.8, 12, 1.5];
+const regionBoundaryWidth = ['interpolate', ['linear'], ['zoom'], 3, 0.5, 5, 0.8, 8, 1.3, 12, 2];
 
 /**
  * The Standard style with thinner roads at low zoom and visible boundaries of regions

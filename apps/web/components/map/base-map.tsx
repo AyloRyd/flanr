@@ -185,7 +185,8 @@ export function BaseMap({
       const imagery = Boolean(map.getLayer(satelliteSourceId));
       if (style === 'satellite' && !imagery) {
         map.addSource(satelliteSourceId, satelliteSource);
-        map.addLayer(satelliteLayer);
+        // Under all of Flanr's layers, also those in the same slot as the imagery.
+        map.addLayer(satelliteLayer, map.getStyle()?.layers[0]?.id);
       } else if (style !== 'satellite' && imagery) {
         map.removeLayer(satelliteSourceId);
         map.removeSource(satelliteSourceId);
