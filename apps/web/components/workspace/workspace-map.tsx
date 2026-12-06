@@ -2,7 +2,7 @@
 
 import type { SettlementType, UserMap } from '@flanr/shared';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BaseMap, type InitialView } from '@/components/map/base-map';
@@ -30,6 +30,7 @@ import {
   type Bounds,
 } from '@/lib/map/layers';
 import { fitPadding, panelRoom, wideScreen } from '@/lib/map/panel-room';
+import { forgetCamera, saveCamera, savedCamera, type SavedCamera } from '@/lib/map/saved-camera';
 import type { MapPrefs } from '@/lib/map/view-prefs';
 
 interface WorkspaceMapProps {
@@ -72,6 +73,25 @@ function fitCity(map: MapboxMap, bounds: Bounds) {
   map.fitBounds(bounds, { padding: cityPadding(), maxZoom: 12 });
 }
 
+/** Where the map is now, saved for the selected city. */
+function cameraOf(map: MapboxMap, cityId: number): SavedCamera {
+  const { lng, lat } = map.getCenter();
+  const padding = map.getPadding();
+  return {
+    cityId,
+    center: [lng, lat],
+    zoom: map.getZoom(),
+    bearing: map.getBearing(),
+    pitch: map.getPitch(),
+    padding: {
+      top: padding.top ?? 0,
+      bottom: padding.bottom ?? 0,
+      left: padding.left ?? 0,
+      right: padding.right ?? 0,
+    },
+  };
+}
+
 /** Gives the map its whole width back once the city panel has closed. */
 function clearPanelRoom(map: MapboxMap) {
   map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 } });
@@ -86,6 +106,12 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   const router = useRouter();
   const { selection, select } = useWorkspace();
   const [map, setMap] = useState<MapboxMap | null>(null);
+  const pathname = usePathname();
+  // Back from the city page, the map starts where it was and does not move to the city again.
+  const [restored] = useState(() => {
+    const cityId = Number(/^\/map\/cities\/(\d+)$/.exec(pathname)?.[1]);
+    return Number.isSafeInteger(cityId) ? savedCamera(cityId) : null;
+  });
   const handOver = useCallback(
     (next: MapboxMap | null) => {
       setMap(next);
@@ -188,7 +214,9 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   }, [map, outlined]);
 
   // The map moves to a selected city once, and fits its boundary when the panel has it.
-  const moved = useRef<{ cityId: number; fitted: boolean } | null>(null);
+  const moved = useRef<{ cityId: number; fitted: boolean } | null>(
+    restored && { cityId: restored.cityId, fitted: true },
+  );
   useEffect(() => {
     if (!map) return;
     if (!selection) {
@@ -207,6 +235,22 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
       moved.current = { cityId, fitted: false };
     }
   }, [map, selection]);
+
+  // Where the map is while a city is selected, for the way back from the city page.
+  const selectedCity = selection?.cityId ?? null;
+  useEffect(() => {
+    if (!map) return;
+    if (selectedCity === null) {
+      forgetCamera();
+      return;
+    }
+    const save = () => saveCamera(cameraOf(map, selectedCity));
+    save();
+    map.on('moveend', save);
+    return () => {
+      map.off('moveend', save);
+    };
+  }, [map, selectedCity]);
 
   // A click selects the topmost city under it, from any of Flanr's layers (FR-MAP-003).
   useEffect(() => {
@@ -253,6 +297,7 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   }, [map, router, select]);
 
   const initialView = useMemo((): InitialView => {
+    if (restored) return restored;
     const bounds = boundsOf((data?.visited ?? []).map(positionOf));
     return bounds ? { bounds, maxZoom: 5 } : worldView;
     // Only the first view counts; the map does not jump when the data changes.

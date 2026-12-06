@@ -82,7 +82,8 @@ test('the owner’s map shows the cities in three modes with legends (FR-MAP-005
 
   await page.getByRole('radio', { name: map.mode.rating }).click();
   await expectCount(page, legend.rated, 1);
-  await expectCount(page, legend.unrated, 2);
+  // Unrated cities have no line in the legend.
+  await expect(legendList(page).getByText('Not rated', { exact: true })).toHaveCount(0);
   await expect(page).toHaveURL(/\?mode=rating$/);
 
   await page.getByRole('radio', { name: map.mode.population }).click();

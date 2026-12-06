@@ -74,6 +74,7 @@ describe('GET /v1/map-cities (FR-MAP-005, FR-MAP-006)', () => {
         longitude: 7.15,
         latitude: 51.25621,
         settlementType: 'city',
+        capitalStatus: 'none',
         population: 355100,
         visitCount: 2,
         livedIn: false,
@@ -86,6 +87,7 @@ describe('GET /v1/map-cities (FR-MAP-005, FR-MAP-006)', () => {
         longitude: 7,
         latitude: 51,
         settlementType: 'city',
+        capitalStatus: 'none',
         population: null,
         visitCount: 1,
         livedIn: true,
@@ -105,6 +107,7 @@ describe('GET /v1/map-cities (FR-MAP-005, FR-MAP-006)', () => {
         longitude: 7,
         latitude: 51,
         settlementType: 'city',
+        capitalStatus: 'none',
         population: null,
       },
     ]);

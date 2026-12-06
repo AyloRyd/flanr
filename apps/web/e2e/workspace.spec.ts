@@ -1,6 +1,6 @@
 import { clerk } from '@clerk/testing/playwright';
 import type { CurrentUser } from '@flanr/shared';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import en from '../messages/en.json' with { type: 'json' };
 import { e2eCities } from './database';
 import type { ClerkTestUser } from './fresh-user';
@@ -87,7 +87,9 @@ test('phones have a search bar above the map that opens a found city (FR-SRCH-00
 
 test('the city panel expands to the city page and the page leads back to the map (FR-MAP-004)', async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, 'On a phone the expand button fills the screen with the panel instead');
   await page.goto(`/map/cities/${cologne}`);
   await cityPanel(page, 'Köln').getByRole('link', { name: workspace.panel.expand }).click();
   await expect(page).toHaveURL(new RegExp(`/cities/${cologne}$`));
@@ -101,6 +103,74 @@ test('the city panel expands to the city page and the page leads back to the map
   await cityPanel(page, 'Köln').getByRole('link', { name: workspace.panel.close }).click();
   await expect(page).toHaveURL(/\/map$/);
   await expect(cityPanel(page, 'Köln')).toHaveCount(0);
+});
+
+test('on a phone the city panel fills the screen in place and the city page leads back to the map (FR-MAP-004)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The panel is a sheet on phones only');
+  await page.goto(`/map/cities/${cologne}`);
+  const panel = cityPanel(page, 'Köln');
+  const back = panel.getByRole('button', { name: workspace.panel.backToMap });
+  await expect(panel).toBeVisible();
+
+  // Dragged up, the sheet fills the screen without leaving the map.
+  await dragUp(panel);
+  await expect(back).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/map/cities/${cologne}$`));
+  await back.click();
+  await expect(back).toHaveCount(0);
+
+  // The expand button does the same on a phone.
+  await panel.getByRole('link', { name: workspace.panel.expand }).click();
+  await expect(back).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/map/cities/${cologne}$`));
+
+  // The full city page, opened from a link, has its own way back to the map.
+  await page.goto(`/cities/${cologne}`);
+  await page.getByRole('link', { name: workspace.panel.backToMap }).click();
+  await expect(page).toHaveURL(new RegExp(`/map/cities/${cologne}$`));
+  await expect(cityPanel(page, 'Köln')).toBeVisible();
+});
+
+/** A finger that drags the element up by most of the screen, as touch events. */
+async function dragUp(element: Locator) {
+  const box = await element.boundingBox();
+  if (!box) throw new Error('The element is not shown');
+  const x = box.x + box.width / 2;
+  const y = box.y + 40;
+  const touch = (clientY: number) => [{ identifier: 1, clientX: x, clientY }];
+  await element.dispatchEvent('touchstart', { touches: touch(y), changedTouches: touch(y) });
+  for (let up = 20; up <= 600; up += 20) {
+    await element.dispatchEvent('touchmove', {
+      touches: touch(y - up),
+      changedTouches: touch(y - up),
+    });
+  }
+}
+
+test('the city panel opens the links of the city to copy (FR-CITY-011)', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto(`/map/cities/${cologne}`);
+  const share = en.city.share;
+
+  await cityPanel(page, 'Köln').getByRole('button', { name: share.open }).click();
+  const dialog = page.getByRole('dialog', { name: share.title.replace('{city}', 'Köln') });
+  const copyPage = share.copy.replace('{link}', share.page);
+  await dialog.getByRole('button', { name: copyPage }).click();
+  await expect(
+    dialog.getByRole('button', { name: share.copied.replace('{link}', share.page) }),
+  ).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(copied).pathname).toBe(`/cities/${cologne}`);
+  // The other links are there to copy too.
+  await expect(
+    dialog.getByRole('button', { name: share.copy.replace('{link}', en.city.wikipedia) }),
+  ).toBeVisible();
 });
 
 test('the city panel is not indexed and points to the city page (NFR-SEO-003)', async ({

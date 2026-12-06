@@ -8,8 +8,14 @@ type NamedService = (typeof namedServices)[number];
 const isNamed = (id: string): id is NamedService =>
   (namedServices as readonly string[]).includes(id);
 
+export interface CityLink {
+  key: string;
+  label: string;
+  url: string;
+}
+
 /** Wikipedia, the official website and the city in external map services (FR-CITY-009). */
-export function CityLinks({ city }: { city: CityDetails }) {
+export function useCityLinks(city: CityDetails): CityLink[] {
   const t = useTranslations('city');
   const mapLinks = cityMapLinks({
     name: city.name,
@@ -21,7 +27,7 @@ export function CityLinks({ city }: { city: CityDetails }) {
     osmId: city.osm.id,
   });
 
-  const links = [
+  return [
     ...(city.wikipediaUrl
       ? [{ key: 'wikipedia', label: t('wikipedia'), url: city.wikipediaUrl }]
       : []),
@@ -34,6 +40,12 @@ export function CityLinks({ city }: { city: CityDetails }) {
       url: link.url,
     })),
   ];
+}
+
+/** The links of a city as a list (FR-CITY-009). */
+export function CityLinks({ city }: { city: CityDetails }) {
+  const t = useTranslations('city');
+  const links = useCityLinks(city);
 
   return (
     <section aria-labelledby="links" className="rounded-2xl border p-6">

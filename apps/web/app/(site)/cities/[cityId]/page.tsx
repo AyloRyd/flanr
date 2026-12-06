@@ -1,4 +1,4 @@
-import { Map as MapIcon } from 'lucide-react';
+import { ArrowLeft, Map as MapIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -6,6 +6,7 @@ import { getTranslations } from 'next-intl/server';
 import { CityFacts } from '@/components/city/city-facts';
 import { CityHeader } from '@/components/city/city-header';
 import { CityLinks } from '@/components/city/city-links';
+import { CityShare } from '@/components/city/city-share';
 import { CommunityRatingCard } from '@/components/city/community-rating-card';
 import { OwnCityCard } from '@/components/city/own-city-card';
 import { CityMap } from '@/components/map/city-map';
@@ -33,17 +34,30 @@ export default async function CityPage({ params }: CityPageProps) {
   const [t, own] = await Promise.all([getTranslations('workspace'), loadOwnData(city.id)]);
 
   return (
-    <article className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <article className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      {/* On phones the page is the city panel dragged up; this takes it back to the map. */}
+      <Button variant="ghost" size="icon" asChild className="absolute top-2 right-2 sm:hidden">
+        <Link
+          href={`/map/cities/${city.id}`}
+          aria-label={t('panel.backToMap')}
+          title={t('panel.backToMap')}
+        >
+          <ArrowLeft />
+        </Link>
+      </Button>
       <CityHeader
         city={city}
         own={own}
         extra={
-          <Button variant="outline" asChild>
-            <Link href={`/map/cities/${city.id}`}>
-              <MapIcon aria-hidden />
-              {t('showOnMap')}
-            </Link>
-          </Button>
+          <>
+            <Button variant="outline" asChild>
+              <Link href={`/map/cities/${city.id}`}>
+                <MapIcon aria-hidden />
+                {t('showOnMap')}
+              </Link>
+            </Button>
+            <CityShare city={city} />
+          </>
         }
       />
 

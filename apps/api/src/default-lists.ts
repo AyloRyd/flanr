@@ -116,6 +116,7 @@ const mapCityColumns = (sql: Sql) => sql`
   round(ST_X(c.centre)::numeric, 5)::float8 AS longitude,
   round(ST_Y(c.centre)::numeric, 5)::float8 AS latitude,
   c.settlement_type AS "settlementType",
+  c.capital_status AS "capitalStatus",
   c.population`;
 
 export function createDefaultListStore(sql: Sql): DefaultListStore {

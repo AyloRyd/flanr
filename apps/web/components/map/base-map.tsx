@@ -46,7 +46,15 @@ function loadStandardStyle(): Promise<StyleSpecification | null> {
 }
 
 export type InitialView =
-  { bounds: Bounds; maxZoom: number } | { center: [number, number]; zoom: number };
+  | { bounds: Bounds; maxZoom: number }
+  | {
+      center: [number, number];
+      zoom: number;
+      bearing?: number;
+      pitch?: number;
+      /** The room left for panels, as the map had it when the view was saved. */
+      padding?: { top: number; bottom: number; left: number; right: number };
+    };
 
 interface BaseMapProps {
   /** The accessible name of the map. */
@@ -129,7 +137,12 @@ export function BaseMap({
       const viewOptions: Partial<MapOptions> =
         'bounds' in view
           ? { bounds: view.bounds, fitBoundsOptions: { padding: 48, maxZoom: view.maxZoom } }
-          : { center: view.center, zoom: view.zoom };
+          : {
+              center: view.center,
+              zoom: view.zoom,
+              bearing: view.bearing ?? 0,
+              pitch: view.pitch ?? 0,
+            };
       let map: MapboxMap;
       try {
         map = new mapboxgl.Map({
@@ -140,6 +153,8 @@ export function BaseMap({
           projection: latest.current.projection,
           customAttribution: attribution,
           cooperativeGestures: cooperative,
+          // Smooth edges on boundaries and other lines, at some cost on weak devices.
+          antialias: true,
           ...viewOptions,
         });
       } catch (error) {
@@ -147,6 +162,10 @@ export function BaseMap({
         console.warn('The map could not be created', error);
         setFailed(true);
         return;
+      }
+      // The centre of a saved view is the centre of the room its padding left.
+      if ('center' in view && view.padding) {
+        map.jumpTo({ center: view.center, zoom: view.zoom, padding: view.padding });
       }
       map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
       map.on('style.load', () => {
@@ -185,7 +204,8 @@ export function BaseMap({
       const imagery = Boolean(map.getLayer(satelliteSourceId));
       if (style === 'satellite' && !imagery) {
         map.addSource(satelliteSourceId, satelliteSource);
-        map.addLayer(satelliteLayer);
+        // Under all of Flanr's layers, also those in the same slot as the imagery.
+        map.addLayer(satelliteLayer, map.getStyle()?.layers[0]?.id);
       } else if (style !== 'satellite' && imagery) {
         map.removeLayer(satelliteSourceId);
         map.removeSource(satelliteSourceId);

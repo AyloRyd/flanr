@@ -1414,6 +1414,8 @@ export interface paths {
                                 latitude: number;
                                 /** @enum {string} */
                                 settlementType: "city" | "town" | "village" | "hamlet";
+                                /** @enum {string} */
+                                capitalStatus: "national" | "regional" | "none";
                                 population: number | null;
                                 visitCount: number;
                                 livedIn: boolean;
@@ -1427,6 +1429,8 @@ export interface paths {
                                 latitude: number;
                                 /** @enum {string} */
                                 settlementType: "city" | "town" | "village" | "hamlet";
+                                /** @enum {string} */
+                                capitalStatus: "national" | "regional" | "none";
                                 population: number | null;
                             }[];
                         };
@@ -4346,6 +4350,8 @@ export interface paths {
                                 latitude: number;
                                 /** @enum {string} */
                                 settlementType: "city" | "town" | "village" | "hamlet";
+                                /** @enum {string} */
+                                capitalStatus: "national" | "regional" | "none";
                                 population: number | null;
                                 visitCount: number;
                                 livedIn: boolean;
@@ -4359,6 +4365,8 @@ export interface paths {
                                 latitude: number;
                                 /** @enum {string} */
                                 settlementType: "city" | "town" | "village" | "hamlet";
+                                /** @enum {string} */
+                                capitalStatus: "national" | "regional" | "none";
                                 population: number | null;
                             }[];
                         };

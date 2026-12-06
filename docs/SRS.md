@@ -4,10 +4,10 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.25 |
+| Version | 0.26 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
-| Date | 2026-12-05 |
+| Date | 2026-12-06 |
 | Source documents | CONCEPT.md |
 
 ## Revision history
@@ -39,6 +39,7 @@
 | 0.23 | 2026-12-02 | A. Malyshkin | Rated markers have a white ring and a white value whatever their colour (FR-MAP-005) |
 | 0.24 | 2026-12-04 | A. Malyshkin | Small markers in the map settings: every marker one small dot of the same size, without a value (FR-MAP-005, §6.1) |
 | 0.25 | 2026-12-05 | A. Malyshkin | The base map shows the boundaries of first-level regions and, closer in, thin pale outlines of municipalities; zoomed out to countries its roads are thinner (FR-MAP-001) |
+| 0.26 | 2026-12-06 | A. Malyshkin | The rating legend no longer has a line for unrated cities; they keep their neutral colour (FR-MAP-005). On small screens the city panel is a sheet that can be dragged up and down and fills the screen in place from 90% of it; the city page has a back button to the map (FR-MAP-004, §6.1). An icon opens the links of a city to copy (FR-CITY-011) |
 
 ---
 
@@ -512,6 +513,14 @@ Whether a city and its municipality are the same thing is taken from the source 
 1. Given the page of Cologne, when the user follows the OpenStreetMap link, then OpenStreetMap opens the object that Flanr imported the city from.
 2. Given a new map service added to the list of templates, then its link appears on every city page without changes to city data.
 
+#### FR-CITY-011 — Copying the links of a city
+**Priority:** Should · **Release:** MVP · **Status:** Draft · **Source:** Owner, 2026-12-06
+
+**Description.** The city page and the city panel SHOULD offer an icon at the top that opens a dialog with the links of the city, each with a button that copies it to the clipboard, so that the user can share the city: the address of the full city page, also in the city panel, and the links of FR-CITY-009. The list of links at the bottom of the page and the panel stays.
+
+**Acceptance criteria.**
+1. Given the city panel of Cologne, when the user opens the links and copies the page in Flanr, then the address of the city page of Cologne is copied and its button says so.
+
 #### FR-CITY-010 — City districts
 **Priority:** Could · **Release:** Later · **Status:** Draft · **Source:** Owner, 2026-11-11
 
@@ -851,12 +860,13 @@ A note keeps the visibility of its list: notes in a public list are public, note
 #### FR-MAP-004 — Selecting a city on the map
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Map and statistics
 
-**Description.** When the user selects a city on the map, the system MUST highlight its boundary and open the city panel at the side of the map. The panel shows what the city page shows (FR-CITY-001…004), with the user's own data and the actions for logging a visit, rating and planning. The panel MUST be able to expand to the full city page, which replaces the map and shows a small map with the city's boundary.
+**Description.** When the user selects a city on the map, the system MUST highlight its boundary and open the city panel at the side of the map. The panel shows what the city page shows (FR-CITY-001…004), with the user's own data and the actions for logging a visit, rating and planning. The panel MUST be able to expand to the full city page, which replaces the map and shows a small map with the city's boundary. On small screens the panel is a sheet that the user drags up and down: dragged to 90% of the screen or flicked up, or with the expand button, it fills the screen in place, showing what the city page shows without loading it; let go lower, it moves back. A full sheet goes back to its height with a back button or a drag down. On small screens the city page itself, opened from a link, has a back button at the top right that leads to the map with the city selected; when the user came from the map, the map is where it was, without moving to the city again.
 
 **Acceptance criteria.**
 1. Given the map, when the user clicks Cologne, then its boundary is highlighted and the city panel of Cologne is shown.
 2. Given the city panel, when the user expands it, then the full city page of the city is shown.
 3. Given a guest in the city panel, when they choose to log a visit, then they are offered to sign in or to sign up.
+4. Given the city panel on a small screen, when the user drags it up to 90% of the screen, then it fills the screen without a new page loading; when they tap its back button, then it goes back to its height.
 
 #### FR-MAP-005 — Map modes
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Map and statistics
@@ -870,7 +880,7 @@ Each mode MUST have a legend. The user MAY choose to show the value of the mode 
 
 **Acceptance criteria.**
 1. Given a user with one city visited once and another visited ten times, when the visits mode is selected, then the second marker is larger and has a different colour.
-2. Given the rating mode, then cities without a rating are shown in a neutral colour that is explained in the legend.
+2. Given the rating mode, then cities without a rating are shown in a neutral colour; the legend shows the rating scale only.
 3. Given the visits mode, then lived-in cities are shown with a distinct marker with a house that is explained in the legend.
 4. Given the rating mode with values shown, then each rated city's marker shows its rating.
 
@@ -1337,8 +1347,8 @@ The web client MUST be responsive and usable on desktop and mobile screens. It i
 |---|---|
 | Landing page | What Flanr is, with pictures of the product, for guests and search engines; a button that opens the map. A signed-in user goes to the map instead |
 | Map | The full-screen map. A guest sees the world map, a signed-in user their own cities. Top left: the account menu (profile, settings), the theme and the button for the left panel. On small screens a search bar across the top takes their place: it finds cities as the user types and opens a found city on the map, with a link to all results on the search page, and its account button opens the account screen. Top right, below the search bar on small screens: the map settings button, which opens a popup with the modes, the options (small markers, values on markers, planned cities, boundaries of all visited cities, markers for all cities), the style switch, the choice of globe or flat map and the legend; it moves aside while the city panel is open. Below it a compass that shows where north is and turns the map back to north up |
-| City panel | Opens at the right side of the map when a city is selected: the city's data, community rating, the user's own data and the actions to log a visit, rate and plan. The criteria of the community rating are folded and open on a click. On small screens it opens from the bottom and takes at most half of the screen. The map moves the city into the part of the map that the panel leaves free. It can expand to the city page |
-| City page | The full page of a city: everything of the city panel and a small map with the boundary. The page that search engines index |
+| City panel | Opens at the right side of the map when a city is selected: the city's data, community rating, the user's own data and the actions to log a visit, rate and plan. The criteria of the community rating are folded and open on a click. On small screens it opens from the bottom and takes at most half of the screen. The map moves the city into the part of the map that the panel leaves free. It can expand to the city page; on small screens it is a sheet that the user drags up and down and that fills the screen in place from 90% of it |
+| City page | The full page of a city: everything of the city panel and a small map with the boundary. On small screens a back button at the top right leads back to the map. The page that search engines index |
 | Left panel | Next to the map: the Visited and Planned lists. Small screens have no left panel; the lists are on the account screen |
 | Account screen | On small screens, over the whole map: the account (profile, settings, account management, signing out), the theme and the Visited and Planned lists. Going back closes it |
 | Profile | Profile information, lists, ratings, map, statistics |
@@ -1523,7 +1533,7 @@ City pages are the main way new people find Flanr, so public pages must be reada
 |---|---|
 | Idea | §1.2, §2.2 |
 | Accounts and guests | FR-AUTH-001…010, FR-PROF-001…003, FR-STAT-005 |
-| Cities | BR-001, BR-017, FR-CITY-001…010, FR-SRCH-001…002, §5.2 City, §5.2 Municipality |
+| Cities | BR-001, BR-017, FR-CITY-001…011, FR-SRCH-001…002, §5.2 City, §5.2 Municipality |
 | Visits and dates | BR-002, BR-003, BR-011, BR-012, FR-VIS-001…009, FR-STAT-004 |
 | Cities the user has lived in | BR-016, FR-VIS-010, FR-MAP-005, FR-STAT-001 |
 | Rating cities | BR-005…BR-009, FR-RATE-001…008, FR-CITY-003, FR-SRCH-003 |

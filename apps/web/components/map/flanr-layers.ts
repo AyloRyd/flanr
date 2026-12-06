@@ -1,6 +1,11 @@
 import { cityTileLayers, cityTileMaxZoom, municipalityMinZoom } from '@flanr/shared';
 import type { ExpressionSpecification, GeoJSONSource, Map as MapboxMap } from 'mapbox-gl';
-import { addCityDot, addMarkerImages, cityDotImage } from '@/components/map/marker-images';
+import {
+  addCityDot,
+  addMarkerImages,
+  capitalDotImage,
+  cityDotImage,
+} from '@/components/map/marker-images';
 import { basemapId } from '@/lib/map/base-styles';
 import type { MarkerCollection } from '@/lib/map/layers';
 
@@ -90,9 +95,9 @@ export function addCityTiles(map: MapboxMap): void {
     minzoom: 3,
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 1.5, 8, 3, 12, 4],
-      'circle-color': '#64748b',
-      'circle-opacity': 0.75,
-      'circle-stroke-color': casing,
+      // White with a dark ring, as the dots beside the names.
+      'circle-color': '#ffffff',
+      'circle-stroke-color': highlight,
       'circle-stroke-width': 0.75,
       'circle-emissive-strength': emissive,
     },
@@ -101,8 +106,9 @@ export function addCityTiles(map: MapboxMap): void {
 
 /**
  * Thin, pale outlines of municipalities (FR-MAP-001), a little lighter than the land at night and
- * a little darker by day. They lie under the roads and labels of the base map. The colour is
- * opaque: a neighbour's outline on the same edge must not make the edge darker.
+ * a little darker by day. They lie under the roads and the boundaries of regions and countries of
+ * the base map, which stay visible on top. The colour is opaque: a neighbour's outline on the
+ * same edge must not make the edge darker.
  */
 function addMunicipalityOutlines(map: MapboxMap): void {
   map.addLayer({
@@ -111,7 +117,7 @@ function addMunicipalityOutlines(map: MapboxMap): void {
     source: citySourceId,
     'source-layer': cityTileLayers.municipalities,
     minzoom: municipalityMinZoom,
-    slot: 'middle',
+    slot: 'bottom',
     paint: {
       'line-color': [
         'match',
@@ -361,11 +367,21 @@ const labelFilter = byZoom((people, farthest) =>
       ],
 );
 
-/** The name beside a marker, by the same rule as the names of the tiles, without capitals. */
-const markerText = byZoom((people) =>
+/** The name beside a marker, by the same rule as the names of the tiles. */
+const markerText = byZoom((people, farthest) =>
   people === 0
     ? ['get', 'name']
-    : ['case', ['>=', ['coalesce', ['get', 'population'], 0], people], ['get', 'name'], ''],
+    : [
+        'case',
+        [
+          'any',
+          ['==', capital, 'national'],
+          ['==', capital, farthest ? 'national' : 'regional'],
+          ['>=', population, people],
+        ],
+        ['get', 'name'],
+        '',
+      ],
 );
 
 /**
@@ -432,10 +448,7 @@ const markerEdge = (scale: number): ExpressionSpecification => [
 const dotNameOffset = (selectedId: number | null) =>
   nameOffset(labelSize, selectedId, () => dotRadius);
 const markerNameOffset = (selectedId: number | null) =>
-  nameOffset(markedNameSize, selectedId, markerEdge);
-
-/** The size of the names of the cities with a marker. */
-const markedNameSize = 13;
+  nameOffset(labelSize, selectedId, markerEdge);
 
 /**
  * Flanr's names of the cities from the tiles, which the user clicks to select a city
@@ -473,9 +486,9 @@ export function addCityLabels(map: MapboxMap, dark: boolean, marked: number[]): 
         'text-anchor': 'left',
         'text-justify': 'left',
         'text-radial-offset': dotNameOffset(null),
-        // A dot where the city is, as on common map services.
-        // A name and its dot are shown together or not at all.
-        'icon-image': cityDotImage,
+        // A dot where the city is, as on common map services; capitals of countries have a
+        // black dot in it. A name and its dot are shown together or not at all.
+        'icon-image': ['match', capital, 'national', capitalDotImage, cityDotImage],
         'icon-size': ['match', capital, 'national', 1.3, 1],
         // Room around each name, so that about a third as many fit as names alone would need.
         'text-padding': 18,
@@ -483,10 +496,9 @@ export function addCityLabels(map: MapboxMap, dark: boolean, marked: number[]): 
         'symbol-sort-key': labelRank,
       },
       paint: {
-        ...labelColors(dark),
+        ...nameColors(dark),
         'text-halo-width': 1.5,
         'text-emissive-strength': emissive,
-        'icon-halo-width': 1.5,
         'icon-emissive-strength': emissive,
       },
     },
@@ -518,7 +530,7 @@ function addMarkerNames(map: MapboxMap, dark: boolean): void {
         layout: {
           'text-field': markerText,
           'text-font': labelFont,
-          'text-size': markedNameSize,
+          'text-size': labelSize,
           'text-anchor': 'left',
           'text-justify': 'left',
           'text-radial-offset': markerNameOffset(null),
@@ -551,18 +563,10 @@ function nameColors(dark: boolean) {
   };
 }
 
-function labelColors(dark: boolean) {
-  return {
-    ...nameColors(dark),
-    'icon-color': dark ? '#d1d5db' : '#4b5563',
-    'icon-halo-color': dark ? '#111827' : '#ffffff',
-  };
-}
-
 /** Gives the names the colours of the site's light or dark theme. */
 export function setLabelTheme(map: MapboxMap, dark: boolean): void {
   const layers = [
-    { id: layerIds.cityLabels, colors: labelColors(dark) },
+    { id: layerIds.cityLabels, colors: nameColors(dark) },
     { id: layerIds.visitedNames, colors: nameColors(dark) },
     { id: layerIds.plannedNames, colors: nameColors(dark) },
   ];

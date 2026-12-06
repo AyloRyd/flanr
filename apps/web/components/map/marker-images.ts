@@ -101,24 +101,42 @@ export function addMarkerImages(
 
 /** The ID of the dot that a city's name stands beside (FR-MAP-003). */
 export const cityDotImage = 'flanr-city-dot';
+/** The dot of a capital of a country: the same dot with a small black dot in its middle. */
+export const capitalDotImage = 'flanr-capital-dot';
 
 /**
- * Adds the dot beside the city names: a signed distance field, so that the map gives it the
- * theme's colour and an outline. The alpha falls from 0.75 at the dot's edge, as Mapbox
- * expects of such images.
+ * Adds the dots beside the city names: pure white with a dark ring, the same in both themes.
+ * They are plain images and not signed distance fields, whose ring is drawn as a full disc under
+ * the fill and showed through it while the dots faded in after a zoom.
  */
 export function addCityDot(map: MapboxMap) {
-  if (map.hasImage(cityDotImage)) return;
-  const size = 24;
-  const radius = 3.5 * pixelRatio;
-  const spread = 4 * pixelRatio;
-  const data = new Uint8ClampedArray(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const distance = Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) - radius;
-      const alpha = Math.min(1, Math.max(0, 0.75 - (distance / spread) * 0.75));
-      data.set([255, 255, 255, Math.round(alpha * 255)], (y * size + x) * 4);
-    }
+  if (!map.hasImage(cityDotImage)) map.addImage(cityDotImage, drawDot(false), { pixelRatio });
+  if (!map.hasImage(capitalDotImage)) map.addImage(capitalDotImage, drawDot(true), { pixelRatio });
+}
+
+function drawDot(capital: boolean): ImageData {
+  const radius = 3.5;
+  const ring = 1.5;
+  const size = Math.ceil((radius + ring) * 2 * pixelRatio);
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('The browser cannot draw the map markers');
+  context.scale(pixelRatio, pixelRatio);
+  const centre = size / pixelRatio / 2;
+  context.beginPath();
+  context.arc(centre, centre, radius + ring / 2, 0, Math.PI * 2);
+  context.fillStyle = '#ffffff';
+  context.fill();
+  context.lineWidth = ring;
+  context.strokeStyle = '#111827';
+  context.stroke();
+  if (capital) {
+    context.beginPath();
+    context.arc(centre, centre, 1.5, 0, Math.PI * 2);
+    context.fillStyle = '#111827';
+    context.fill();
   }
-  map.addImage(cityDotImage, { width: size, height: size, data }, { pixelRatio, sdf: true });
+  return context.getImageData(0, 0, size, size);
 }

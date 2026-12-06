@@ -71,6 +71,13 @@
     "criteria": "By criterion",
     "notRated": "Not rated",
     "links": "Links",
+    "share": {
+      "open": "Copy links",
+      "title": "Links to {city}",
+      "page": "Page in Flanr",
+      "copy": "Copy the link: {link}",
+      "copied": "Copied: {link}"
+    },
     "wikipedia": "Wikipedia",
     "website": "Official website",
     "openIn": "Open in {service}",
@@ -333,7 +340,6 @@
       "visits2": "2 to 4 visits",
       "visits1": "1 visit",
       "rated": "Rated",
-      "unrated": "Not rated",
       "population1m": "1 million people or more",
       "population100k": "100,000 to 999,999 people",
       "population10k": "10,000 to 99,999 people",
@@ -391,7 +397,8 @@
     "panel": {
       "label": "City panel of {city}",
       "expand": "Open the full page",
-      "close": "Close the panel"
+      "close": "Close the panel",
+      "backToMap": "Back to the map"
     },
     "calendar": {
       "title": "Trip calendar",
