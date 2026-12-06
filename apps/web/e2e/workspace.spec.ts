@@ -103,22 +103,30 @@ test('the city panel expands to the city page and the page leads back to the map
   await expect(cityPanel(page, 'Köln')).toHaveCount(0);
 });
 
-test('on a phone the city panel dragged up expands to the city page, which leads back to the map (FR-MAP-004)', async ({
+test('on a phone the city panel fills the screen in place and the city page leads back to the map (FR-MAP-004)', async ({
   page,
   isMobile,
 }) => {
   test.skip(!isMobile, 'The panel is a sheet on phones only');
   await page.goto(`/map/cities/${cologne}`);
   const panel = cityPanel(page, 'Köln');
+  const back = panel.getByRole('button', { name: workspace.panel.backToMap });
   await expect(panel).toBeVisible();
 
+  // Dragged up, the sheet fills the screen without leaving the map.
   await dragUp(panel);
-  await expect(page).toHaveURL(new RegExp(`/cities/${cologne}$`));
-  // The full page, which is compiled on its first visit in development.
-  await expect(page.getByRole('heading', { level: 1, name: 'Köln' })).toBeVisible({
-    timeout: 15_000,
-  });
+  await expect(back).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/map/cities/${cologne}$`));
+  await back.click();
+  await expect(back).toHaveCount(0);
 
+  // The expand button does the same on a phone.
+  await panel.getByRole('link', { name: workspace.panel.expand }).click();
+  await expect(back).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/map/cities/${cologne}$`));
+
+  // The full city page, opened from a link, has its own way back to the map.
+  await page.goto(`/cities/${cologne}`);
   await page.getByRole('link', { name: workspace.panel.backToMap }).click();
   await expect(page).toHaveURL(new RegExp(`/map/cities/${cologne}$`));
   await expect(cityPanel(page, 'Köln')).toBeVisible();
@@ -133,7 +141,6 @@ async function dragUp(element: Locator) {
   const touch = (clientY: number) => [{ identifier: 1, clientX: x, clientY }];
   await element.dispatchEvent('touchstart', { touches: touch(y), changedTouches: touch(y) });
   for (let up = 20; up <= 600; up += 20) {
-    if ((await element.count()) === 0) return;
     await element.dispatchEvent('touchmove', {
       touches: touch(y - up),
       changedTouches: touch(y - up),

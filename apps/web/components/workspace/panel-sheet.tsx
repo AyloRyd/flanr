@@ -1,22 +1,37 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { ArrowLeft, Maximize2, X } from 'lucide-react';
+import Link from 'next/link';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { Button } from '@/components/ui/button';
 import { draggedHeight, isFlickUp, reachesExpand } from '@/lib/sheet';
-
-interface PanelSheetProps {
-  label: string;
-  /** The page that the sheet expands to. */
-  expandHref: string;
-  className: string;
-  children: ReactNode;
-}
 
 /** Below this width the panel opens from the bottom as a sheet (Tailwind's `sm`). */
 const phoneQuery = '(max-width: 639px)';
 /** How far a finger moves before the move counts as a drag and not a tap. */
 const dragSlop = 6;
 const snapMilliseconds = 200;
+
+interface Sheet {
+  expanded: boolean;
+  expand: () => void;
+  collapse: () => void;
+}
+
+const SheetContext = createContext<Sheet>({
+  expanded: false,
+  expand: () => {},
+  collapse: () => {},
+});
 
 interface Drag {
   startY: number;
@@ -26,49 +41,87 @@ interface Drag {
   dragging: boolean;
 }
 
+interface PanelSheetProps {
+  label: string;
+  className: string;
+  children: ReactNode;
+}
+
 /**
  * The city panel's frame. On a phone it is a sheet that the user drags up and down with a
- * finger (FR-MAP-004). Dragged to 90% of the screen, or flicked up, it expands to the full city
- * page; let go lower, it moves back. A drag starts only with the panel scrolled to its top, so
- * that scrolling in the panel stays scrolling.
+ * finger (FR-MAP-004). Dragged to 90% of the screen, or flicked up, it fills the screen in
+ * place: it already holds what the city page shows, so nothing has to load. Let go lower, it
+ * moves back. Full, a drag down from its top, or its back button, brings it back to its height.
+ * A drag starts only with the panel scrolled to its top, so that scrolling in it stays scrolling.
  */
-export function PanelSheet({ label, expandHref, className, children }: PanelSheetProps) {
-  const router = useRouter();
+export function PanelSheet({ label, className, children }: PanelSheetProps) {
   const sheet = useRef<HTMLElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const expandedRef = useRef(false);
+  /** The height of the sheet before it filled the screen, to go back to. */
+  const collapsedHeight = useRef(0);
+
+  const animateTo = useCallback((height: string, then?: () => void) => {
+    const element = sheet.current;
+    if (!element) return;
+    element.style.transition = `height ${snapMilliseconds}ms ease-out`;
+    element.style.maxHeight = 'none';
+    element.style.height = height;
+    if (then) window.setTimeout(then, snapMilliseconds);
+  }, []);
+
+  const resetHeight = useCallback(() => {
+    const element = sheet.current;
+    if (!element) return;
+    for (const property of [
+      'transition',
+      'maxHeight',
+      'height',
+      'zIndex',
+      'borderRadius',
+    ] as const) {
+      element.style[property] = '';
+    }
+  }, []);
+
+  const expand = useCallback(() => {
+    const element = sheet.current;
+    if (!element || expandedRef.current) return;
+    if (!collapsedHeight.current) collapsedHeight.current = element.offsetHeight;
+    expandedRef.current = true;
+    setExpanded(true);
+    // Over the search bar and the map controls.
+    element.style.zIndex = '50';
+    element.style.borderRadius = '0';
+    animateTo('100svh');
+  }, [animateTo]);
+
+  const collapse = useCallback(() => {
+    const element = sheet.current;
+    if (!element || !expandedRef.current) return;
+    expandedRef.current = false;
+    setExpanded(false);
+    element.scrollTop = 0;
+    animateTo(`${collapsedHeight.current}px`, () => {
+      collapsedHeight.current = 0;
+      resetHeight();
+    });
+  }, [animateTo, resetHeight]);
 
   useEffect(() => {
     const element = sheet.current;
     if (!element) return;
     let drag: Drag | null = null;
-    let expanding = false;
 
-    const setHeight = (height: string, animate: boolean) => {
-      element.style.transition = animate ? `height ${snapMilliseconds}ms ease-out` : 'none';
+    const follow = (height: number) => {
+      element.style.transition = 'none';
       element.style.maxHeight = 'none';
-      element.style.height = height;
-    };
-    const resetHeight = () => {
-      element.style.transition = '';
-      element.style.maxHeight = '';
-      element.style.height = '';
-    };
-    const expand = () => {
-      expanding = true;
-      drag = null;
-      // Over the search bar and the map controls while the city page loads.
-      element.style.zIndex = '50';
-      setHeight('100svh', true);
-      window.setTimeout(() => router.push(expandHref), snapMilliseconds);
-    };
-    const moveBack = (height: number) => {
-      setHeight(`${height}px`, true);
-      window.setTimeout(resetHeight, snapMilliseconds);
+      element.style.height = `${height}px`;
     };
 
     const onStart = (event: TouchEvent) => {
       const touch = event.touches[0];
       const startable =
-        !expanding &&
         touch !== undefined &&
         event.touches.length === 1 &&
         element.scrollTop <= 0 &&
@@ -83,29 +136,49 @@ export function PanelSheet({ label, expandHref, className, children }: PanelShee
               dragging: false,
             }
           : null;
-      if (drag) router.prefetch(expandHref);
     };
     const onMove = (event: TouchEvent) => {
       const touch = event.touches[0];
       if (!drag || !touch) return;
       drag.y = touch.clientY;
       if (!drag.dragging) {
-        if (Math.abs(drag.startY - drag.y) < dragSlop) return;
+        const moved = drag.startY - drag.y;
+        if (Math.abs(moved) < dragSlop) return;
+        // A full sheet only moves down; up, its content scrolls.
+        if (expandedRef.current && moved > 0) {
+          drag = null;
+          return;
+        }
+        if (!expandedRef.current) collapsedHeight.current = drag.startHeight;
         drag.dragging = true;
       }
       // The sheet moves instead of its content scrolling.
       event.preventDefault();
       const viewport = window.innerHeight;
       const height = draggedHeight(drag.startHeight, drag.startY, drag.y, viewport);
-      if (reachesExpand(height, viewport)) expand();
-      else setHeight(`${height}px`, false);
+      if (!expandedRef.current && reachesExpand(height, viewport)) {
+        drag = null;
+        expand();
+      } else {
+        follow(height);
+      }
     };
     const onEnd = (event: TouchEvent) => {
       const ended = drag;
       drag = null;
       if (!ended?.dragging) return;
-      if (isFlickUp(ended.startY - ended.y, event.timeStamp - ended.startTime)) expand();
-      else moveBack(ended.startHeight);
+      const movedUp = ended.startY - ended.y;
+      const time = event.timeStamp - ended.startTime;
+      const viewport = window.innerHeight;
+      const height = draggedHeight(ended.startHeight, ended.startY, ended.y, viewport);
+      if (expandedRef.current) {
+        if (isFlickUp(-movedUp, time) || !reachesExpand(height, viewport)) collapse();
+        else animateTo('100svh');
+      } else if (isFlickUp(movedUp, time)) {
+        expand();
+      } else {
+        animateTo(`${ended.startHeight}px`, resetHeight);
+      }
     };
 
     element.addEventListener('touchstart', onStart, { passive: true });
@@ -118,11 +191,74 @@ export function PanelSheet({ label, expandHref, className, children }: PanelShee
       element.removeEventListener('touchend', onEnd);
       element.removeEventListener('touchcancel', onEnd);
     };
-  }, [router, expandHref]);
+  }, [animateTo, collapse, expand, resetHeight]);
+
+  const value = useMemo(() => ({ expanded, expand, collapse }), [expanded, expand, collapse]);
 
   return (
-    <aside ref={sheet} aria-label={label} className={className}>
-      {children}
-    </aside>
+    <SheetContext.Provider value={value}>
+      <aside ref={sheet} aria-label={label} className={className}>
+        {children}
+      </aside>
+    </SheetContext.Provider>
+  );
+}
+
+interface SheetBarProps {
+  /** The full city page, which the expand button opens on wide screens. */
+  pageHref: string;
+  closeHref: string;
+  labels: { expand: string; close: string; back: string };
+}
+
+/**
+ * The bar at the top of the panel. On a phone the expand button fills the screen with the sheet
+ * instead of opening the page, and a full sheet has a back button instead.
+ */
+export function SheetBar({ pageHref, closeHref, labels }: SheetBarProps) {
+  const { expanded, expand, collapse } = useContext(SheetContext);
+
+  return (
+    <div className="sticky top-0 z-10 flex justify-end gap-1 bg-background/95 p-2 backdrop-blur">
+      {expanded ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="mr-auto"
+          aria-label={labels.back}
+          title={labels.back}
+          onClick={collapse}
+        >
+          <ArrowLeft />
+        </Button>
+      ) : (
+        // The handle of the sheet on phones, a hint that it can be dragged.
+        <span
+          aria-hidden
+          className="absolute top-1.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-muted-foreground/40 sm:hidden"
+        />
+      )}
+      {!expanded && (
+        <Button variant="ghost" size="icon" asChild>
+          <Link
+            href={pageHref}
+            aria-label={labels.expand}
+            title={labels.expand}
+            onClick={(event) => {
+              if (!window.matchMedia(phoneQuery).matches) return;
+              event.preventDefault();
+              expand();
+            }}
+          >
+            <Maximize2 />
+          </Link>
+        </Button>
+      )}
+      <Button variant="ghost" size="icon" asChild>
+        <Link href={closeHref} aria-label={labels.close} title={labels.close}>
+          <X />
+        </Link>
+      </Button>
+    </div>
   );
 }

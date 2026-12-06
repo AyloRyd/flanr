@@ -1,9 +1,9 @@
 /**
  * The rules of the city panel as a sheet on phones (FR-MAP-004): the user drags it up and down,
- * and from 90% of the screen it expands to the full city page.
+ * and from 90% of the screen it fills the screen.
  */
 
-/** The share of the screen height from which a dragged sheet expands to the full page. */
+/** The share of the screen height from which a dragged sheet fills the screen. */
 export const expandAt = 0.9;
 
 /** An upward speed, in CSS pixels per millisecond, at which letting go expands the sheet too. */
@@ -27,7 +27,7 @@ export function reachesExpand(height: number, viewportHeight: number): boolean {
   return height >= viewportHeight * expandAt;
 }
 
-/** Whether letting go after this move expands the sheet: a quick flick upwards. */
+/** Whether a move was a quick flick upwards; a flick down is a negative `movedUp`. */
 export function isFlickUp(movedUp: number, milliseconds: number): boolean {
   return milliseconds > 0 && movedUp > 0 && movedUp / milliseconds >= flickSpeed;
 }
