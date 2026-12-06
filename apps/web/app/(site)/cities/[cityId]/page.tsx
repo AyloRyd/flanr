@@ -6,6 +6,7 @@ import { getTranslations } from 'next-intl/server';
 import { CityFacts } from '@/components/city/city-facts';
 import { CityHeader } from '@/components/city/city-header';
 import { CityLinks } from '@/components/city/city-links';
+import { CityShare } from '@/components/city/city-share';
 import { CommunityRatingCard } from '@/components/city/community-rating-card';
 import { OwnCityCard } from '@/components/city/own-city-card';
 import { CityMap } from '@/components/map/city-map';
@@ -48,12 +49,15 @@ export default async function CityPage({ params }: CityPageProps) {
         city={city}
         own={own}
         extra={
-          <Button variant="outline" asChild>
-            <Link href={`/map/cities/${city.id}`}>
-              <MapIcon aria-hidden />
-              {t('showOnMap')}
-            </Link>
-          </Button>
+          <>
+            <Button variant="outline" asChild>
+              <Link href={`/map/cities/${city.id}`}>
+                <MapIcon aria-hidden />
+                {t('showOnMap')}
+              </Link>
+            </Button>
+            <CityShare city={city} />
+          </>
         }
       />
 

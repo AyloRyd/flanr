@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { CityFacts } from '@/components/city/city-facts';
 import { CityHeader } from '@/components/city/city-header';
 import { CityLinks } from '@/components/city/city-links';
+import { CityShare } from '@/components/city/city-share';
 import { CommunityRatingCard } from '@/components/city/community-rating-card';
 import { OwnCityCard } from '@/components/city/own-city-card';
 import { MapSelection } from '@/components/workspace/map-selection';
@@ -42,6 +43,7 @@ export function CityPanel({ city, rating, own }: CityPanelProps) {
         }}
       />
       <SheetBar
+        actions={<CityShare city={city} />}
         pageHref={page}
         closeHref="/map"
         labels={{ expand: t('expand'), close: t('close'), back: t('backToMap') }}

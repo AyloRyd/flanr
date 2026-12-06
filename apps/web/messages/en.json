@@ -71,8 +71,13 @@
     "criteria": "By criterion",
     "notRated": "Not rated",
     "links": "Links",
-    "copyLink": "Copy link",
-    "linkCopied": "Link copied",
+    "share": {
+      "open": "Copy links",
+      "title": "Links to {city}",
+      "page": "Page in Flanr",
+      "copy": "Copy the link: {link}",
+      "copied": "Copied: {link}"
+    },
     "wikipedia": "Wikipedia",
     "website": "Official website",
     "openIn": "Open in {service}",

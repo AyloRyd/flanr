@@ -205,6 +205,8 @@ export function PanelSheet({ label, className, children }: PanelSheetProps) {
 }
 
 interface SheetBarProps {
+  /** Further buttons, before the expand button. */
+  actions?: ReactNode;
   /** The full city page, which the expand button opens on wide screens. */
   pageHref: string;
   closeHref: string;
@@ -215,7 +217,7 @@ interface SheetBarProps {
  * The bar at the top of the panel. On a phone the expand button fills the screen with the sheet
  * instead of opening the page, and a full sheet has a back button instead.
  */
-export function SheetBar({ pageHref, closeHref, labels }: SheetBarProps) {
+export function SheetBar({ actions, pageHref, closeHref, labels }: SheetBarProps) {
   const { expanded, expand, collapse } = useContext(SheetContext);
 
   return (
@@ -238,6 +240,7 @@ export function SheetBar({ pageHref, closeHref, labels }: SheetBarProps) {
           className="absolute top-1.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-muted-foreground/40 sm:hidden"
         />
       )}
+      {actions}
       {!expanded && (
         <Button variant="ghost" size="icon" asChild>
           <Link

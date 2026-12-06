@@ -39,7 +39,7 @@
 | 0.23 | 2026-12-02 | A. Malyshkin | Rated markers have a white ring and a white value whatever their colour (FR-MAP-005) |
 | 0.24 | 2026-12-04 | A. Malyshkin | Small markers in the map settings: every marker one small dot of the same size, without a value (FR-MAP-005, §6.1) |
 | 0.25 | 2026-12-05 | A. Malyshkin | The base map shows the boundaries of first-level regions and, closer in, thin pale outlines of municipalities; zoomed out to countries its roads are thinner (FR-MAP-001) |
-| 0.26 | 2026-12-06 | A. Malyshkin | The rating legend no longer has a line for unrated cities; they keep their neutral colour (FR-MAP-005). On small screens the city panel is a sheet that can be dragged up and down and fills the screen in place from 90% of it; the city page has a back button to the map (FR-MAP-004, §6.1). A button copies the link of a city (FR-CITY-011) |
+| 0.26 | 2026-12-06 | A. Malyshkin | The rating legend no longer has a line for unrated cities; they keep their neutral colour (FR-MAP-005). On small screens the city panel is a sheet that can be dragged up and down and fills the screen in place from 90% of it; the city page has a back button to the map (FR-MAP-004, §6.1). An icon opens the links of a city to copy (FR-CITY-011) |
 
 ---
 
@@ -513,13 +513,13 @@ Whether a city and its municipality are the same thing is taken from the source 
 1. Given the page of Cologne, when the user follows the OpenStreetMap link, then OpenStreetMap opens the object that Flanr imported the city from.
 2. Given a new map service added to the list of templates, then its link appears on every city page without changes to city data.
 
-#### FR-CITY-011 — Copying the link of a city
+#### FR-CITY-011 — Copying the links of a city
 **Priority:** Should · **Release:** MVP · **Status:** Draft · **Source:** Owner, 2026-12-06
 
-**Description.** The city page and the city panel SHOULD offer a button that copies the link of the city page to the clipboard, so that the user can share the city. The link is the address of the full city page, also when the button is pressed in the city panel.
+**Description.** The city page and the city panel SHOULD offer an icon at the top that opens a dialog with the links of the city, each with a button that copies it to the clipboard, so that the user can share the city: the address of the full city page, also in the city panel, and the links of FR-CITY-009. The list of links at the bottom of the page and the panel stays.
 
 **Acceptance criteria.**
-1. Given the city panel of Cologne, when the user presses the button, then the address of the city page of Cologne is copied and the button says so.
+1. Given the city panel of Cologne, when the user opens the links and copies the page in Flanr, then the address of the city page of Cologne is copied and its button says so.
 
 #### FR-CITY-010 — City districts
 **Priority:** Could · **Release:** Later · **Status:** Draft · **Source:** Owner, 2026-11-11

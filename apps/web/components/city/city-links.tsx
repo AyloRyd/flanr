@@ -1,7 +1,6 @@
 import { cityMapLinks, type CityDetails } from '@flanr/shared';
 import { ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { CopyLinkButton } from '@/components/city/copy-link-button';
 
 /** The map services that have a name in the messages; any other is shown by its ID. */
 const namedServices = ['openstreetmap', 'google-maps', 'apple-maps'] as const;
@@ -9,11 +8,14 @@ type NamedService = (typeof namedServices)[number];
 const isNamed = (id: string): id is NamedService =>
   (namedServices as readonly string[]).includes(id);
 
-/**
- * A button that copies the link of the city (FR-CITY-011), Wikipedia, the official website and
- * the city in external map services (FR-CITY-009).
- */
-export function CityLinks({ city }: { city: CityDetails }) {
+export interface CityLink {
+  key: string;
+  label: string;
+  url: string;
+}
+
+/** Wikipedia, the official website and the city in external map services (FR-CITY-009). */
+export function useCityLinks(city: CityDetails): CityLink[] {
   const t = useTranslations('city');
   const mapLinks = cityMapLinks({
     name: city.name,
@@ -25,7 +27,7 @@ export function CityLinks({ city }: { city: CityDetails }) {
     osmId: city.osm.id,
   });
 
-  const links = [
+  return [
     ...(city.wikipediaUrl
       ? [{ key: 'wikipedia', label: t('wikipedia'), url: city.wikipediaUrl }]
       : []),
@@ -38,6 +40,12 @@ export function CityLinks({ city }: { city: CityDetails }) {
       url: link.url,
     })),
   ];
+}
+
+/** The links of a city as a list (FR-CITY-009). */
+export function CityLinks({ city }: { city: CityDetails }) {
+  const t = useTranslations('city');
+  const links = useCityLinks(city);
 
   return (
     <section aria-labelledby="links" className="rounded-2xl border p-6">
@@ -45,9 +53,6 @@ export function CityLinks({ city }: { city: CityDetails }) {
         {t('links')}
       </h2>
       <ul className="mt-3 space-y-2">
-        <li>
-          <CopyLinkButton path={`/cities/${city.id}`} />
-        </li>
         {links.map((link) => (
           <li key={link.key}>
             <a

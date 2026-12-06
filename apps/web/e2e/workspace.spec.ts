@@ -148,15 +148,27 @@ async function dragUp(element: Locator) {
   }
 }
 
-test('the city panel copies the link of the city page (FR-CITY-011)', async ({ page, context }) => {
+test('the city panel opens the links of the city to copy (FR-CITY-011)', async ({
+  page,
+  context,
+}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto(`/map/cities/${cologne}`);
-  const panel = cityPanel(page, 'Köln');
+  const share = en.city.share;
 
-  await panel.getByRole('button', { name: en.city.copyLink }).click();
-  await expect(panel.getByRole('button', { name: en.city.linkCopied })).toBeVisible();
+  await cityPanel(page, 'Köln').getByRole('button', { name: share.open }).click();
+  const dialog = page.getByRole('dialog', { name: share.title.replace('{city}', 'Köln') });
+  const copyPage = share.copy.replace('{link}', share.page);
+  await dialog.getByRole('button', { name: copyPage }).click();
+  await expect(
+    dialog.getByRole('button', { name: share.copied.replace('{link}', share.page) }),
+  ).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(new URL(copied).pathname).toBe(`/cities/${cologne}`);
+  // The other links are there to copy too.
+  await expect(
+    dialog.getByRole('button', { name: share.copy.replace('{link}', en.city.wikipedia) }),
+  ).toBeVisible();
 });
 
 test('the city panel is not indexed and points to the city page (NFR-SEO-003)', async ({
