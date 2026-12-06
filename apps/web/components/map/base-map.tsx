@@ -140,6 +140,8 @@ export function BaseMap({
           projection: latest.current.projection,
           customAttribution: attribution,
           cooperativeGestures: cooperative,
+          // Smooth edges on boundaries and other lines, at some cost on weak devices.
+          antialias: true,
           ...viewOptions,
         });
       } catch (error) {
