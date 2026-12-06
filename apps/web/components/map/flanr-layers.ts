@@ -1,6 +1,11 @@
 import { cityTileLayers, cityTileMaxZoom, municipalityMinZoom } from '@flanr/shared';
 import type { ExpressionSpecification, GeoJSONSource, Map as MapboxMap } from 'mapbox-gl';
-import { addCityDot, addMarkerImages, cityDotImage } from '@/components/map/marker-images';
+import {
+  addCityDot,
+  addMarkerImages,
+  capitalDotImage,
+  cityDotImage,
+} from '@/components/map/marker-images';
 import { basemapId } from '@/lib/map/base-styles';
 import type { MarkerCollection } from '@/lib/map/layers';
 
@@ -474,9 +479,9 @@ export function addCityLabels(map: MapboxMap, dark: boolean, marked: number[]): 
         'text-anchor': 'left',
         'text-justify': 'left',
         'text-radial-offset': dotNameOffset(null),
-        // A dot where the city is, as on common map services.
-        // A name and its dot are shown together or not at all.
-        'icon-image': cityDotImage,
+        // A dot where the city is, as on common map services; capitals of countries have a
+        // black dot in it. A name and its dot are shown together or not at all.
+        'icon-image': ['match', capital, 'national', capitalDotImage, cityDotImage],
         'icon-size': ['match', capital, 'national', 1.3, 1],
         // Room around each name, so that about a third as many fit as names alone would need.
         'text-padding': 18,

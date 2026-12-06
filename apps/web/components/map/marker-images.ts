@@ -101,14 +101,20 @@ export function addMarkerImages(
 
 /** The ID of the dot that a city's name stands beside (FR-MAP-003). */
 export const cityDotImage = 'flanr-city-dot';
+/** The dot of a capital of a country: the same dot with a small black dot in its middle. */
+export const capitalDotImage = 'flanr-capital-dot';
 
 /**
- * Adds the dot beside the city names: pure white with a dark ring, the same in both themes. It is
- * a plain image and not a signed distance field, whose ring is drawn as a full disc under the
- * fill and showed through it while the dots faded in after a zoom.
+ * Adds the dots beside the city names: pure white with a dark ring, the same in both themes.
+ * They are plain images and not signed distance fields, whose ring is drawn as a full disc under
+ * the fill and showed through it while the dots faded in after a zoom.
  */
 export function addCityDot(map: MapboxMap) {
-  if (map.hasImage(cityDotImage)) return;
+  if (!map.hasImage(cityDotImage)) map.addImage(cityDotImage, drawDot(false), { pixelRatio });
+  if (!map.hasImage(capitalDotImage)) map.addImage(capitalDotImage, drawDot(true), { pixelRatio });
+}
+
+function drawDot(capital: boolean): ImageData {
   const radius = 3.5;
   const ring = 1.5;
   const size = Math.ceil((radius + ring) * 2 * pixelRatio);
@@ -126,5 +132,11 @@ export function addCityDot(map: MapboxMap) {
   context.lineWidth = ring;
   context.strokeStyle = '#111827';
   context.stroke();
-  map.addImage(cityDotImage, context.getImageData(0, 0, size, size), { pixelRatio });
+  if (capital) {
+    context.beginPath();
+    context.arc(centre, centre, 1.5, 0, Math.PI * 2);
+    context.fillStyle = '#111827';
+    context.fill();
+  }
+  return context.getImageData(0, 0, size, size);
 }
