@@ -30,17 +30,45 @@ async function signInWithCities(page: Page, user: ClerkTestUser): Promise<Curren
     200,
   );
   expect(await callApiAsUser(page, 'PUT', `/v1/planned-cities/${planned}`)).toBe(200);
+  const list = await fetchApiAsUser(page, 'POST', '/v1/lists', { title: 'Rhine walks' });
+  const { id: listId } = (await list.json()) as { id: number };
+  expect(
+    await callApiAsUser(page, 'POST', `/v1/lists/${listId}/entries`, { cityId: visited }),
+  ).toBe(201);
   return (await (await fetchApiAsUser(page, 'GET', '/v1/me')).json()) as CurrentUser;
 }
 
 const cityPanel = (page: Page, city: string) =>
   page.getByRole('complementary', { name: workspace.panel.label.replace('{city}', city) });
-const leftPanel = (page: Page) => page.getByRole('complementary', { name: workspace.leftPanel });
+/** The navigation: the left panel, or on a phone the account screen (§6.1). */
+const leftPanel = (page: Page) =>
+  isNarrow(page)
+    ? page.getByRole('region', { name: workspace.account.label })
+    : page.getByRole('complementary', { name: workspace.leftPanel });
 
-/** Opens the user's lists: the left panel, or on a phone the account screen (§6.1). */
-async function openLists(page: Page) {
+async function openNavigation(page: Page) {
+  if (await leftPanel(page).isVisible()) return;
   const button = isNarrow(page) ? workspace.account.open : workspace.toggleLeftPanel;
   await page.getByRole('button', { name: button }).click();
+}
+
+/** The navigation itself, from wherever the panel is. */
+async function openNavHome(page: Page) {
+  await openNavigation(page);
+  // Exactly, so that the phone's "Back to the map" is not taken for it.
+  const back = leftPanel(page).getByRole('button', { name: workspace.nav.back, exact: true });
+  while (await back.isVisible()) await back.click();
+  return leftPanel(page).getByRole('navigation', { name: workspace.nav.label });
+}
+
+/** Opens one of the lists of the navigation in its place. */
+async function openNavList(page: Page, name: string) {
+  await (
+    await openNavHome(page)
+  )
+    // The name, with the count after it, and not the eye beside Visited.
+    .getByRole('button', { name: new RegExp(`^${name}( \\d+)?$`) })
+    .click();
 }
 
 test('a guest goes from the landing page to the map and opens a city (FR-MAP-008, FR-MAP-004)', async ({
@@ -51,7 +79,7 @@ test('a guest goes from the landing page to the map and opens a city (FR-MAP-008
   await page.getByRole('link', { name: en.home.explore }).click();
   await expect(page).toHaveURL(/\/map$/);
   // No personal data for a guest: the left panel offers to sign in.
-  await openLists(page);
+  await openNavigation(page);
   await expect(leftPanel(page)).toContainText(workspace.guest);
   await expect(page.getByRole('radio', { name: en.map.mode.visits })).toHaveCount(0);
 
@@ -178,7 +206,7 @@ test('the city panel is not indexed and points to the city page (NFR-SEO-003)', 
   );
 });
 
-test('a signed-in user sees their cities and lists next to the map (FR-MAP-008)', async ({
+test('a signed-in user sees their cities and lists next to the map (FR-MAP-008, FR-LIST-003)', async ({
   page,
   freshUser,
 }) => {
@@ -220,7 +248,7 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008)'
   await page.keyboard.press('Escape');
 
   // The Visited list opens a city's panel.
-  await openLists(page);
+  await openNavList(page, workspace.nav.visited);
   const visitedList = leftPanel(page).getByRole('list', { name: workspace.lists.visited });
   await expect(visitedList.getByRole('listitem')).toHaveCount(2);
   await expect(visitedList).toContainText(workspace.lists.livedIn);
@@ -229,11 +257,32 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008)'
   await expect(cityPanel(page, 'Leverkusen')).toBeVisible();
 
   // The Planned list.
-  if (!(await leftPanel(page).isVisible())) await openLists(page);
-  await leftPanel(page)
-    .getByRole('tab', { name: /Planned/ })
-    .click();
+  await openNavList(page, workspace.nav.planned);
   await expect(leftPanel(page).getByRole('list', { name: workspace.lists.planned })).toContainText(
     'Zons',
   );
+
+  // The eye beside Planned puts the planned cities on the map, and the browser remembers it.
+  const plannedEye = workspace.nav.onMap.replace('{list}', workspace.nav.planned);
+  const plannedOnMap = (await openNavHome(page)).getByRole('button', { name: plannedEye });
+  await expect(plannedOnMap).toHaveAttribute('aria-pressed', 'false');
+  await plannedOnMap.click();
+  await expect(plannedOnMap).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect((await openNavHome(page)).getByRole('button', { name: plannedEye })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+
+  // A custom list opens inside the panel, and its cities on the map.
+  await openNavList(page, workspace.nav.lists);
+  await leftPanel(page)
+    .getByRole('button', { name: /Rhine walks/ })
+    .click();
+  await leftPanel(page)
+    .getByRole('list', { name: 'Rhine walks' })
+    .getByRole('button', { name: /Leverkusen/ })
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/map/cities/${visited}$`));
+  await expect(cityPanel(page, 'Leverkusen')).toBeVisible();
 });

@@ -21,6 +21,7 @@ import {
   withoutSettlementLabels,
   type BaseStyleName,
   type ProjectionName,
+  type MapLook,
 } from '@/lib/map/base-styles';
 import type { Bounds } from '@/lib/map/layers';
 
@@ -64,15 +65,15 @@ interface BaseMapProps {
   /**
    * Adds the page's own sources and layers, once the style has loaded.
    */
-  onStyleLoad: (map: MapboxMap, context: { dark: boolean }) => void;
-  /** Called when the site's theme changes, for the page's layers with colours of their own. */
-  onThemeChange?: (map: MapboxMap, dark: boolean) => void;
+  onStyleLoad: (map: MapboxMap) => void;
   /** Called once the map exists, and with null when it is gone. */
   onMap?: (map: MapboxMap | null) => void;
   /** The base style chosen outside; without it the map shows its own switch. */
   baseStyle?: BaseStyleName;
   /** The globe, by default, or the flat map (FR-MAP-002). */
   projection?: ProjectionName;
+  /** The map's own light and colours; without them the map follows the interface's theme. */
+  mapLook?: MapLook;
   /** Hides the base map's names of settlements, for a map that draws Flanr's (FR-MAP-003). */
   ownCityNames?: boolean;
   /** Scrolling the page over the map does not zoom it; for maps inside a longer page. */
@@ -90,17 +91,21 @@ export function BaseMap({
   label,
   initialView,
   onStyleLoad,
-  onThemeChange,
   onMap,
   baseStyle,
   projection = 'globe',
+  mapLook,
   ownCityNames = false,
   cooperativeGestures = false,
   className,
 }: BaseMapProps) {
   const t = useTranslations('map');
   const { resolvedTheme } = useTheme();
-  const dark = resolvedTheme === 'dark';
+  const look: MapLook = mapLook ?? {
+    light: resolvedTheme === 'dark' ? 'night' : 'day',
+    palette: 'default',
+  };
+  const { light, palette } = look;
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapboxMap | null>(null);
   const [ownStyle, setOwnStyle] = useState<BaseStyleName>('standard');
@@ -108,11 +113,11 @@ export function BaseMap({
   const [failed, setFailed] = useState(!mapboxToken);
 
   // The callbacks change while the map lives; the map reads the newest ones.
-  const latest = useRef({ onStyleLoad, onThemeChange, onMap, dark, style, projection });
+  const latest = useRef({ onStyleLoad, onMap, look, style, projection });
   useEffect(() => {
-    latest.current = { onStyleLoad, onThemeChange, onMap, dark, style, projection };
+    latest.current = { onStyleLoad, onMap, look, style, projection };
   });
-  /** The style and theme the map shows, so that it changes only when one of them does. */
+  /** The style and light the map shows, so that it changes only when one of them does. */
   const shown = useRef<string | null>(null);
 
   // The map is created once; the initial view and the options are read only then.
@@ -150,7 +155,7 @@ export function BaseMap({
           container: element,
           accessToken: mapboxToken,
           // The newest style and theme: the stored ones may have come while the map loaded.
-          style: mapStyle(latest.current.style, latest.current.dark, basemap),
+          style: mapStyle(latest.current.style, latest.current.look, basemap),
           projection: latest.current.projection,
           customAttribution: attribution,
           cooperativeGestures: cooperative,
@@ -170,10 +175,11 @@ export function BaseMap({
       }
       map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
       map.on('style.load', () => {
-        latest.current.onStyleLoad(map, { dark: latest.current.dark });
+        latest.current.onStyleLoad(map);
       });
       mapRef.current = map;
-      shown.current = `${latest.current.style}-${latest.current.dark}`;
+      const { light: shownLight, palette: shownPalette } = latest.current.look;
+      shown.current = `${latest.current.style}-${shownLight}-${shownPalette}`;
       latest.current.onMap?.(map);
     });
 
@@ -194,12 +200,11 @@ export function BaseMap({
   // Flanr's layers, and Mapbox loses the labels when it replaces the style this way.
   useEffect(() => {
     const map = mapRef.current;
-    const key = `${style}-${dark}`;
+    const key = `${style}-${light}-${palette}`;
     if (!map || key === shown.current) return;
-    const darkBefore = shown.current?.endsWith('-true') ?? dark;
     shown.current = key;
     const apply = () => {
-      for (const [name, value] of Object.entries(basemapConfig(style, dark))) {
+      for (const [name, value] of Object.entries(basemapConfig(style, { light, palette }))) {
         map.setConfigProperty(basemapId, name, value);
       }
       const imagery = Boolean(map.getLayer(satelliteSourceId));
@@ -211,11 +216,10 @@ export function BaseMap({
         map.removeLayer(satelliteSourceId);
         map.removeSource(satelliteSourceId);
       }
-      if (dark !== darkBefore) latest.current.onThemeChange?.(map, dark);
     };
     if (map.isStyleLoaded()) apply();
     else map.once('style.load', apply);
-  }, [style, dark]);
+  }, [style, light, palette]);
 
   if (failed) {
     return (

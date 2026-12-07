@@ -325,6 +325,25 @@
       "globe": "Globe",
       "mercator": "Flat"
     },
+    "theme": {
+      "infoLabel": "About the map's light and colours",
+      "info": "The light and the colours change only the map. The theme of the interface is in the menu at the left of the map, or on the account screen on a phone."
+    },
+    "light": {
+      "label": "Light",
+      "dawn": "Dawn",
+      "day": "Day",
+      "dusk": "Dusk",
+      "night": "Night"
+    },
+    "palette": {
+      "label": "Colours",
+      "default": "Default",
+      "faded": "Faded",
+      "monochrome": "Monochrome",
+      "infoLabel": "About the colours",
+      "info": "The colours of the map under Flanr's markers. Default shows them in full, Faded mutes them to soft, pale tones, and Monochrome turns the map grey."
+    },
     "mode": {
       "label": "Show cities by",
       "visits": "Number of visits",
@@ -369,8 +388,9 @@
   },
   "workspace": {
     "title": "Map",
-    "toggleLeftPanel": "Your lists",
-    "leftPanel": "Your lists",
+    "toggleLeftPanel": "Menu",
+    "leftPanel": "Menu",
+    "closeLeftPanel": "Close the menu",
     "guest": "Sign in to see the cities you have been to and your plans.",
     "signIn": "Sign in",
     "controls": "Map settings",
@@ -384,13 +404,16 @@
     "smallMarkers": "Small markers",
     "cityMarkers": "Markers for all cities",
     "boundaries": "Boundaries of visited cities",
+    "optionInfo": {
+      "label": "About “{option}”",
+      "smallMarkers": "Every marked city, visited or planned, becomes a small dot of its colour. It helps when a whole country is in view.",
+      "values": "Each marker shows its number of visits, rating or population. Which one follows the mode above.",
+      "boundaries": "Outlines the area of every visited city. Where the marker covers the city, the outline is left out.",
+      "cityMarkers": "Puts a dot on every city Flanr knows, also on those without a name on the map. This is an experiment and may go away."
+    },
     "showOnMap": "Show on the map",
     "filter": "Filter",
     "filterOf": "Filter {list}",
-    "tabs": {
-      "visited": "Visited ({count})",
-      "planned": "Planned ({count})"
-    },
     "lists": {
       "visited": "Visited cities",
       "planned": "Planned cities",
@@ -429,7 +452,35 @@
       "label": "Your account",
       "close": "Back to the map",
       "manage": "Manage account",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "menu": "Account menu"
+    },
+    "nav": {
+      "label": "Flanr",
+      "soon": "Soon",
+      "feed": "Feed",
+      "yourCities": "Your cities",
+      "visited": "Visited",
+      "planned": "Planned",
+      "wishlist": "Wishlist",
+      "onMap": "{list} on the map",
+      "explore": "Explore",
+      "lists": "Lists",
+      "countries": "Countries and regions",
+      "recent": "Recent",
+      "contributions": "Contributions",
+      "preferences": "Preferences",
+      "settings": "Settings",
+      "language": "Language",
+      "back": "Back",
+      "source": "Flanr is open source",
+      "noLists": "No lists yet. Make one to gather cities around an idea.",
+      "emptyList": "No cities in this list yet. Add them from a city’s panel.",
+      "cityCount": "{count, plural, one {# city} other {# cities}}",
+      "private": "Private",
+      "loadFailed": "This could not be loaded. Try again later.",
+      "themeInfo": "This theme changes only the interface. To set the map’s theme on its own, open the map settings and choose a light, dark or system map theme there.",
+      "themeInfoLabel": "About the theme"
     }
   },
   "lists": {

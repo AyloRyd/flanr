@@ -1,6 +1,6 @@
 'use client';
 
-import type { CitySearchResult, MapCity, UserMap } from '@flanr/shared';
+import type { CitySummary, MapCity, UserMap } from '@flanr/shared';
 import type { Map as MapboxMap } from 'mapbox-gl';
 import { PanelLeft } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -13,13 +13,14 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { AccountMenu } from '@/components/account-menu';
+import { FloatingSignIn } from '@/components/account-menu';
 import { AccountButton, AccountScreen } from '@/components/workspace/account-screen';
 import { NorthButton } from '@/components/map/north-button';
 import { Button } from '@/components/ui/button';
-import { LeftPanel } from '@/components/workspace/left-panel';
 import { MapControls } from '@/components/workspace/map-controls';
 import { MapSearch } from '@/components/workspace/map-search';
+import { Sidebar } from '@/components/workspace/sidebar/sidebar';
+import type { MapList } from '@/components/workspace/sidebar/sidebar-nav';
 import {
   WorkspaceContext,
   type Selection,
@@ -156,10 +157,22 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
     }
   };
 
-  // A found city has no position; the map moves once its panel has the boundary.
-  const openFoundCity = (city: CitySearchResult) => {
+  // A found city, or one of a custom list, has no position; the map moves once its panel has
+  // the boundary.
+  const openFoundCity = (city: CitySummary) => {
     select({ cityId: city.id, position: null, settlementType: city.settlementType, bounds: null });
     router.push(`/map/cities/${city.id}`);
+  };
+
+  const navProps = {
+    data,
+    onMap: { visited: prefs.visited, planned: prefs.planned },
+    onOnMapChange: (list: MapList, shown: boolean) => changePrefs({ [list]: shown }),
+    onSelectCity: openCity,
+    onSelectListCity: (city: CitySummary) => {
+      if (account.open) account.leave();
+      openFoundCity(city);
+    },
   };
 
   return (
@@ -169,11 +182,16 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
         <WorkspaceMap data={data} prefs={prefs} onMap={setMap} className="absolute inset-0" />
 
         {/* The search bar, across the top on phones with the account button, as on common map
-            services, and after the button of the left panel on wide screens. Its results lie
-            above the panels. */}
+            services, and after the button of the left panel on wide screens, beside the panel
+            while it is open. Its results lie above the panels. */}
         <div
           {...mapOverlay}
-          className="absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur transition-shadow has-[input:focus]:border-primary has-[input:focus]:shadow-[0_0_0_1px_var(--primary),0_0_14px_3px_color-mix(in_oklch,var(--primary)_45%,transparent)] sm:right-auto sm:z-20 sm:w-[24rem] sm:rounded-xl sm:pr-3 sm:pl-1"
+          className={cn(
+            'absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur transition-shadow has-[input:focus]:border-primary has-[input:focus]:shadow-[0_0_0_1px_var(--primary),0_0_14px_3px_color-mix(in_oklch,var(--primary)_45%,transparent)] sm:right-auto sm:z-20 sm:w-[24rem] sm:rounded-xl sm:pr-3 sm:pl-1',
+            // Beside the open left panel, which runs from the top, and narrower where the
+            // buttons at the top right leave less room.
+            leftOpen && 'sm:left-[19.5rem] sm:w-[min(24rem,calc(100vw-19.5rem-4.25rem))]',
+          )}
         >
           <Button
             variant="ghost"
@@ -189,13 +207,13 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
           <AccountButton onClick={account.show} className="sm:hidden" />
         </div>
 
-        {/* Phones have the lists on the account screen instead. */}
+        {/* Phones have the navigation on the account screen instead. */}
         {leftOpen && (
           <div
             {...mapOverlay}
-            className="absolute top-17 bottom-3 left-3 z-10 hidden w-[24rem] sm:flex"
+            className="absolute top-3 bottom-3 left-3 z-20 hidden w-[18rem] sm:flex"
           >
-            <LeftPanel data={data} onSelectCity={openCity} withTheme className="flex-1" />
+            <Sidebar {...navProps} onClose={() => setLeftOpen(false)} className="flex-1" />
           </div>
         )}
 
@@ -208,9 +226,8 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
             panelOpen && 'sm:right-[27.75rem]',
           )}
         >
-          <div className="hidden sm:flex">
-            <AccountMenu floating />
-          </div>
+          {/* Only for guests, so that it leaves no gap above the map settings. */}
+          <FloatingSignIn className="hidden sm:flex" />
           <MapControls data={data} prefs={prefs} onChange={changePrefs} />
           <NorthButton map={map} />
         </div>
@@ -218,12 +235,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
         {children}
 
         {account.open && (
-          <AccountScreen
-            data={data}
-            onSelectCity={openCity}
-            onClose={account.close}
-            onLeave={account.leave}
-          />
+          <AccountScreen {...navProps} onClose={account.close} onLeave={account.leave} />
         )}
       </main>
     </WorkspaceContext.Provider>

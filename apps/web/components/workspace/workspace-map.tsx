@@ -13,18 +13,25 @@ import { useCitySummary } from '@/components/map/use-city-summary';
 import {
   addCityLabels,
   addCityTiles,
+  addPlannedLayer,
   addSelectionLayer,
   addVisitedLayer,
   clickableLayers,
   layerIds,
   outlineBoundaries,
   selectBoundary,
-  setLabelTheme,
   setMarkedCities,
   showCityMarkers,
 } from '@/components/map/flanr-layers';
 import { useWorkspace } from '@/components/workspace/workspace-context';
-import { boundaryZoom, boundsOf, positionOf, visitedLayer, type Bounds } from '@/lib/map/layers';
+import {
+  boundaryZoom,
+  boundsOf,
+  plannedLayer,
+  positionOf,
+  visitedLayer,
+  type Bounds,
+} from '@/lib/map/layers';
 import { markerScaleAt } from '@/lib/map/marker-scale';
 import {
   coveredRoom,
@@ -142,7 +149,6 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     [onMap],
   );
 
-  // The planned cities are not on this map: they get a view of their own.
   const shownCities = useMemo(
     () => (prefs.visited ? (data?.visited ?? []) : []),
     [data, prefs.visited],
@@ -155,7 +161,15 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
       }),
     [prefs.mode, prefs.values, prefs.smallMarkers, shownCities],
   );
-  const marked = useMemo(() => shownCities.map((city) => city.cityId), [shownCities]);
+  const planned = useMemo(
+    () => plannedLayer(data?.planned ?? [], { small: prefs.smallMarkers }),
+    [data, prefs.smallMarkers],
+  );
+  const marked = useMemo(
+    () =>
+      [...shownCities, ...(prefs.planned ? (data?.planned ?? []) : [])].map((city) => city.cityId),
+    [shownCities, data, prefs.planned],
+  );
   const outlined = useMemo(
     () => (prefs.boundaries ? shownCities.map((city) => city.cityId) : []),
     [shownCities, prefs.boundaries],
@@ -175,6 +189,7 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
 
   const current = useRef({
     visited,
+    planned,
     marked,
     outlined,
     prefs,
@@ -182,14 +197,23 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     selectedId,
   });
   useEffect(() => {
-    current.current = { visited, marked, outlined, prefs, selectedPosition, selectedId };
+    current.current = {
+      visited,
+      planned,
+      marked,
+      outlined,
+      prefs,
+      selectedPosition,
+      selectedId,
+    };
   });
-  const onStyleLoad = useCallback((target: MapboxMap, { dark }: { dark: boolean }) => {
+  const onStyleLoad = useCallback((target: MapboxMap) => {
     const now = current.current;
     addCityTiles(target);
     showCityMarkers(target, now.prefs.cityMarkers);
+    addPlannedLayer(target, now.planned, now.prefs.planned);
     addVisitedLayer(target, now.visited);
-    addCityLabels(target, dark, now.marked);
+    addCityLabels(target, now.marked);
     addSelectionLayer(target, now.selectedPosition);
     // A new style starts without any highlight.
     selectBoundary(target, now.selectedId, null);
@@ -201,6 +225,10 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     if (!map?.getSource(layerIds.visited)) return;
     addVisitedLayer(map, visited);
   }, [map, visited]);
+
+  useEffect(() => {
+    if (map?.getSource(layerIds.planned)) addPlannedLayer(map, planned, prefs.planned);
+  }, [map, planned, prefs.planned]);
 
   useEffect(() => {
     if (map) setMarkedCities(map, marked);
@@ -338,10 +366,10 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
         label={t('label')}
         initialView={initialView}
         onStyleLoad={onStyleLoad}
-        onThemeChange={setLabelTheme}
         onMap={handOver}
         baseStyle={prefs.baseStyle}
         projection={prefs.projection}
+        mapLook={{ light: prefs.mapLight, palette: prefs.mapPalette }}
         ownCityNames
         className={className}
       />

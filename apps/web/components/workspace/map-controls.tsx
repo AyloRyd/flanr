@@ -7,7 +7,11 @@ import {
   Globe,
   Grid3x3,
   Map as MapIcon,
+  Moon,
   Star,
+  Sun,
+  Sunrise,
+  Sunset,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -17,11 +21,18 @@ import { useMemo } from 'react';
 import { BaseStyleSwitch } from '@/components/map/base-map';
 import { MapLegend } from '@/components/map/map-legend';
 import { Button } from '@/components/ui/button';
+import { InfoTip } from '@/components/ui/info-tip';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Segmented } from '@/components/ui/segmented';
 import { Switch } from '@/components/ui/switch';
-import { projectionNames, type ProjectionName } from '@/lib/map/base-styles';
+import {
+  mapLights,
+  mapPalettes,
+  projectionNames,
+  type MapLight,
+  type ProjectionName,
+} from '@/lib/map/base-styles';
 import { legendFor, mapModes, type MapMode } from '@/lib/map/markers';
 import type { MapPrefs } from '@/lib/map/view-prefs';
 import { cn } from '@/lib/utils';
@@ -30,6 +41,13 @@ const modeIcons: Record<MapMode, LucideIcon> = {
   visits: Footprints,
   rating: Star,
   population: Users,
+};
+
+const lightIcons: Record<MapLight, LucideIcon> = {
+  dawn: Sunrise,
+  day: Sun,
+  dusk: Sunset,
+  night: Moon,
 };
 
 /** The globe, and a grid of meridians and parallels for the flat map. */
@@ -43,10 +61,14 @@ interface MapControlsProps {
   className?: string;
 }
 
+/** The options that are switches. */
+type ToggleKey = 'visited' | 'values' | 'smallMarkers' | 'cityMarkers' | 'boundaries';
+
 /**
  * How the map shows things, behind a small button at the corner of the map: the visited cities
  * at all, the mode with its legend (FR-MAP-005), small markers, values inside markers, markers for all
- * cities (FR-MAP-003), the base style (FR-MAP-001) and the projection (FR-MAP-002).
+ * cities (FR-MAP-003), the base style (FR-MAP-001), the projection (FR-MAP-002) and the map's own
+ * theme (§6.1).
  */
 export function MapControls({ data, prefs, onChange, className }: MapControlsProps) {
   const t = useTranslations('map');
@@ -56,21 +78,28 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
   // Without the visited cities the options for them have nothing to change.
   const hidden = data !== null && !prefs.visited;
 
-  const toggle = (
-    key: 'visited' | 'values' | 'smallMarkers' | 'cityMarkers' | 'boundaries',
-    label: string,
-    disabled = false,
-  ) => (
-    <Label className="justify-between font-normal has-disabled:opacity-50">
-      {label}
+  const toggle = (key: ToggleKey, label: string, disabled = false) => (
+    <div className="relative flex items-center gap-1 has-disabled:opacity-50">
+      {key !== 'visited' && (
+        // Above the row: below it the popup may end.
+        <InfoTip
+          label={tw('optionInfo.label', { option: label })}
+          text={tw(`optionInfo.${key}`)}
+          className="inset-x-0 bottom-full mb-1"
+        />
+      )}
+      <Label htmlFor={`map-option-${key}`} className="font-normal">
+        {label}
+      </Label>
       <Switch
+        id={`map-option-${key}`}
         checked={prefs[key]}
         disabled={disabled}
         // The whole line fades, the switch with it.
-        className="disabled:opacity-100"
+        className="ml-auto disabled:opacity-100"
         onCheckedChange={(checked) => onChange({ [key]: checked })}
       />
-    </Label>
+    </div>
   );
 
   return (
@@ -83,7 +112,7 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
           title={tw('controls')}
           // Opaque in both themes: the outline button is see-through in the dark one.
           className={cn(
-            'size-10 rounded-xl bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:aria-expanded:bg-muted',
+            'size-10 rounded-xl bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:aria-expanded:bg-muted dark:border-border',
             className,
           )}
         >
@@ -148,6 +177,39 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
             onChange={(projection) => onChange({ projection })}
             optionLabel={(projection) => t(`projection.${projection}`)}
             optionIcon={(projection) => projectionIcons[projection]}
+          />
+          <div className="relative mt-1 flex items-center gap-1">
+            <p className="text-xs font-medium text-muted-foreground">{t('light.label')}</p>
+            {/* Above the label, over the projection: below it the popup may end. */}
+            <InfoTip
+              label={t('theme.infoLabel')}
+              text={t('theme.info')}
+              className="inset-x-0 bottom-full mb-1"
+            />
+          </div>
+          <Segmented
+            label={t('light.label')}
+            options={mapLights}
+            value={prefs.mapLight}
+            onChange={(mapLight) => onChange({ mapLight })}
+            optionLabel={(light) => t(`light.${light}`)}
+            optionIcon={(light) => lightIcons[light]}
+            className="px-0.5 [&>button]:px-1.5"
+          />
+          <div className="relative mt-1 flex items-center gap-1">
+            <p className="text-xs font-medium text-muted-foreground">{t('palette.label')}</p>
+            <InfoTip
+              label={t('palette.infoLabel')}
+              text={t('palette.info')}
+              className="inset-x-0 bottom-full mb-1"
+            />
+          </div>
+          <Segmented
+            label={t('palette.label')}
+            options={mapPalettes}
+            value={prefs.mapPalette}
+            onChange={(mapPalette) => onChange({ mapPalette })}
+            optionLabel={(palette) => t(`palette.${palette}`)}
           />
         </div>
         {data && (

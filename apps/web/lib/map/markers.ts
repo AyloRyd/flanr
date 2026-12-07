@@ -12,8 +12,13 @@ export interface MarkerStyle {
   color: string;
   radius: number;
   strokeWidth: number;
-  /** A sign inside the marker in place of the value: a house for a lived-in city (BR-016). */
-  symbol?: 'house';
+  /**
+   * A sign inside the marker in place of the value: a house for a lived-in city (BR-016), a clock
+   * for a planned one (FR-MAP-006).
+   */
+  symbol?: 'house' | 'clock';
+  /** The colour of the ring, where it is not the one that suits the fill. */
+  ring?: string;
   /** White ring and value whatever the colour, as the rating markers have them. */
   whiteInk?: boolean;
 }
@@ -162,15 +167,31 @@ export function legendFor(mode: MapMode, cities: VisitedMapCity[]): LegendEntry[
   return classes.map(entry);
 }
 
-/** Planned cities have a hollow marker, apart from the visited ones (FR-MAP-006). */
-export const plannedStyle = { color: '#7c3aed', radius: 9, strokeWidth: 2.5 } as const;
+/**
+ * Planned cities have a white marker with a black ring and a clock, unlike any visited one
+ * (FR-MAP-006).
+ */
+export const plannedStyle: MarkerStyle = {
+  color: '#ffffff',
+  // As large as the marker of a city of 50,000 people in population mode.
+  radius: 13,
+  strokeWidth: 2,
+  symbol: 'clock',
+  ring: '#111827',
+};
 
 /**
  * With small markers every marker is one small dot of its colour, so that cities stay apart
  * when the whole country is in view (FR-MAP-005). A dot has no room for a value or a sign.
  */
-export function smallMarker({ color, whiteInk }: MarkerStyle): MarkerStyle {
-  return { color, radius: 7, strokeWidth: 1.9, ...(whiteInk ? { whiteInk } : {}) };
+export function smallMarker({ color, whiteInk, ring }: MarkerStyle): MarkerStyle {
+  return {
+    color,
+    radius: 7,
+    strokeWidth: 1.9,
+    ...(whiteInk ? { whiteInk } : {}),
+    ...(ring ? { ring } : {}),
+  };
 }
 
 const compactNumber = new Intl.NumberFormat('en', {
@@ -207,13 +228,14 @@ export interface MarkerImage extends MarkerStyle {
 
 /** The name of a marker's image on the map, which tells every image apart. */
 export function markerImageId(marker: MarkerImage): string {
-  const { color, radius, strokeWidth, symbol, whiteInk, value } = marker;
+  const { color, radius, strokeWidth, symbol, ring, whiteInk, value } = marker;
   return [
     'flanr-marker',
     color,
     radius,
     strokeWidth,
     symbol ?? '',
+    ring ?? '',
     whiteInk ? 'white' : '',
     value,
   ].join('|');

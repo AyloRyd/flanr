@@ -1,7 +1,11 @@
 import {
   baseStyleNames,
+  mapLights,
+  mapPalettes,
   projectionNames,
   type BaseStyleName,
+  type MapLight,
+  type MapPalette,
   type ProjectionName,
 } from './base-styles';
 import { mapModes, type MapMode } from './markers';
@@ -11,6 +15,8 @@ export interface MapPrefs {
   mode: MapMode;
   /** The user's visited cities on the map; without them the options for them do nothing. */
   visited: boolean;
+  /** The user's planned cities on the map, as hollow markers (FR-MAP-006). */
+  planned: boolean;
   /** The value of the mode inside the markers (FR-MAP-005). */
   values: boolean;
   /** Every marker as one small dot, without values (FR-MAP-005). */
@@ -24,11 +30,16 @@ export interface MapPrefs {
   baseStyle: BaseStyleName;
   /** The globe or the flat map (FR-MAP-002). */
   projection: ProjectionName;
+  /** Light or dark map, or as the system is; the interface has its own theme (§6.1). */
+  /** The map's own light and colours, apart from the interface's theme (§6.1). */
+  mapLight: MapLight;
+  mapPalette: MapPalette;
 }
 
 export const defaultMapPrefs: MapPrefs = {
   mode: 'visits',
   visited: true,
+  planned: false,
   values: false,
   smallMarkers: false,
   cityMarkers: false,
@@ -36,6 +47,8 @@ export const defaultMapPrefs: MapPrefs = {
   legend: true,
   baseStyle: 'standard',
   projection: 'globe',
+  mapLight: 'day',
+  mapPalette: 'default',
 };
 
 /** Reads stored preferences; anything missing or not understood keeps its default. */
@@ -52,6 +65,7 @@ export function readMapPrefs(stored: string | null): MapPrefs {
   return {
     mode: mapModes.find((mode) => mode === raw.mode) ?? defaultMapPrefs.mode,
     visited: flag('visited'),
+    planned: flag('planned'),
     values: flag('values'),
     smallMarkers: flag('smallMarkers'),
     cityMarkers: flag('cityMarkers'),
@@ -60,5 +74,8 @@ export function readMapPrefs(stored: string | null): MapPrefs {
     baseStyle: baseStyleNames.find((style) => style === raw.baseStyle) ?? defaultMapPrefs.baseStyle,
     projection:
       projectionNames.find((name) => name === raw.projection) ?? defaultMapPrefs.projection,
+    mapLight: mapLights.find((light) => light === raw.mapLight) ?? defaultMapPrefs.mapLight,
+    mapPalette:
+      mapPalettes.find((palette) => palette === raw.mapPalette) ?? defaultMapPrefs.mapPalette,
   };
 }

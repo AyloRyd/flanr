@@ -123,7 +123,7 @@ function addMunicipalityOutlines(map: MapboxMap): void {
       'line-color': [
         'match',
         ['config', 'lightPreset', basemapId],
-        'night',
+        ['dusk', 'night'],
         'hsl(215, 12%, 36%)',
         'hsl(220, 8%, 66%)',
       ],
@@ -151,18 +151,6 @@ const markerScale = [
   ['zoom'],
   ...zoomStops.flatMap(({ zoom, scale }) => [zoom, scale]),
 ] as ExpressionSpecification;
-/** The same scale for circles; the zoom can only be the input of the outermost expression. */
-const radius: ExpressionSpecification = [
-  'interpolate',
-  ['linear'],
-  ['zoom'],
-  2,
-  ['*', ['get', 'radius'], 0.85],
-  8,
-  ['get', 'radius'],
-  14,
-  ['*', ['get', 'radius'], 1.3],
-];
 
 /**
  * The user's visited cities in the style of the mode (FR-MAP-005). Each marker is one image
@@ -198,9 +186,11 @@ export function addVisitedLayer(map: MapboxMap, data: MarkerCollection): void {
   });
 }
 
-/** The planned cities as hollow markers, apart from the visited ones (FR-MAP-006). */
+/**
+ * The planned cities as white markers with a black ring and a clock, below the visited ones
+ * (FR-MAP-006).
+ */
 export function addPlannedLayer(map: MapboxMap, data: MarkerCollection, visible: boolean): void {
-  // The planned markers are circles; their images serve only the names beside them.
   addMarkerImages(
     map,
     data.features.map((marker) => marker.properties),
@@ -211,15 +201,20 @@ export function addPlannedLayer(map: MapboxMap, data: MarkerCollection, visible:
     map.addLayer(
       {
         id: layerIds.planned,
-        type: 'circle',
+        type: 'symbol',
         source: layerIds.planned,
+        layout: {
+          'icon-image': ['get', 'image'],
+          'icon-size': markerScale,
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': false,
+          'icon-padding': 0,
+        },
         paint: {
-          'circle-radius': radius,
-          'circle-color': casing,
-          'circle-opacity': 0.6,
-          'circle-stroke-color': ['get', 'color'],
-          'circle-stroke-width': ['get', 'strokeWidth'],
-          'circle-emissive-strength': emissive,
+          'icon-emissive-strength': emissive,
+          // As in the visited layer: Mapbox needs a symbol layer of a source with a feature
+          // state to depend on it.
+          'icon-opacity': ['case', selected, 1, 1],
         },
       },
       map.getLayer(layerIds.visited) ? layerIds.visited : undefined,
@@ -449,8 +444,8 @@ const markerNameOffset = (selectedId: number | null) =>
  * overlap a marker is left out, as are names that would overlap a larger place's. The cities
  * with a marker (`marked`) have their names beside the marker instead (addMarkerNames).
  */
-export function addCityLabels(map: MapboxMap, dark: boolean, marked: number[]): void {
-  addMarkerNames(map, dark);
+export function addCityLabels(map: MapboxMap, marked: number[]): void {
+  addMarkerNames(map);
   if (map.getLayer(layerIds.cityLabels)) {
     setMarkedCities(map, marked);
     return;
@@ -489,7 +484,7 @@ export function addCityLabels(map: MapboxMap, dark: boolean, marked: number[]): 
         'symbol-sort-key': labelRank,
       },
       paint: {
-        ...nameColors(dark),
+        ...nameColors,
         'text-halo-width': 1.5,
         'text-emissive-strength': emissive,
         'icon-emissive-strength': emissive,
@@ -505,7 +500,7 @@ export function addCityLabels(map: MapboxMap, dark: boolean, marked: number[]): 
  * out; larger places keep theirs first. A name in the layer of the tiles would keep the room for
  * the thinning, which its own marker never leaves, so these thin out by population instead.
  */
-function addMarkerNames(map: MapboxMap, dark: boolean): void {
+function addMarkerNames(map: MapboxMap): void {
   const names = [
     { id: layerIds.visitedNames, source: layerIds.visited },
     { id: layerIds.plannedNames, source: layerIds.planned },
@@ -534,7 +529,7 @@ function addMarkerNames(map: MapboxMap, dark: boolean): void {
           visibility: map.getLayoutProperty(source, 'visibility') ?? 'visible',
         },
         paint: {
-          ...nameColors(dark),
+          ...nameColors,
           'text-halo-width': 1.5,
           'text-emissive-strength': emissive,
         },
@@ -544,32 +539,18 @@ function addMarkerNames(map: MapboxMap, dark: boolean): void {
   }
 }
 
-function nameColors(dark: boolean) {
-  return {
-    'text-color': [
-      'case',
-      selected,
-      dark ? '#fbbf24' : '#b45309',
-      dark ? '#e5e7eb' : '#1f2937',
-    ] as ExpressionSpecification,
-    'text-halo-color': dark ? '#111827' : '#ffffff',
-  };
+/**
+ * The colours of the names for the light of the base map, read by Mapbox from the map's own
+ * configuration: they change in the same frame as the map, and not a moment after it.
+ */
+function byLight(light: string, dark: string): ExpressionSpecification {
+  return ['match', ['config', 'lightPreset', basemapId], ['dusk', 'night'], dark, light];
 }
 
-/** Gives the names the colours of the site's light or dark theme. */
-export function setLabelTheme(map: MapboxMap, dark: boolean): void {
-  const layers = [
-    { id: layerIds.cityLabels, colors: nameColors(dark) },
-    { id: layerIds.visitedNames, colors: nameColors(dark) },
-    { id: layerIds.plannedNames, colors: nameColors(dark) },
-  ];
-  for (const { id, colors } of layers) {
-    if (!map.getLayer(id)) continue;
-    for (const [name, value] of Object.entries(colors)) {
-      map.setPaintProperty(id, name as 'text-color', value);
-    }
-  }
-}
+const nameColors = {
+  'text-color': ['case', selected, byLight('#b45309', '#fbbf24'), byLight('#1f2937', '#e5e7eb')],
+  'text-halo-color': byLight('#ffffff', '#111827'),
+} satisfies Record<string, ExpressionSpecification>;
 
 /** The name of a city from the tiles, left out where its marker has the name beside it. */
 function labelText(marked: number[]): ExpressionSpecification {
