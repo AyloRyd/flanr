@@ -69,7 +69,7 @@ export async function chooseFromAccountMenu(page: Page, item: string): Promise<v
   const menuButton = onMap
     ? page.getByRole('button', { name: en.workspace.account.menu })
     : page.getByRole('button', { name: /open user menu/i });
-  // Exactly, so that the map's "Map settings" button is not taken for "Settings".
+  // Exactly, so that no other button with "Settings" in its name is taken for it.
   const entry = page.getByRole('button', { name: item, exact: true });
   await expect(async () => {
     if (!(await entry.isVisible())) await menuButton.click();

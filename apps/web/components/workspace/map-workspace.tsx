@@ -17,7 +17,7 @@ import { FloatingSignIn } from '@/components/account-menu';
 import { AccountButton, AccountScreen } from '@/components/workspace/account-screen';
 import { NorthButton } from '@/components/map/north-button';
 import { Button } from '@/components/ui/button';
-import { MapControls } from '@/components/workspace/map-controls';
+import { CityControls, MapLookControls } from '@/components/workspace/map-controls';
 import { MapSearch } from '@/components/workspace/map-search';
 import { Sidebar } from '@/components/workspace/sidebar/sidebar';
 import type { MapList } from '@/components/workspace/sidebar/sidebar-nav';
@@ -229,9 +229,11 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
             panelOpen && 'sm:right-[27.75rem]',
           )}
         >
-          {/* Only for guests, so that it leaves no gap above the map settings. */}
+          {/* Only for guests, so that it leaves no gap above the map buttons. */}
           <FloatingSignIn className="hidden sm:flex" />
-          <MapControls data={data} prefs={prefs} onChange={changePrefs} />
+          {/* Which cities the map shows, then how the map itself looks, for whatever it shows. */}
+          <CityControls data={data} prefs={prefs} onChange={changePrefs} />
+          <MapLookControls prefs={prefs} onChange={changePrefs} />
           <NorthButton map={map} />
         </div>
 
