@@ -6,11 +6,22 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-/** The size and shadow of the buttons over the map, as styles: Clerk's own win over classes. */
+/**
+ * Over the map the avatar has the size and corners of the map buttons, with a ring in Flanr's
+ * colour that glows and a thinner white one around it. As styles: Clerk's own win over classes.
+ */
+const rings = '3.5px';
 const floatingAvatar = {
-  width: '2.5rem',
-  height: '2.5rem',
-  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+  // With its rings, as large as a map button and in line with it.
+  width: `calc(2.5rem - 2 * ${rings})`,
+  height: `calc(2.5rem - 2 * ${rings})`,
+  margin: rings,
+  borderRadius: `calc(var(--radius-xl) - ${rings})`,
+  boxShadow: [
+    '0 0 0 2px var(--primary)',
+    `0 0 0 ${rings} #ffffff`,
+    '0 0 12px 3px color-mix(in oklch, var(--primary) 55%, transparent)',
+  ].join(', '),
 };
 
 /**
