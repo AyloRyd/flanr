@@ -20,7 +20,6 @@ import {
   layerIds,
   outlineBoundaries,
   selectBoundary,
-  setLabelTheme,
   setMarkedCities,
   showCityMarkers,
 } from '@/components/map/flanr-layers';
@@ -208,13 +207,13 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
       selectedId,
     };
   });
-  const onStyleLoad = useCallback((target: MapboxMap, { dark }: { dark: boolean }) => {
+  const onStyleLoad = useCallback((target: MapboxMap) => {
     const now = current.current;
     addCityTiles(target);
     showCityMarkers(target, now.prefs.cityMarkers);
     addPlannedLayer(target, now.planned, now.prefs.planned);
     addVisitedLayer(target, now.visited);
-    addCityLabels(target, dark, now.marked);
+    addCityLabels(target, now.marked);
     addSelectionLayer(target, now.selectedPosition);
     // A new style starts without any highlight.
     selectBoundary(target, now.selectedId, null);
@@ -367,7 +366,6 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
         label={t('label')}
         initialView={initialView}
         onStyleLoad={onStyleLoad}
-        onThemeChange={setLabelTheme}
         onMap={handOver}
         baseStyle={prefs.baseStyle}
         projection={prefs.projection}

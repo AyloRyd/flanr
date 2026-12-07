@@ -133,11 +133,6 @@ export interface MapLook {
   palette: MapPalette;
 }
 
-/** Whether Flanr's own layers need their look for a dark map. */
-export function isDarkLight(light: MapLight): boolean {
-  return light === 'dusk' || light === 'night';
-}
-
 export function basemapConfig(name: BaseStyleName, look: MapLook) {
   const imagery = name === 'satellite';
   return {

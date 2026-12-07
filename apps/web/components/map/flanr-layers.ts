@@ -444,8 +444,8 @@ const markerNameOffset = (selectedId: number | null) =>
  * overlap a marker is left out, as are names that would overlap a larger place's. The cities
  * with a marker (`marked`) have their names beside the marker instead (addMarkerNames).
  */
-export function addCityLabels(map: MapboxMap, dark: boolean, marked: number[]): void {
-  addMarkerNames(map, dark);
+export function addCityLabels(map: MapboxMap, marked: number[]): void {
+  addMarkerNames(map);
   if (map.getLayer(layerIds.cityLabels)) {
     setMarkedCities(map, marked);
     return;
@@ -484,7 +484,7 @@ export function addCityLabels(map: MapboxMap, dark: boolean, marked: number[]): 
         'symbol-sort-key': labelRank,
       },
       paint: {
-        ...nameColors(dark),
+        ...nameColors,
         'text-halo-width': 1.5,
         'text-emissive-strength': emissive,
         'icon-emissive-strength': emissive,
@@ -500,7 +500,7 @@ export function addCityLabels(map: MapboxMap, dark: boolean, marked: number[]): 
  * out; larger places keep theirs first. A name in the layer of the tiles would keep the room for
  * the thinning, which its own marker never leaves, so these thin out by population instead.
  */
-function addMarkerNames(map: MapboxMap, dark: boolean): void {
+function addMarkerNames(map: MapboxMap): void {
   const names = [
     { id: layerIds.visitedNames, source: layerIds.visited },
     { id: layerIds.plannedNames, source: layerIds.planned },
@@ -529,7 +529,7 @@ function addMarkerNames(map: MapboxMap, dark: boolean): void {
           visibility: map.getLayoutProperty(source, 'visibility') ?? 'visible',
         },
         paint: {
-          ...nameColors(dark),
+          ...nameColors,
           'text-halo-width': 1.5,
           'text-emissive-strength': emissive,
         },
@@ -539,32 +539,18 @@ function addMarkerNames(map: MapboxMap, dark: boolean): void {
   }
 }
 
-function nameColors(dark: boolean) {
-  return {
-    'text-color': [
-      'case',
-      selected,
-      dark ? '#fbbf24' : '#b45309',
-      dark ? '#e5e7eb' : '#1f2937',
-    ] as ExpressionSpecification,
-    'text-halo-color': dark ? '#111827' : '#ffffff',
-  };
+/**
+ * The colours of the names for the light of the base map, read by Mapbox from the map's own
+ * configuration: they change in the same frame as the map, and not a moment after it.
+ */
+function byLight(light: string, dark: string): ExpressionSpecification {
+  return ['match', ['config', 'lightPreset', basemapId], ['dusk', 'night'], dark, light];
 }
 
-/** Gives the names the colours of the site's light or dark theme. */
-export function setLabelTheme(map: MapboxMap, dark: boolean): void {
-  const layers = [
-    { id: layerIds.cityLabels, colors: nameColors(dark) },
-    { id: layerIds.visitedNames, colors: nameColors(dark) },
-    { id: layerIds.plannedNames, colors: nameColors(dark) },
-  ];
-  for (const { id, colors } of layers) {
-    if (!map.getLayer(id)) continue;
-    for (const [name, value] of Object.entries(colors)) {
-      map.setPaintProperty(id, name as 'text-color', value);
-    }
-  }
-}
+const nameColors = {
+  'text-color': ['case', selected, byLight('#b45309', '#fbbf24'), byLight('#1f2937', '#e5e7eb')],
+  'text-halo-color': byLight('#ffffff', '#111827'),
+} satisfies Record<string, ExpressionSpecification>;
 
 /** The name of a city from the tiles, left out where its marker has the name beside it. */
 function labelText(marked: number[]): ExpressionSpecification {

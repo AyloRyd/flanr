@@ -1,7 +1,7 @@
 'use client';
 
 import { SignInButton, useClerk, useUser } from '@clerk/nextjs';
-import { ArrowUpRight, LogOut } from 'lucide-react';
+import { ArrowUpRight, LogOut, X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef, useState } from 'react';
@@ -18,8 +18,11 @@ const sourceCode = 'https://github.com/AyloRyd/flanr';
  */
 export function Sidebar({
   className,
+  onClose,
   ...nav
 }: Omit<SidebarNavProps, 'guestPrompt'> & {
+  /** Closes the panel, as the button before the search bar does. */
+  onClose: () => void;
   className?: string;
 }) {
   const t = useTranslations('workspace');
@@ -32,8 +35,17 @@ export function Sidebar({
         className,
       )}
     >
-      <header className="flex items-center gap-2 px-4 pt-4 pb-4">
+      <header className="flex items-center justify-between gap-2 pt-4 pr-2.5 pb-4 pl-4">
         <Wordmark />
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('closeLeftPanel')}
+          onClick={onClose}
+          className="size-8 text-muted-foreground"
+        >
+          <X />
+        </Button>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         <SidebarNav {...nav} guestPrompt={<GuestPrompt />} />

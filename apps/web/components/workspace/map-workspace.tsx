@@ -213,7 +213,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
             {...mapOverlay}
             className="absolute top-3 bottom-3 left-3 z-20 hidden w-[18rem] sm:flex"
           >
-            <Sidebar {...navProps} className="flex-1" />
+            <Sidebar {...navProps} onClose={() => setLeftOpen(false)} className="flex-1" />
           </div>
         )}
 
