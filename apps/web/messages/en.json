@@ -437,7 +437,8 @@
       "label": "Your account",
       "close": "Back to the map",
       "manage": "Manage account",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "menu": "Account menu"
     },
     "nav": {
       "label": "Flanr",

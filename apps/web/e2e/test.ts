@@ -63,9 +63,12 @@ export async function chooseFromAccountMenu(page: Page, item: string): Promise<v
     await page.getByRole('link', { name: item }).click();
     return;
   }
-  const menuButton = page.getByRole('button', { name: /open user menu/i });
-  // On the map the account menu opens from the bottom of the left panel (§6.1).
-  if (page.url().includes('/map')) await openLeftPanel(page);
+  // On the map the account menu opens from the account at the bottom of the left panel (§6.1).
+  const onMap = page.url().includes('/map');
+  if (onMap) await openLeftPanel(page);
+  const menuButton = onMap
+    ? page.getByRole('button', { name: en.workspace.account.menu })
+    : page.getByRole('button', { name: /open user menu/i });
   // Exactly, so that the map's "Map settings" button is not taken for "Settings".
   const entry = page.getByRole('button', { name: item, exact: true });
   await expect(async () => {

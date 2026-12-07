@@ -101,7 +101,7 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
           title={tw('controls')}
           // Opaque in both themes: the outline button is see-through in the dark one.
           className={cn(
-            'size-10 rounded-xl bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:aria-expanded:bg-muted',
+            'size-10 rounded-xl bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:aria-expanded:bg-muted dark:border-border',
             className,
           )}
         >

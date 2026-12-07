@@ -226,9 +226,8 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
             panelOpen && 'sm:right-[27.75rem]',
           )}
         >
-          <div className="hidden sm:flex">
-            <FloatingSignIn />
-          </div>
+          {/* Only for guests, so that it leaves no gap above the map settings. */}
+          <FloatingSignIn className="hidden sm:flex" />
           <MapControls data={data} prefs={prefs} onChange={changePrefs} />
           <NorthButton map={map} />
         </div>

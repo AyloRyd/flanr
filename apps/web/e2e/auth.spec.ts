@@ -55,7 +55,7 @@ test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async
   await expect(signInButton(page)).toBeHidden();
   // The account menu opens from the bottom of the left panel (§6.1).
   await openLeftPanel(page);
-  const userButton = page.getByRole('button', { name: /open user menu/i });
+  const userButton = page.getByRole('button', { name: en.workspace.account.menu });
   await expect(userButton).toBeVisible();
 
   await userButton.click();
