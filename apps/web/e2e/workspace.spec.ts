@@ -55,7 +55,8 @@ async function openNavigation(page: Page) {
 /** The navigation itself, from wherever the panel is. */
 async function openNavHome(page: Page) {
   await openNavigation(page);
-  const back = leftPanel(page).getByRole('button', { name: workspace.nav.back });
+  // Exactly, so that the phone's "Back to the map" is not taken for it.
+  const back = leftPanel(page).getByRole('button', { name: workspace.nav.back, exact: true });
   while (await back.isVisible()) await back.click();
   return leftPanel(page).getByRole('navigation', { name: workspace.nav.label });
 }

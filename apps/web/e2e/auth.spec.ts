@@ -61,7 +61,9 @@ test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async
   await userButton.click();
   // The menu also has "Manage account", where the email address is changed (FR-AUTH-008).
   await expect(page.getByRole('button', { name: /manage account/i })).toBeVisible();
-  await page.getByRole('button', { name: /^sign out$/i }).click();
+  await page.keyboard.press('Escape');
+  // The account at the bottom of the left panel has its own button to sign out.
+  await page.getByRole('button', { name: en.workspace.account.signOut }).click();
 
   // A guest has one over the map and one in the open left panel.
   await expect(signInButton(page).first()).toBeVisible();
