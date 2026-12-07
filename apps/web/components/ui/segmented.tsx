@@ -1,5 +1,6 @@
 'use client';
 
+import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface SegmentedProps<T extends string> {
@@ -10,6 +11,8 @@ interface SegmentedProps<T extends string> {
   onChange: (value: T) => void;
   /** The visible name of an option. */
   optionLabel: (option: T) => string;
+  /** An icon before the name of an option. */
+  optionIcon?: ((option: T) => LucideIcon) | undefined;
   className?: string | undefined;
 }
 
@@ -20,6 +23,7 @@ export function Segmented<T extends string>({
   value,
   onChange,
   optionLabel,
+  optionIcon,
   className,
 }: SegmentedProps<T>) {
   return (
@@ -35,15 +39,20 @@ export function Segmented<T extends string>({
           aria-pressed={value === option}
           onClick={() => onChange(option)}
           className={cn(
-            'rounded-md px-2.5 py-1.5',
+            'inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5',
             value === option
               ? 'bg-background text-foreground shadow-sm'
               : 'text-muted-foreground hover:text-foreground',
           )}
         >
+          {optionIcon && <Icon icon={optionIcon(option)} />}
           {optionLabel(option)}
         </button>
       ))}
     </div>
   );
+}
+
+function Icon({ icon: Glyph }: { icon: LucideIcon }) {
+  return <Glyph aria-hidden className="size-3.5 shrink-0" />;
 }
