@@ -5,7 +5,7 @@ import { expect, test } from './test';
 test('a guest sees the data of a city (FR-CITY-001, FR-AUTH-001)', async ({ page }) => {
   await page.goto(`/cities/${e2eCities.cologne}`);
 
-  await expect(page).toHaveTitle(`Köln · ${en.app.name}`);
+  await expect(page).toHaveTitle(`Köln | ${en.app.name}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Köln');
   await expect(page.getByText('Cologne', { exact: true })).toBeVisible();
   await expect(page.getByText('City · North Rhine-Westphalia, Germany')).toBeVisible();
