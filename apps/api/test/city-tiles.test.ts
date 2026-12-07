@@ -18,9 +18,11 @@ async function insertCity(city: {
   lon: number;
   lat: number;
   withBoundary?: boolean;
+  /** Half the side of the square boundary, in degrees. */
+  size?: number;
   inSource?: boolean;
 }) {
-  const size = 0.05;
+  const size = city.size ?? 0.05;
   const boundary = `SRID=4326;MULTIPOLYGON(((${city.lon - size} ${city.lat - size}, ${city.lon + size} ${city.lat - size}, ${city.lon + size} ${city.lat + size}, ${city.lon - size} ${city.lat + size}, ${city.lon - size} ${city.lat - size})))`;
   await sql`
     INSERT INTO cities (id, osm_type, osm_id, name_local, name_en, country_code, region_1_id,
@@ -76,6 +78,15 @@ beforeAll(async () => {
   });
   await insertCity({ id: 4, name: 'Weiler', type: 'hamlet', lon: 9.1, lat: 51.3 });
   await insertCity({
+    id: 6,
+    name: 'Kleindorf',
+    type: 'village',
+    lon: 9.45,
+    lat: 51.25,
+    withBoundary: true,
+    size: 0.005,
+  });
+  await insertCity({
     id: 5,
     name: 'Verschwunden',
     type: 'city',
@@ -127,10 +138,11 @@ describe('getCityTile (FR-MAP-003)', () => {
     expect(names).toEqual(['Kleinstadt', 'Stadt']);
   });
 
-  it('returns boundaries of the settlement types shown at the zoom', async () => {
+  it('returns boundaries of the types shown at the zoom and those larger than a marker', async () => {
     const boundaries = await layerFeatures(tile, cityTileLayers.boundaries);
 
-    expect(boundaries.map((b) => b.id).sort()).toEqual([1, 2]);
+    // Villages start at 10, but Dorf is about 60 pixels across at zoom 8; Kleindorf about 6.
+    expect(boundaries.map((b) => b.id).sort()).toEqual([1, 2, 3]);
   });
 
   it('leaves out cities that are no longer in the source', async () => {

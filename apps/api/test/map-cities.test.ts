@@ -63,7 +63,7 @@ afterAll(async () => {
 });
 
 describe('GET /v1/map-cities (FR-MAP-005, FR-MAP-006)', () => {
-  it('gives every visited city with its visits, lived-in mark and rating', async () => {
+  it('gives every visited city with its place, visits, lived-in mark and rating', async () => {
     const { data } = await ownMap();
 
     expect(data?.visited).toEqual([
@@ -71,6 +71,8 @@ describe('GET /v1/map-cities (FR-MAP-005, FR-MAP-006)', () => {
         cityId: wuppertal,
         name: 'Wuppertal',
         countryCode: 'DE',
+        countryName: 'Germany',
+        regionName: null,
         longitude: 7.15,
         latitude: 51.25621,
         settlementType: 'city',
@@ -84,6 +86,8 @@ describe('GET /v1/map-cities (FR-MAP-005, FR-MAP-006)', () => {
         cityId: bonn,
         name: 'Bonn',
         countryCode: 'DE',
+        countryName: 'Germany',
+        regionName: null,
         longitude: 7,
         latitude: 51,
         settlementType: 'city',
@@ -104,6 +108,8 @@ describe('GET /v1/map-cities (FR-MAP-005, FR-MAP-006)', () => {
         cityId: aachen,
         name: 'Aachen',
         countryCode: 'DE',
+        countryName: 'Germany',
+        regionName: null,
         longitude: 7,
         latitude: 51,
         settlementType: 'city',

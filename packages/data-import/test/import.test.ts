@@ -123,7 +123,7 @@ describe('OSM city import', () => {
     ]);
   });
 
-  it('builds simplified boundaries for the zoom ranges where the settlement type is shown', async () => {
+  it('builds simplified boundaries for the zoom ranges where the boundary is shown (FR-MAP-003)', async () => {
     await runImport();
 
     const shapes = await sql`
@@ -131,12 +131,16 @@ describe('OSM city import', () => {
       FROM city_tile_shapes s JOIN cities c ON c.id = s.city_id
       ORDER BY c.name_local, s.min_zoom
     `;
+    // The boundaries of the fixture are tens of kilometres across: larger than a marker even far
+    // out, so they are in the first range whatever their type.
     expect(shapes.map((s) => `${s.name} z${s.min_zoom}+`)).toEqual([
+      'Dorf z0+',
       'Dorf z8+',
       'Dorf z11+',
       'Großstadt z0+',
       'Großstadt z8+',
       'Großstadt z11+',
+      'Kleinstadt z0+',
       'Kleinstadt z8+',
       'Kleinstadt z11+',
     ]);

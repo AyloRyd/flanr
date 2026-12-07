@@ -52,31 +52,24 @@ const livedClass: MarkerClass = {
 
 /**
  * Population mode: size grows with the population, and the colour goes from near white for the
- * smallest places through yellow and orange to a dark red for the largest.
+ * smallest places through yellow, orange and red to near black for the largest.
  */
 const populationClasses = [
-  { key: 'population0', min: 0, style: { color: '#f7f3ea', radius: 8, strokeWidth: stroke } },
-  {
-    key: 'population5k',
-    min: 5_000,
-    style: { color: '#f4cf3f', radius: 10, strokeWidth: stroke },
-  },
-  {
-    key: 'population10k',
-    min: 10_000,
-    style: { color: '#f9951f', radius: 12.5, strokeWidth: stroke },
-  },
-  {
-    key: 'population100k',
-    min: 100_000,
-    style: { color: '#e9493a', radius: 15, strokeWidth: stroke },
-  },
-  {
-    key: 'population1m',
-    min: 1_000_000,
-    style: { color: '#a44257', radius: 18, strokeWidth: stroke },
-  },
-].map((entry, index) => ({ ...entry, rank: index + 1 }));
+  { key: 'population0', min: 0, color: '#f7f3ea', radius: 8 },
+  { key: 'population5k', min: 5_000, color: '#f5df6b', radius: 9.5 },
+  { key: 'population10k', min: 10_000, color: '#f7bb2e', radius: 11 },
+  { key: 'population50k', min: 50_000, color: '#f8901f', radius: 13 },
+  { key: 'population100k', min: 100_000, color: '#ef6a2c', radius: 15 },
+  { key: 'population500k', min: 500_000, color: '#e0393a', radius: 17.5 },
+  { key: 'population1m', min: 1_000_000, color: '#b42a45', radius: 20 },
+  { key: 'population3m', min: 3_000_000, color: '#6e1a3c', radius: 23 },
+  { key: 'population10m', min: 10_000_000, color: '#24101a', radius: 27 },
+].map(({ key, min, color, radius }, index) => ({
+  key,
+  min,
+  rank: index + 1,
+  style: { color, radius, strokeWidth: stroke },
+}));
 
 const unknownPopulationClass: MarkerClass = {
   key: 'populationUnknown',

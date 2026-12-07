@@ -12,15 +12,11 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useTheme } from 'next-themes';
 import type { ReactNode } from 'react';
+import { ThemeSwitch } from '@/components/theme-switch';
 import { Button } from '@/components/ui/button';
-import { Segmented } from '@/components/ui/segmented';
 import { LeftPanel } from '@/components/workspace/left-panel';
 import { cn } from '@/lib/utils';
-
-const themes = ['light', 'dark', 'system'] as const;
-type Theme = (typeof themes)[number];
 
 interface AccountScreenProps {
   /** The signed-in user's cities; null for a guest. */
@@ -38,10 +34,8 @@ interface AccountScreenProps {
 export function AccountScreen({ data, onSelectCity, onClose, onLeave }: AccountScreenProps) {
   const t = useTranslations('workspace.account');
   const tAuth = useTranslations('auth');
-  const tTheme = useTranslations('theme');
   const { user } = useUser();
   const clerk = useClerk();
-  const { theme, setTheme } = useTheme();
 
   return (
     <section
@@ -91,17 +85,7 @@ export function AccountScreen({ data, onSelectCity, onClose, onLeave }: AccountS
           </div>
         ) : null}
 
-        <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-muted-foreground">{tTheme('label')}</p>
-          <Segmented
-            label={tTheme('label')}
-            options={themes}
-            value={(theme ?? 'system') as Theme}
-            onChange={setTheme}
-            optionLabel={(option) => tTheme(option)}
-            className="text-sm"
-          />
-        </div>
+        <ThemeSwitch />
 
         {/* For a guest it offers to sign in. */}
         <LeftPanel

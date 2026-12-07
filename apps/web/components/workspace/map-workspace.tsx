@@ -3,7 +3,6 @@
 import type { CitySearchResult, MapCity, UserMap } from '@flanr/shared';
 import type { Map as MapboxMap } from 'mapbox-gl';
 import { PanelLeft } from 'lucide-react';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
@@ -17,7 +16,6 @@ import {
 import { AccountMenu } from '@/components/account-menu';
 import { AccountButton, AccountScreen } from '@/components/workspace/account-screen';
 import { NorthButton } from '@/components/map/north-button';
-import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { LeftPanel } from '@/components/workspace/left-panel';
 import { MapControls } from '@/components/workspace/map-controls';
@@ -29,6 +27,7 @@ import {
 } from '@/components/workspace/workspace-context';
 import { WorkspaceMap } from '@/components/workspace/workspace-map';
 import { positionOf } from '@/lib/map/layers';
+import { mapOverlay } from '@/lib/map/panel-room';
 import { readMapPrefs, type MapPrefs } from '@/lib/map/view-prefs';
 import { cn } from '@/lib/utils';
 
@@ -111,13 +110,12 @@ interface MapWorkspaceProps {
 
 /**
  * The map as the main screen and the user's workspace (FR-MAP-008, SRS §6.1): the full-screen
- * map, the account menu and the left panel at the top left, with the search bar on phones, the
- * map controls and the compass, and the city panel on the right that the pages under /map
- * render.
+ * map, the button of the left panel and the search bar at the top left, the account, the map
+ * controls and the compass at the top right, and the city panel on the right that the pages
+ * under /map render.
  */
 export function MapWorkspace({ data, children }: MapWorkspaceProps) {
   const t = useTranslations('workspace');
-  const tApp = useTranslations('app');
   const router = useRouter();
   const panelOpen = usePathname().startsWith('/map/cities/');
   const [prefs, changePrefs] = useMapPrefs();
@@ -170,9 +168,13 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
         <h1 className="sr-only">{t('title')}</h1>
         <WorkspaceMap data={data} prefs={prefs} onMap={setMap} className="absolute inset-0" />
 
-        {/* On phones a search bar across the top with the account button, as on common map
-            services; its results lie above the panels. */}
-        <div className="absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur sm:right-auto sm:z-20 sm:rounded-xl sm:pl-1">
+        {/* The search bar, across the top on phones with the account button, as on common map
+            services, and after the button of the left panel on wide screens. Its results lie
+            above the panels. */}
+        <div
+          {...mapOverlay}
+          className="absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur transition-shadow has-[input:focus]:border-primary has-[input:focus]:shadow-[0_0_0_1px_var(--primary),0_0_14px_3px_color-mix(in_oklch,var(--primary)_45%,transparent)] sm:right-auto sm:z-20 sm:w-[24rem] sm:rounded-xl sm:pr-3 sm:pl-1"
+        >
           <Button
             variant="ghost"
             size="icon"
@@ -183,37 +185,32 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
           >
             <PanelLeft />
           </Button>
-          <Link
-            href="/"
-            className="hidden px-1.5 text-lg font-bold tracking-tight text-primary sm:block"
-          >
-            {tApp('name')}
-          </Link>
-          <MapSearch onSelectCity={openFoundCity} className="flex-1 sm:hidden" />
-          <div className="hidden items-center gap-1 sm:flex">
-            <ThemeToggle />
-            <AccountMenu />
-          </div>
+          <MapSearch onSelectCity={openFoundCity} className="flex-1" />
           <AccountButton onClick={account.show} className="sm:hidden" />
         </div>
 
         {/* Phones have the lists on the account screen instead. */}
         {leftOpen && (
-          <LeftPanel
-            data={data}
-            onSelectCity={openCity}
+          <div
+            {...mapOverlay}
             className="absolute top-17 bottom-3 left-3 z-10 hidden w-[24rem] sm:flex"
-          />
+          >
+            <LeftPanel data={data} onSelectCity={openCity} withTheme className="flex-1" />
+          </div>
         )}
 
-        {/* Below the search bar on phones. Beside the city panel while it is open on wide
-            screens; on phones the panel opens from the bottom. */}
+        {/* Below the search bar on phones, which have the account in it. Beside the city panel
+            while it is open on wide screens; on phones the panel opens from the bottom. */}
         <div
+          {...mapOverlay}
           className={cn(
-            'absolute top-17 right-3 z-20 flex flex-col gap-2 sm:top-3',
+            'absolute top-17 right-3 z-20 flex flex-col items-end gap-2 sm:top-3',
             panelOpen && 'sm:right-[27.75rem]',
           )}
         >
+          <div className="hidden sm:flex">
+            <AccountMenu floating />
+          </div>
           <MapControls data={data} prefs={prefs} onChange={changePrefs} />
           <NorthButton map={map} />
         </div>

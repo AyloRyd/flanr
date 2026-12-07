@@ -26,7 +26,7 @@ test('the sign-up page shows the sign-up form', async ({ page }) => {
   await setupClerkTestingToken({ page });
   await page.goto('/sign-up');
 
-  await expect(page).toHaveTitle(`${en.auth.signUpTitle} · ${en.app.name}`);
+  await expect(page).toHaveTitle(`${en.auth.signUpTitle} | ${en.app.name}`);
   await expect(page.getByLabel(/email address/i)).toBeVisible();
 });
 

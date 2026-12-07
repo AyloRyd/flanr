@@ -6,11 +6,14 @@ import { textColorOn } from '@/lib/map/markers';
 /** The keys of the legend entries are the message keys of their labels. */
 type LegendKey = Exclude<keyof Messages['map']['legend'], 'title'>;
 
-/** A marker as the map draws it, at a smaller scale that keeps the order of the sizes. */
+/**
+ * A marker as the map draws it, at half its diameter, which keeps the order of the sizes. The
+ * size is even, so that the marker sits in the middle of its box without half pixels.
+ */
 function Swatch({ style }: { style: MarkerStyle }) {
-  const size = Math.round(style.radius * 1.2);
+  const size = 2 * Math.round(style.radius / 2);
   return (
-    <span className="grid size-6 shrink-0 place-items-center" aria-hidden>
+    <span className="grid size-7 shrink-0 place-items-center" aria-hidden>
       <span
         className="flex flex-none items-center justify-center rounded-full"
         style={{

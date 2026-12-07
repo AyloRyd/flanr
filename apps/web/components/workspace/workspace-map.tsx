@@ -1,15 +1,18 @@
 'use client';
 
-import type { SettlementType, UserMap } from '@flanr/shared';
-import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
+import { boundaryMinZoom } from '@flanr/shared';
+import type { CapitalStatus, MapCity, SettlementType, UserMap } from '@flanr/shared';
+import type { Map as MapboxMap, MapMouseEvent, Popup } from 'mapbox-gl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { BaseMap, type InitialView } from '@/components/map/base-map';
+import { CityCard, type CardCity } from '@/components/map/city-card';
+import { useCitySummary } from '@/components/map/use-city-summary';
 import {
   addCityLabels,
   addCityTiles,
-  addPlannedLayer,
   addSelectionLayer,
   addVisitedLayer,
   clickableLayers,
@@ -21,15 +24,15 @@ import {
   showCityMarkers,
 } from '@/components/map/flanr-layers';
 import { useWorkspace } from '@/components/workspace/workspace-context';
+import { boundaryZoom, boundsOf, positionOf, visitedLayer, type Bounds } from '@/lib/map/layers';
+import { markerScaleAt } from '@/lib/map/marker-scale';
 import {
-  boundaryZoom,
-  boundsOf,
-  plannedLayer,
-  positionOf,
-  visitedLayer,
-  type Bounds,
-} from '@/lib/map/layers';
-import { fitPadding, panelRoom, wideScreen } from '@/lib/map/panel-room';
+  coveredRoom,
+  fitPadding,
+  mapOverlaySelector,
+  wideScreen,
+  type Box,
+} from '@/lib/map/panel-room';
 import { forgetCamera, saveCamera, savedCamera, type SavedCamera } from '@/lib/map/saved-camera';
 import type { MapPrefs } from '@/lib/map/view-prefs';
 
@@ -44,15 +47,34 @@ interface WorkspaceMapProps {
 
 const worldView: InitialView = { center: [10, 35], zoom: 1.5 };
 
+/** The boxes of the marked elements over the map now, in pixels from its top left corner. */
+function overlayBoxes(map: MapboxMap): Box[] {
+  const origin = map.getContainer().getBoundingClientRect();
+  return (
+    [...document.querySelectorAll(mapOverlaySelector)]
+      .map((element) => element.getBoundingClientRect())
+      // Hidden ones, such as those of the other screen size, have no size.
+      .filter((rect) => rect.width > 0 && rect.height > 0)
+      .map((rect) => ({
+        top: rect.top - origin.top,
+        bottom: rect.bottom - origin.top,
+        left: rect.left - origin.left,
+        right: rect.right - origin.left,
+      }))
+  );
+}
+
 /** The part of the map that the city panel and the bars cover now. */
-function coveredRoom() {
-  return panelRoom(window.innerWidth, window.innerHeight);
+function mapRoom(map: MapboxMap) {
+  const { clientWidth, clientHeight } = map.getContainer();
+  return coveredRoom(clientWidth, clientHeight, overlayBoxes(map));
 }
 
 /** Room around a city the map fits: beside the panel on wide screens, above it on phones. */
-function cityPadding() {
-  const margin = window.innerWidth >= wideScreen ? 80 : 24;
-  return fitPadding(window.innerWidth, window.innerHeight, margin);
+function cityPadding(map: MapboxMap) {
+  const { clientWidth, clientHeight } = map.getContainer();
+  const margin = clientWidth >= wideScreen ? 80 : 24;
+  return fitPadding(clientWidth, clientHeight, margin, overlayBoxes(map));
 }
 
 /**
@@ -64,13 +86,13 @@ function flyToCity(map: MapboxMap, position: [number, number], type: SettlementT
   map.flyTo({
     center: position,
     zoom: Math.max(map.getZoom(), boundaryZoom(type)),
-    padding: coveredRoom(),
+    padding: mapRoom(map),
   });
 }
 
 /** Fits a city's boundary beside the city panel. */
 function fitCity(map: MapboxMap, bounds: Bounds) {
-  map.fitBounds(bounds, { padding: cityPadding(), maxZoom: 12 });
+  map.fitBounds(bounds, { padding: cityPadding(map), maxZoom: 12 });
 }
 
 /** Where the map is now, saved for the selected city. */
@@ -120,28 +142,23 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     [onMap],
   );
 
+  // The planned cities are not on this map: they get a view of their own.
+  const shownCities = useMemo(
+    () => (prefs.visited ? (data?.visited ?? []) : []),
+    [data, prefs.visited],
+  );
   const visited = useMemo(
     () =>
-      visitedLayer(prefs.mode, data?.visited ?? [], {
+      visitedLayer(prefs.mode, shownCities, {
         values: prefs.values,
         small: prefs.smallMarkers,
       }),
-    [prefs.mode, prefs.values, prefs.smallMarkers, data],
+    [prefs.mode, prefs.values, prefs.smallMarkers, shownCities],
   );
-  const planned = useMemo(
-    () => plannedLayer(data?.planned ?? [], { small: prefs.smallMarkers }),
-    [prefs.smallMarkers, data],
-  );
-  const marked = useMemo(
-    () =>
-      [...(data?.visited ?? []), ...(prefs.planned ? (data?.planned ?? []) : [])].map(
-        (c) => c.cityId,
-      ),
-    [data, prefs.planned],
-  );
+  const marked = useMemo(() => shownCities.map((city) => city.cityId), [shownCities]);
   const outlined = useMemo(
-    () => (prefs.boundaries ? (data?.visited ?? []).map((city) => city.cityId) : []),
-    [data, prefs.boundaries],
+    () => (prefs.boundaries ? shownCities.map((city) => city.cityId) : []),
+    [shownCities, prefs.boundaries],
   );
   const selectedPosition = selection?.position ?? null;
   const selectedId = selection?.cityId ?? null;
@@ -158,7 +175,6 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
 
   const current = useRef({
     visited,
-    planned,
     marked,
     outlined,
     prefs,
@@ -166,13 +182,12 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     selectedId,
   });
   useEffect(() => {
-    current.current = { visited, planned, marked, outlined, prefs, selectedPosition, selectedId };
+    current.current = { visited, marked, outlined, prefs, selectedPosition, selectedId };
   });
   const onStyleLoad = useCallback((target: MapboxMap, { dark }: { dark: boolean }) => {
     const now = current.current;
     addCityTiles(target);
     showCityMarkers(target, now.prefs.cityMarkers);
-    addPlannedLayer(target, now.planned, now.prefs.planned);
     addVisitedLayer(target, now.visited);
     addCityLabels(target, dark, now.marked);
     addSelectionLayer(target, now.selectedPosition);
@@ -186,10 +201,6 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     if (!map?.getSource(layerIds.visited)) return;
     addVisitedLayer(map, visited);
   }, [map, visited]);
-
-  useEffect(() => {
-    if (map?.getSource(layerIds.planned)) addPlannedLayer(map, planned, prefs.planned);
-  }, [map, planned, prefs.planned]);
 
   useEffect(() => {
     if (map) setMarkedCities(map, marked);
@@ -261,7 +272,14 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
         [point.x - 4, point.y - 4],
         [point.x + 4, point.y + 4],
       ];
-      return layers.length > 0 ? map.queryRenderedFeatures(box, { layers }) : [];
+      const found = layers.length > 0 ? map.queryRenderedFeatures(box, { layers }) : [];
+      // A boundary larger than a marker comes before the zoom of its type, but only to be
+      // outlined: a click in the empty land of a far-out map would otherwise pick a village.
+      return found.filter(
+        (feature) =>
+          feature.layer?.id !== layerIds.boundaryFill ||
+          boundaryMinZoom[feature.properties?.type as SettlementType] <= map.getZoom(),
+      );
     };
     const onClick = (event: MapMouseEvent) => {
       const [feature] = near(event);
@@ -296,6 +314,16 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     };
   }, [map, router, select]);
 
+  const card = useCityCard(map);
+  const ownCity =
+    card &&
+    [...(data?.visited ?? []), ...(data?.planned ?? [])].find(
+      (city) => city.cityId === card.cityId,
+    );
+  // Other cities have only their name, type and capital status in the tiles.
+  const summary = useCitySummary(card && !ownCity ? card.cityId : null);
+  const cardCity = card && cardCityOf(card.tile, ownCity, summary);
+
   const initialView = useMemo((): InitialView => {
     if (restored) return restored;
     const bounds = boundsOf((data?.visited ?? []).map(positionOf));
@@ -305,16 +333,147 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   }, []);
 
   return (
-    <BaseMap
-      label={t('label')}
-      initialView={initialView}
-      onStyleLoad={onStyleLoad}
-      onThemeChange={setLabelTheme}
-      onMap={handOver}
-      baseStyle={prefs.baseStyle}
-      projection={prefs.projection}
-      ownCityNames
-      className={className}
-    />
+    <>
+      <BaseMap
+        label={t('label')}
+        initialView={initialView}
+        onStyleLoad={onStyleLoad}
+        onThemeChange={setLabelTheme}
+        onMap={handOver}
+        baseStyle={prefs.baseStyle}
+        projection={prefs.projection}
+        ownCityNames
+        className={className}
+      />
+      {card && cardCity && createPortal(<CityCard city={cardCity} />, card.element)}
+    </>
   );
+}
+
+/** What the map itself knows of a city under the pointer, from its marker or its tile. */
+interface MapFeatureCity {
+  name: string;
+  settlementType: SettlementType;
+  capitalStatus: CapitalStatus;
+}
+
+interface CardState {
+  cityId: number;
+  tile: MapFeatureCity;
+  /** The element of the map's popup that the card is drawn into. */
+  element: HTMLElement;
+}
+
+/** The card's city: the user's own data when it is in their lists, else the tile and summary. */
+function cardCityOf(
+  tile: MapFeatureCity,
+  own: MapCity | null | undefined,
+  summary: ReturnType<typeof useCitySummary>,
+): CardCity {
+  if (own) return { ...own, place: { countryName: own.countryName, regionName: own.regionName } };
+  return {
+    ...tile,
+    place: summary && { countryName: summary.country.name, regionName: summary.region },
+  };
+}
+
+const capitalStatuses: readonly string[] = [
+  'none',
+  'national',
+  'regional',
+] satisfies CapitalStatus[];
+
+/** Layers whose features are the points of cities, which a right click opens the card of. */
+const cardLayers = [
+  layerIds.visitedNames,
+  layerIds.plannedNames,
+  layerIds.visited,
+  layerIds.planned,
+  layerIds.cityLabels,
+  layerIds.cityPoints,
+];
+
+/** The size of a city's dot without a marker, around which the card keeps its distance. */
+const dotSize = 4;
+
+/** Space between a marker and the tip of the card's tail, which is about 6 pixels long. */
+const cardGap = 10;
+
+/**
+ * The city that the user right-clicked, by its marker, name or dot, for its card (§6.1). The
+ * card lies in a Mapbox popup, which the map moves in step with the markers. A right click on
+ * the same city, a click, Escape or a right click beside the cities closes it.
+ */
+function useCityCard(map: MapboxMap | null): CardState | null {
+  const [card, setCard] = useState<CardState | null>(null);
+
+  useEffect(() => {
+    if (!map) return;
+    const element = document.createElement('div');
+    let open: { cityId: number; size: number; popup: Popup } | null = null;
+    let gone = false;
+
+    const offset = (size: number) => size * markerScaleAt(map.getZoom()) + cardGap;
+    const close = () => {
+      open?.popup.remove();
+      open = null;
+      setCard(null);
+    };
+    const onContextMenu = async ({ point, originalEvent }: MapMouseEvent) => {
+      const layers = cardLayers.filter((id) => map.getLayer(id));
+      const [feature] = layers.length > 0 ? map.queryRenderedFeatures(point, { layers }) : [];
+      const properties = feature?.properties ?? {};
+      const cityId = Number(properties.cityId ?? feature?.id);
+      if (feature?.geometry.type !== 'Point' || !Number.isSafeInteger(cityId)) return close();
+      // The card takes the place of the browser's menu on a city.
+      originalEvent.preventDefault();
+      if (open?.cityId === cityId) return close();
+
+      const capital = String(properties.capital ?? 'none');
+      const tile: MapFeatureCity = {
+        name: String(properties.name ?? ''),
+        settlementType: (properties.settlementType ?? properties.type) as SettlementType,
+        capitalStatus: (capitalStatuses.includes(capital) ? capital : 'none') as CapitalStatus,
+      };
+      const { default: mapboxgl } = await import('mapbox-gl');
+      if (gone) return;
+      open?.popup.remove();
+      const size =
+        properties.radius === undefined
+          ? dotSize
+          : Number(properties.radius) + Number(properties.strokeWidth ?? 0);
+      const popup = new mapboxgl.Popup({
+        className: 'city-card',
+        closeButton: false,
+        closeOnClick: false,
+        focusAfterOpen: false,
+        maxWidth: '18rem',
+        offset: offset(size),
+      })
+        .setLngLat(feature.geometry.coordinates.slice(0, 2) as [number, number])
+        .setDOMContent(element)
+        .addTo(map);
+      open = { cityId, size, popup };
+      setCard({ cityId, tile, element });
+    };
+    // The markers grow with the zoom, and the card keeps its distance.
+    const onZoom = () => open?.popup.setOffset(offset(open.size));
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close();
+    };
+    map.on('contextmenu', onContextMenu);
+    map.on('zoom', onZoom);
+    map.on('click', close);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      gone = true;
+      open?.popup.remove();
+      map.off('contextmenu', onContextMenu);
+      map.off('zoom', onZoom);
+      map.off('click', close);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [map]);
+
+  return card;
 }

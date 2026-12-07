@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { LogVisitButton } from '@/components/city/log-visit-button';
 import { PlanButton } from '@/components/city/plan-button';
+import { useCapitalLabel } from '@/components/city/use-capital-label';
 import type { OwnData } from '@/lib/city-page';
 import { cn } from '@/lib/utils';
 
@@ -22,12 +23,7 @@ interface CityHeaderProps {
 export function CityHeader({ city, own, compact = false, extra }: CityHeaderProps) {
   const t = useTranslations('city');
   const place = [city.region?.name, city.country.name].filter(Boolean).join(', ');
-  const capital =
-    city.capitalStatus === 'national'
-      ? t('capital.national', { country: city.country.name })
-      : city.capitalStatus === 'regional' && city.region
-        ? t('capital.regional', { region: city.region.name })
-        : null;
+  const capital = useCapitalLabel(city.capitalStatus, city.country.name, city.region?.name ?? null);
 
   return (
     <header className="flex flex-col gap-2">

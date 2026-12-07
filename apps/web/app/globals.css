@@ -139,3 +139,78 @@
   .mapboxgl-ctrl-attrib.mapboxgl-compact:not(.mapboxgl-compact-show) {
   margin-right: 14px;
 }
+
+/* The card of a city on the map (CityCard) draws itself: Mapbox's popup only places it and
+   tells by its anchor on which side of the marker it is, where the card's tail goes. */
+.city-card.mapboxgl-popup .mapboxgl-popup-content {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.city-card.mapboxgl-popup .mapboxgl-popup-tip {
+  display: none;
+}
+
+/* The card only tells; the map under it stays usable. */
+.city-card.mapboxgl-popup {
+  pointer-events: none;
+}
+
+.city-card-tail {
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--background);
+  border: 0 solid var(--border);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.mapboxgl-popup-anchor-bottom .city-card-tail,
+.mapboxgl-popup-anchor-bottom-left .city-card-tail,
+.mapboxgl-popup-anchor-bottom-right .city-card-tail {
+  top: 100%;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.mapboxgl-popup-anchor-top .city-card-tail,
+.mapboxgl-popup-anchor-top-left .city-card-tail,
+.mapboxgl-popup-anchor-top-right .city-card-tail {
+  top: 0;
+  border-left-width: 1px;
+  border-top-width: 1px;
+}
+
+.mapboxgl-popup-anchor-bottom .city-card-tail,
+.mapboxgl-popup-anchor-top .city-card-tail {
+  left: 50%;
+}
+
+.mapboxgl-popup-anchor-bottom-left .city-card-tail,
+.mapboxgl-popup-anchor-top-left .city-card-tail {
+  left: 1rem;
+}
+
+.mapboxgl-popup-anchor-bottom-right .city-card-tail,
+.mapboxgl-popup-anchor-top-right .city-card-tail {
+  left: calc(100% - 1rem);
+}
+
+.mapboxgl-popup-anchor-left .city-card-tail,
+.mapboxgl-popup-anchor-right .city-card-tail {
+  top: 50%;
+}
+
+.mapboxgl-popup-anchor-left .city-card-tail {
+  left: 0;
+  border-left-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.mapboxgl-popup-anchor-right .city-card-tail {
+  left: 100%;
+  border-right-width: 1px;
+  border-top-width: 1px;
+}

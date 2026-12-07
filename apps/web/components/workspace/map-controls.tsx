@@ -1,21 +1,39 @@
 'use client';
 
 import type { UserMap } from '@flanr/shared';
-import { Map as MapIcon } from 'lucide-react';
+import {
+  ChevronDown,
+  Footprints,
+  Globe,
+  Grid3x3,
+  Map as MapIcon,
+  Star,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { ToggleGroup } from 'radix-ui';
 import { useMemo } from 'react';
 import { BaseStyleSwitch } from '@/components/map/base-map';
 import { MapLegend } from '@/components/map/map-legend';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Segmented } from '@/components/ui/segmented';
-import { projectionNames } from '@/lib/map/base-styles';
+import { Switch } from '@/components/ui/switch';
+import { projectionNames, type ProjectionName } from '@/lib/map/base-styles';
 import { legendFor, mapModes, type MapMode } from '@/lib/map/markers';
 import type { MapPrefs } from '@/lib/map/view-prefs';
 import { cn } from '@/lib/utils';
+
+const modeIcons: Record<MapMode, LucideIcon> = {
+  visits: Footprints,
+  rating: Star,
+  population: Users,
+};
+
+/** The globe, and a grid of meridians and parallels for the flat map. */
+const projectionIcons: Record<ProjectionName, LucideIcon> = { globe: Globe, mercator: Grid3x3 };
 
 interface MapControlsProps {
   /** The signed-in user's cities; null for a guest, who has no modes. */
@@ -26,8 +44,8 @@ interface MapControlsProps {
 }
 
 /**
- * How the map shows things, behind a small button at the corner of the map: the mode with its
- * legend (FR-MAP-005), the planned cities (FR-MAP-006), small markers, values inside markers, markers for all
+ * How the map shows things, behind a small button at the corner of the map: the visited cities
+ * at all, the mode with its legend (FR-MAP-005), small markers, values inside markers, markers for all
  * cities (FR-MAP-003), the base style (FR-MAP-001) and the projection (FR-MAP-002).
  */
 export function MapControls({ data, prefs, onChange, className }: MapControlsProps) {
@@ -35,18 +53,23 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
   const tw = useTranslations('workspace');
   const legend = useMemo(() => legendFor(prefs.mode, data?.visited ?? []), [prefs.mode, data]);
 
+  // Without the visited cities the options for them have nothing to change.
+  const hidden = data !== null && !prefs.visited;
+
   const toggle = (
-    key: 'planned' | 'values' | 'smallMarkers' | 'cityMarkers' | 'boundaries',
+    key: 'visited' | 'values' | 'smallMarkers' | 'cityMarkers' | 'boundaries',
     label: string,
     disabled = false,
   ) => (
-    <Label className="font-normal">
-      <Checkbox
+    <Label className="justify-between font-normal has-disabled:opacity-50">
+      {label}
+      <Switch
         checked={prefs[key]}
         disabled={disabled}
-        onCheckedChange={(checked) => onChange({ [key]: checked === true })}
+        // The whole line fades, the switch with it.
+        className="disabled:opacity-100"
+        onCheckedChange={(checked) => onChange({ [key]: checked })}
       />
-      {label}
     </Label>
   );
 
@@ -72,38 +95,43 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
         aria-label={tw('controls')}
         className="flex w-72 flex-col divide-y text-sm"
       >
+        {data && <div className="p-3">{toggle('visited', tw('showVisited'))}</div>}
         {data && (
-          <div className="flex flex-col gap-2 p-3">
+          <div className={cn('flex flex-col gap-2 p-3', hidden && 'opacity-50')}>
             <p id="map-mode" className="text-xs font-medium text-muted-foreground">
               {t('mode.label')}
             </p>
             <ToggleGroup.Root
               type="single"
               value={prefs.mode}
+              disabled={hidden}
               // Choosing the chosen mode again keeps it rather than leaving none.
               onValueChange={(mode) => mode && onChange({ mode: mode as MapMode })}
               aria-labelledby="map-mode"
               className="grid grid-cols-3 rounded-lg bg-muted p-0.5"
             >
-              {mapModes.map((mode) => (
-                <ToggleGroup.Item
-                  key={mode}
-                  value={mode}
-                  aria-label={t(`mode.${mode}`)}
-                  className="rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm"
-                >
-                  {tw(`modes.${mode}`)}
-                </ToggleGroup.Item>
-              ))}
+              {mapModes.map((mode) => {
+                const ModeIcon = modeIcons[mode];
+                return (
+                  <ToggleGroup.Item
+                    key={mode}
+                    value={mode}
+                    aria-label={t(`mode.${mode}`)}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm"
+                  >
+                    <ModeIcon aria-hidden className="size-3.5 shrink-0" />
+                    {tw(`modes.${mode}`)}
+                  </ToggleGroup.Item>
+                );
+              })}
             </ToggleGroup.Root>
           </div>
         )}
         <div className="flex flex-col gap-3 p-3">
-          {data && toggle('smallMarkers', tw('smallMarkers'))}
+          {data && toggle('smallMarkers', tw('smallMarkers'), hidden)}
           {/* A small dot has no room for a value. */}
-          {data && toggle('values', tw('values'), prefs.smallMarkers)}
-          {data && toggle('planned', t('showPlanned'))}
-          {data && toggle('boundaries', tw('boundaries'))}
+          {data && toggle('values', tw('values'), hidden || prefs.smallMarkers)}
+          {data && toggle('boundaries', tw('boundaries'), hidden)}
           {toggle('cityMarkers', tw('cityMarkers'))}
         </div>
         <div className="flex flex-col gap-2 p-3">
@@ -119,11 +147,29 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
             value={prefs.projection}
             onChange={(projection) => onChange({ projection })}
             optionLabel={(projection) => t(`projection.${projection}`)}
+            optionIcon={(projection) => projectionIcons[projection]}
           />
         </div>
         {data && (
-          <div className="p-3">
-            <MapLegend entries={legend} />
+          <div className="flex flex-col gap-2 p-3">
+            <button
+              type="button"
+              aria-expanded={prefs.legend}
+              aria-controls="map-legend-entries"
+              onClick={() => onChange({ legend: !prefs.legend })}
+              className="flex items-center justify-between text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              {t('legend.title')}
+              <ChevronDown
+                aria-hidden
+                className={cn('size-4 transition-transform', !prefs.legend && '-rotate-90')}
+              />
+            </button>
+            {prefs.legend && (
+              <div id="map-legend-entries">
+                <MapLegend entries={legend} />
+              </div>
+            )}
           </div>
         )}
       </PopoverContent>

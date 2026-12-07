@@ -2,6 +2,7 @@
 
 import 'mapbox-gl/dist/mapbox-gl.css';
 import type { Map as MapboxMap, MapOptions, StyleSpecification } from 'mapbox-gl';
+import { Map as MapIcon, Satellite, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
@@ -245,6 +246,8 @@ export function BaseMap({
 }
 
 /** Standard or satellite (FR-MAP-001). */
+const styleIcons: Record<BaseStyleName, LucideIcon> = { standard: MapIcon, satellite: Satellite };
+
 export function BaseStyleSwitch({
   value,
   onChange,
@@ -262,6 +265,7 @@ export function BaseStyleSwitch({
       value={value}
       onChange={onChange}
       optionLabel={(style) => t(`style.${style}`)}
+      optionIcon={(style) => styleIcons[style]}
       className={className}
     />
   );

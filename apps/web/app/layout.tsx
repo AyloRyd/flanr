@@ -14,7 +14,7 @@ const figtree = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-fig
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('app');
   return {
-    title: { default: t('name'), template: `%s · ${t('name')}` },
+    title: { default: t('name'), template: `%s | ${t('name')}` },
     description: t('tagline'),
   };
 }

@@ -65,19 +65,12 @@ test('a guest goes from the landing page to the map and opens a city (FR-MAP-008
   await expect(page.getByRole('dialog', { name: en.city.signInPrompt.visitTitle })).toBeVisible();
 });
 
-test('phones have a search bar above the map that opens a found city (FR-SRCH-001, FR-MAP-004, §6.1)', async ({
+test('the search bar above the map opens a found city (FR-SRCH-001, FR-MAP-004, §6.1)', async ({
   page,
-  isMobile,
 }) => {
   await page.goto('/map');
   await expect(page.getByRole('button', { name: workspace.north })).toBeVisible();
   const search = page.getByRole('combobox', { name: workspace.search.label });
-  if (!isMobile) {
-    // Wide screens have the search page instead.
-    await expect(search).toBeHidden();
-    return;
-  }
-
   await search.fill('Cologne');
   await page.getByRole('option', { name: /Köln/ }).click();
   await expect(page).toHaveURL(new RegExp(`/map/cities/${cologne}$`));
@@ -205,16 +198,25 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008)'
   await expect(
     legendList.getByRole('listitem').filter({ hasText: legend.population100k }),
   ).toHaveText(new RegExp(`${legend.population100k}\\s*1$`));
-  await page.getByRole('checkbox', { name: workspace.values }).check();
+  await page.getByRole('switch', { name: workspace.values }).check();
   // Small markers have no room for values.
-  await page.getByRole('checkbox', { name: workspace.smallMarkers }).check();
-  await expect(page.getByRole('checkbox', { name: workspace.values })).toBeDisabled();
-  await page.getByRole('checkbox', { name: workspace.smallMarkers }).uncheck();
+  await page.getByRole('switch', { name: workspace.smallMarkers }).check();
+  await expect(page.getByRole('switch', { name: workspace.values })).toBeDisabled();
+  await page.getByRole('switch', { name: workspace.smallMarkers }).uncheck();
+  // Without the visited cities the options for them are off limits.
+  await page.getByRole('switch', { name: workspace.showVisited }).uncheck();
+  await expect(page.getByRole('switch', { name: workspace.boundaries })).toBeDisabled();
+  await expect(page.getByRole('switch', { name: workspace.cityMarkers })).toBeEnabled();
+  await page.getByRole('switch', { name: workspace.showVisited }).check();
+  // The legend folds and stays folded.
+  await page.getByRole('button', { name: legend.title }).click();
+  await expect(legendList).toBeHidden();
+  await page.getByRole('button', { name: legend.title }).click();
   // The choice is remembered in this browser.
   await page.reload();
   await settings.click();
   await expect(page.getByRole('radio', { name: en.map.mode.population })).toBeChecked();
-  await expect(page.getByRole('checkbox', { name: workspace.values })).toBeChecked();
+  await expect(page.getByRole('switch', { name: workspace.values })).toBeChecked();
   await page.keyboard.press('Escape');
 
   // The Visited list opens a city's panel.
