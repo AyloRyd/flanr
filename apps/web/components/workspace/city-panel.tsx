@@ -32,7 +32,7 @@ export function CityPanel({ city, rating, own }: CityPanelProps) {
       // A new city starts with the sheet at its height.
       key={city.id}
       label={t('label', { city: city.name })}
-      className="absolute inset-x-0 bottom-0 z-30 max-h-[50svh] overflow-y-auto rounded-t-xl border bg-background shadow-lg sm:inset-x-auto sm:top-3 sm:right-3 sm:bottom-3 sm:max-h-none sm:w-[26rem] sm:rounded-xl"
+      className="absolute inset-x-0 bottom-0 z-30 max-h-[50svh] rounded-t-xl border bg-background shadow-lg sm:inset-x-auto sm:top-3 sm:right-3 sm:bottom-3 sm:max-h-none sm:w-[26rem] sm:rounded-xl"
     >
       <MapSelection
         city={{
