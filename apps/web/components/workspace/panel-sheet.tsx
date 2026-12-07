@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { Button } from '@/components/ui/button';
 import { draggedHeight, isFlickUp, reachesExpand } from '@/lib/sheet';
+import { cn } from '@/lib/utils';
 
 /** Below this width the panel opens from the bottom as a sheet (Tailwind's `sm`). */
 const phoneQuery = '(max-width: 639px)';
@@ -43,6 +44,7 @@ interface Drag {
 
 interface PanelSheetProps {
   label: string;
+  /** The frame: its place, size, border and corners. Its content scrolls inside it. */
   className: string;
   children: ReactNode;
 }
@@ -53,9 +55,11 @@ interface PanelSheetProps {
  * place: it already holds what the city page shows, so nothing has to load. Let go lower, it
  * moves back. Full, a drag down from its top, or its back button, brings it back to its height.
  * A drag starts only with the panel scrolled to its top, so that scrolling in it stays scrolling.
+ * The content scrolls inside the frame, so that the frame's round corners also clip the scrollbar.
  */
 export function PanelSheet({ label, className, children }: PanelSheetProps) {
   const sheet = useRef<HTMLElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const expandedRef = useRef(false);
   /** The height of the sheet before it filled the screen, to go back to. */
@@ -101,7 +105,7 @@ export function PanelSheet({ label, className, children }: PanelSheetProps) {
     if (!element || !expandedRef.current) return;
     expandedRef.current = false;
     setExpanded(false);
-    element.scrollTop = 0;
+    if (content.current) content.current.scrollTop = 0;
     animateTo(`${collapsedHeight.current}px`, () => {
       collapsedHeight.current = 0;
       resetHeight();
@@ -124,7 +128,7 @@ export function PanelSheet({ label, className, children }: PanelSheetProps) {
       const startable =
         touch !== undefined &&
         event.touches.length === 1 &&
-        element.scrollTop <= 0 &&
+        (content.current?.scrollTop ?? 0) <= 0 &&
         window.matchMedia(phoneQuery).matches;
       drag =
         startable && touch
@@ -197,8 +201,14 @@ export function PanelSheet({ label, className, children }: PanelSheetProps) {
 
   return (
     <SheetContext.Provider value={value}>
-      <aside ref={sheet} aria-label={label} className={className}>
-        {children}
+      <aside
+        ref={sheet}
+        aria-label={label}
+        className={cn('flex flex-col overflow-hidden', className)}
+      >
+        <div ref={content} className="min-h-0 flex-1 overflow-y-auto">
+          {children}
+        </div>
       </aside>
     </SheetContext.Provider>
   );

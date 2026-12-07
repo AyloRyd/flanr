@@ -35,7 +35,7 @@ const tileBuffer = 64;
 export async function getCityTile(sql: Sql, { z, x, y }: TileParams): Promise<Uint8Array | null> {
   const pointTypes = typesShownAt(pointMinZoom, z);
   const boundaryTypes = typesShownAt(boundaryMinZoom, z);
-  // Earlier than its type, a boundary is sent once it is larger than a marker on the screen.
+  // Earlier than its type, a boundary is sent once it is larger than the smallest marker on the screen.
   const largeBoundary = boundaryMinPixels * metresPerPixel(z);
 
   const [row] = await sql<{ tile: Uint8Array }[]>`
