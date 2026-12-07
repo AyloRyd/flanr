@@ -37,6 +37,17 @@ If the spec is unclear, contradicts itself or is missing something, stop and ask
 
 The owner reviews all code. Write code that is easy to read and review: clear names, small functions, comments only where the reason is not obvious. Explain non-obvious decisions in the PR description.
 
-During the MVP the owner does not review every PR before it is merged. Run all checks after every commit (format, lint, typecheck, unit tests and the end-to-end tests twice in a row), and merge your own PR once its CI is green. Keep a "Decisions worth a look" section in the PR description: the owner reads that part.
+During the MVP the owner does not review every PR before it is merged. Run format, lint, typecheck and unit tests after every commit. Run the end-to-end tests (twice in a row) once before the PR, not after each change, and merge your own PR once its CI is green.
+
+For a change the owner should see first (anything visible in the UI or on the map), do not run the end-to-end tests yet: they take minutes and stop the dev server. Start the dev server, let the owner try the change, and run them only after the owner says they have tested. Keep a "Decisions worth a look" section in the PR description: the owner reads that part.
+
+Every time you start the dev server (or report that it is running), remind the owner of the Tailscale link to it and the login to test the map with. Both live in the gitignored `.env` (`DEV_TAILSCALE_URL`, `DEV_TEST_LOGIN_EMAIL`, `DEV_TEST_LOGIN_PASSWORD`), never in the repository. If a value is empty, say so and ask the owner for it.
+
+Every time you start the dev server, remind the owner, besides the usual localhost links:
+
+- the dev server's Tailscale address (`DEV_TAILSCALE_URL` in `.env`), with the same paths as the localhost links;
+- the account to sign in with when testing the map (`DEV_TEST_LOGIN_EMAIL` and `DEV_TEST_LOGIN_PASSWORD` in `.env`).
+
+Read the values from `.env` and never write them into committed files: the repository is public. If a value is empty, say so.
 
 Chat with the owner in Russian or English. All code, comments, commit messages and documents are in English.
