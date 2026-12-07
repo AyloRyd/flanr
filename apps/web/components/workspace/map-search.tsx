@@ -14,7 +14,7 @@ interface MapSearchProps {
 }
 
 /**
- * The search bar of the map on phones (§6.1): cities found as the user types, which open on
+ * The search bar of the map (§6.1): cities found as the user types, which open on
  * the map (FR-SRCH-001, FR-SRCH-002), and a link to all results on the search page.
  */
 export function MapSearch({ onSelectCity, className }: MapSearchProps) {

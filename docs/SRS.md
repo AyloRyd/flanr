@@ -4,10 +4,10 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.26 |
+| Version | 0.27 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
-| Date | 2026-12-06 |
+| Date | 2026-12-07 |
 | Source documents | CONCEPT.md |
 
 ## Revision history
@@ -40,6 +40,7 @@
 | 0.24 | 2026-12-04 | A. Malyshkin | Small markers in the map settings: every marker one small dot of the same size, without a value (FR-MAP-005, §6.1) |
 | 0.25 | 2026-12-05 | A. Malyshkin | The base map shows the boundaries of first-level regions and, closer in, thin pale outlines of municipalities; zoomed out to countries its roads are thinner (FR-MAP-001) |
 | 0.26 | 2026-12-06 | A. Malyshkin | The rating legend no longer has a line for unrated cities; they keep their neutral colour (FR-MAP-005). On small screens the city panel is a sheet that can be dragged up and down and fills the screen in place from 90% of it; the city page has a back button to the map (FR-MAP-004, §6.1). An icon opens the links of a city to copy (FR-CITY-011) |
+| 0.27 | 2026-12-07 | A. Malyshkin | On wide screens the map has the search bar at the top left after the button for the left panel; the account menu moved to the top right above the map settings, and the theme to the bottom of the left panel (§6.1) |
 
 ---
 
@@ -1346,10 +1347,10 @@ The web client MUST be responsive and usable on desktop and mobile screens. It i
 | Screen | Content |
 |---|---|
 | Landing page | What Flanr is, with pictures of the product, for guests and search engines; a button that opens the map. A signed-in user goes to the map instead |
-| Map | The full-screen map. A guest sees the world map, a signed-in user their own cities. Top left: the account menu (profile, settings), the theme and the button for the left panel. On small screens a search bar across the top takes their place: it finds cities as the user types and opens a found city on the map, with a link to all results on the search page, and its account button opens the account screen. Top right, below the search bar on small screens: the map settings button, which opens a popup with the modes, the options (small markers, values on markers, planned cities, boundaries of all visited cities, markers for all cities), the style switch, the choice of globe or flat map and the legend; it moves aside while the city panel is open. Below it a compass that shows where north is and turns the map back to north up |
+| Map | The full-screen map. A guest sees the world map, a signed-in user their own cities. Top left: the button for the left panel and a search bar, which finds cities as the user types and opens a found city on the map, with a link to all results on the search page. On small screens the search bar runs across the top without the button, and its account button opens the account screen. Top right, below the search bar on small screens: the account menu (profile, settings), which small screens have on the account screen instead, and below it the map settings button, which opens a popup with the modes, the options (small markers, values on markers, planned cities, boundaries of all visited cities, markers for all cities), the style switch, the choice of globe or flat map and the legend. The column moves aside while the city panel is open. Below it a compass that shows where north is and turns the map back to north up |
 | City panel | Opens at the right side of the map when a city is selected: the city's data, community rating, the user's own data and the actions to log a visit, rate and plan. The criteria of the community rating are folded and open on a click. On small screens it opens from the bottom and takes at most half of the screen. The map moves the city into the part of the map that the panel leaves free. It can expand to the city page; on small screens it is a sheet that the user drags up and down and that fills the screen in place from 90% of it |
 | City page | The full page of a city: everything of the city panel and a small map with the boundary. On small screens a back button at the top right leads back to the map. The page that search engines index |
-| Left panel | Next to the map: the Visited and Planned lists. Small screens have no left panel; the lists are on the account screen |
+| Left panel | Next to the map: the Visited and Planned lists, and the theme at the bottom. Small screens have no left panel; the lists are on the account screen |
 | Account screen | On small screens, over the whole map: the account (profile, settings, account management, signing out), the theme and the Visited and Planned lists. Going back closes it |
 | Profile | Profile information, lists, ratings, map, statistics |
 | List page | Title, description, entries with notes |

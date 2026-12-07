@@ -5,6 +5,7 @@ import { SignInButton } from '@clerk/nextjs';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { RatingValue } from '@/components/city/rating-value';
+import { ThemeSwitch } from '@/components/theme-switch';
 import { Button } from '@/components/ui/button';
 import { CityList } from '@/components/workspace/city-list';
 import { cn } from '@/lib/utils';
@@ -16,11 +17,16 @@ interface LeftPanelProps {
   /** The signed-in user's cities; null for a guest. */
   data: UserMap | null;
   onSelectCity: (city: MapCity) => void;
+  /** Adds the theme at the bottom; the account screen of phones has it on its own. */
+  withTheme?: boolean;
   className?: string;
 }
 
-/** The panel at the left of the map: the user's Visited and Planned lists (FR-MAP-008). */
-export function LeftPanel({ data, onSelectCity, className }: LeftPanelProps) {
+/**
+ * The panel at the left of the map: the user's Visited and Planned lists (FR-MAP-008) and, on
+ * wide screens, the theme (§6.1).
+ */
+export function LeftPanel({ data, onSelectCity, withTheme = false, className }: LeftPanelProps) {
   const t = useTranslations('workspace');
   const [tab, setTab] = useState<Tab>('visited');
 
@@ -84,6 +90,7 @@ export function LeftPanel({ data, onSelectCity, className }: LeftPanelProps) {
           </div>
         </>
       )}
+      {withTheme && <ThemeSwitch className="mt-auto border-t pt-3" />}
     </aside>
   );
 }
