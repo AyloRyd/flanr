@@ -9,8 +9,8 @@ import { mapModes, type MapMode } from './markers';
 /** How the user set up the map workspace; remembered in the browser (FR-MAP-008). */
 export interface MapPrefs {
   mode: MapMode;
-  /** The planned cities as their own layer (FR-MAP-006). */
-  planned: boolean;
+  /** The user's visited cities on the map; without them the options for them do nothing. */
+  visited: boolean;
   /** The value of the mode inside the markers (FR-MAP-005). */
   values: boolean;
   /** Every marker as one small dot, without values (FR-MAP-005). */
@@ -26,7 +26,7 @@ export interface MapPrefs {
 
 export const defaultMapPrefs: MapPrefs = {
   mode: 'visits',
-  planned: false,
+  visited: true,
   values: false,
   smallMarkers: false,
   cityMarkers: false,
@@ -48,7 +48,7 @@ export function readMapPrefs(stored: string | null): MapPrefs {
     typeof raw[key] === 'boolean' ? raw[key] : (defaultMapPrefs[key] as boolean);
   return {
     mode: mapModes.find((mode) => mode === raw.mode) ?? defaultMapPrefs.mode,
-    planned: flag('planned'),
+    visited: flag('visited'),
     values: flag('values'),
     smallMarkers: flag('smallMarkers'),
     cityMarkers: flag('cityMarkers'),

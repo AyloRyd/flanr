@@ -5,6 +5,7 @@ describe('remembered map preferences (FR-MAP-008, FR-MAP-002)', () => {
   it('reads what the user chose', () => {
     const stored = JSON.stringify({
       mode: 'population',
+      visited: false,
       values: true,
       smallMarkers: true,
       boundaries: true,
@@ -15,6 +16,7 @@ describe('remembered map preferences (FR-MAP-008, FR-MAP-002)', () => {
     expect(readMapPrefs(stored)).toEqual({
       ...defaultMapPrefs,
       mode: 'population',
+      visited: false,
       values: true,
       smallMarkers: true,
       boundaries: true,
@@ -23,11 +25,15 @@ describe('remembered map preferences (FR-MAP-008, FR-MAP-002)', () => {
     });
   });
 
+  it('shows the visited cities unless the user hid them', () => {
+    expect(defaultMapPrefs.visited).toBe(true);
+  });
+
   it('keeps the defaults for nothing stored, a broken value or unknown values', () => {
     expect(readMapPrefs(null)).toEqual(defaultMapPrefs);
     expect(readMapPrefs('{not json')).toEqual(defaultMapPrefs);
     expect(
-      readMapPrefs(JSON.stringify({ mode: 'heat', planned: 'yes', projection: 'cone' })),
+      readMapPrefs(JSON.stringify({ mode: 'heat', visited: 'yes', projection: 'cone' })),
     ).toEqual(defaultMapPrefs);
   });
 });
