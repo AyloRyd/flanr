@@ -35,7 +35,7 @@ export function Sidebar({
         className,
       )}
     >
-      <header className="flex items-center justify-between gap-2 pt-4 pr-2.5 pb-4 pl-4">
+      <header className="flex items-center justify-between gap-2 pt-3 pr-2.5 pb-4 pl-4">
         <Wordmark />
         <Button
           variant="ghost"

@@ -50,8 +50,8 @@ export function MapSearch({ onSelectCity, className }: MapSearchProps) {
   const showResults = open && text !== '' && found !== null;
 
   return (
-    <div className={cn('flex min-w-0 items-center gap-2 sm:gap-3 sm:pl-2', className)}>
-      <Search aria-hidden className="size-4 shrink-0 text-muted-foreground sm:size-5" />
+    <div className={cn('flex min-w-0 items-center gap-2 sm:gap-2.5 sm:pl-1.5', className)}>
+      <Search aria-hidden className="size-4 shrink-0 text-muted-foreground sm:size-4.5" />
       <input
         type="search"
         role="combobox"
@@ -76,7 +76,7 @@ export function MapSearch({ onSelectCity, className }: MapSearchProps) {
           const [first] = found ?? [];
           if (event.key === 'Enter' && first) pick(first);
         }}
-        className="h-9 min-w-0 flex-1 bg-transparent text-base sm:h-12 outline-none placeholder:text-muted-foreground"
+        className="h-9 min-w-0 flex-1 bg-transparent text-base sm:h-10 outline-none placeholder:text-muted-foreground"
       />
       {showResults && (
         <div
