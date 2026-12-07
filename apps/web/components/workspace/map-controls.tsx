@@ -105,7 +105,7 @@ export function CityControls({ data, prefs, onChange, className }: MapControlsPr
   return (
     <MapPopover
       label={tw('cityControls')}
-      icon={<MapPinned className="size-5" />}
+      icon={<MapPinned className="size-5 sm:size-5.5" />}
       className={className}
     >
       {data && <div className="p-3">{toggle('visited', tw('showVisited'))}</div>}
@@ -184,7 +184,7 @@ export function MapLookControls({ prefs, onChange, className }: Omit<MapControls
   return (
     <MapPopover
       label={tw('lookControls')}
-      icon={<MapIcon className="size-5" />}
+      icon={<MapIcon className="size-5 sm:size-5.5" />}
       className={className}
     >
       <div className="flex flex-col gap-2 p-3">
@@ -260,9 +260,10 @@ function MapPopover({
           size="icon"
           aria-label={label}
           title={label}
-          // Opaque in both themes: the outline button is see-through in the dark one.
+          // Opaque in both themes: the outline button is see-through in the dark one. A little larger
+          // on wide screens, its corners rounded rather than round.
           className={cn(
-            'size-10 rounded-xl sm:rounded-2xl bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:aria-expanded:bg-muted dark:border-border',
+            'size-10 rounded-xl sm:size-11 bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:aria-expanded:bg-muted dark:border-border',
             className,
           )}
         >
