@@ -108,7 +108,6 @@ export function MapSearch({ onSelectCity, className }: MapSearchProps) {
                     <button
                       type="button"
                       onClick={() => pick(city)}
-                      title={place}
                       className="flex h-15 w-full flex-col items-start justify-center px-4 text-left hover:bg-muted"
                     >
                       <span className="w-full truncate font-medium">{city.name}</span>
