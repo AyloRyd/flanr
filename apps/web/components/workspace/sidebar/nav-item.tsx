@@ -18,10 +18,19 @@ interface NavItemProps {
   onClick?: () => void;
   /** For what Flanr does not have yet: shown inactive, marked as coming. */
   soon?: boolean;
+  className?: string | undefined;
 }
 
 /** A row of the left panel's navigation: a page, a view inside the panel, or what is coming. */
-export function NavItem({ icon: Icon, label, value, href, onClick, soon = false }: NavItemProps) {
+export function NavItem({
+  icon: Icon,
+  label,
+  value,
+  href,
+  onClick,
+  soon = false,
+  className,
+}: NavItemProps) {
   const content = (
     <>
       <Icon aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
@@ -32,12 +41,16 @@ export function NavItem({ icon: Icon, label, value, href, onClick, soon = false 
 
   if (soon) {
     return (
-      <div aria-disabled className={cn(rowClass, 'cursor-default opacity-55')}>
+      <div aria-disabled className={cn(rowClass, 'cursor-default opacity-55', className)}>
         {content}
       </div>
     );
   }
-  const active = cn(rowClass, 'hover:bg-muted focus-visible:bg-muted focus-visible:outline-none');
+  const active = cn(
+    rowClass,
+    'hover:bg-muted focus-visible:bg-muted focus-visible:outline-none',
+    className,
+  );
   return href ? (
     <Link href={href} className={active}>
       {content}
