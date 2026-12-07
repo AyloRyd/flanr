@@ -1,27 +1,22 @@
 'use client';
 
-import { Show, SignInButton, UserButton } from '@clerk/nextjs';
+import { Show, SignInButton, UserButton, useUser } from '@clerk/nextjs';
 import { Settings, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 /**
- * Over the map the avatar has the size and corners of the map buttons, with a ring in Flanr's
- * colour that glows and a thinner white one around it. As styles: Clerk's own win over classes.
+ * Over the map Clerk's button lies on top of the avatar that `AvatarRings` draws, unseen, and
+ * only opens its menu. As styles: Clerk's own win over classes.
  */
-const rings = '3.5px';
-const floatingAvatar = {
-  // With its rings, as large as a map button and in line with it.
-  width: `calc(2.5rem - 2 * ${rings})`,
-  height: `calc(2.5rem - 2 * ${rings})`,
-  margin: rings,
-  borderRadius: `calc(var(--radius-xl) - ${rings})`,
-  boxShadow: [
-    '0 0 0 2px var(--primary)',
-    `0 0 0 ${rings} #ffffff`,
-    '0 0 12px 3px color-mix(in oklch, var(--primary) 55%, transparent)',
-  ].join(', '),
+const fill = { width: '100%', height: '100%' };
+const floatingElements = {
+  rootBox: fill,
+  userButtonBox: fill,
+  userButtonTrigger: { ...fill, borderRadius: 'var(--radius-xl)' },
+  avatarBox: { ...fill, opacity: 0 },
 };
 
 /**
@@ -52,21 +47,49 @@ export function AccountMenu({ floating = false }: { floating?: boolean }) {
         </SignInButton>
       </Show>
       <Show when="signed-in">
-        <UserButton appearance={{ elements: { avatarBox: floating ? floatingAvatar : {} } }}>
-          <UserButton.MenuItems>
-            <UserButton.Link
-              label={t('profile')}
-              labelIcon={<UserRound className="size-4" />}
-              href="/me"
-            />
-            <UserButton.Link
-              label={t('settings')}
-              labelIcon={<Settings className="size-4" />}
-              href="/settings"
-            />
-          </UserButton.MenuItems>
-        </UserButton>
+        <AvatarRings floating={floating}>
+          <UserButton appearance={{ elements: floating ? floatingElements : {} }}>
+            <UserButton.MenuItems>
+              <UserButton.Link
+                label={t('profile')}
+                labelIcon={<UserRound className="size-4" />}
+                href="/me"
+              />
+              <UserButton.Link
+                label={t('settings')}
+                labelIcon={<Settings className="size-4" />}
+                href="/settings"
+              />
+            </UserButton.MenuItems>
+          </UserButton>
+        </AvatarRings>
       </Show>
     </>
+  );
+}
+
+/**
+ * Over the map, the avatar with the size and corners of the map buttons: a thin white ring
+ * outside and a ring in Flanr's colour that glows inside it. The avatar is drawn here, so that
+ * it sits exactly in the middle of the rings; Clerk's own lies over it to open the menu.
+ */
+function AvatarRings({ floating, children }: { floating: boolean; children: ReactNode }) {
+  const { user } = useUser();
+  if (!floating) return children;
+  return (
+    <div className="relative size-10 rounded-xl bg-white p-[1.5px] shadow-[0_0_8px_1px_color-mix(in_oklch,var(--primary)_35%,transparent)]">
+      <div className="size-full rounded-[calc(var(--radius-xl)-1.5px)] bg-primary p-[2px]">
+        {user && (
+          // A Clerk avatar, which Next.js does not need to resize.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={user.imageUrl}
+            alt=""
+            className="size-full rounded-[calc(var(--radius-xl)-3.5px)] object-cover"
+          />
+        )}
+      </div>
+      <div className="absolute inset-0">{children}</div>
+    </div>
   );
 }
