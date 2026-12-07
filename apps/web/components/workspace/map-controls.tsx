@@ -272,7 +272,7 @@ function MapPopover({
       <PopoverContent
         align="end"
         aria-label={label}
-        className="flex w-72 flex-col divide-y text-sm"
+        className="flex w-80 flex-col divide-y text-sm"
       >
         {children}
       </PopoverContent>
