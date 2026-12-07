@@ -1410,6 +1410,8 @@ export interface paths {
                                 cityId: number;
                                 name: string;
                                 countryCode: string;
+                                countryName: string;
+                                regionName: string | null;
                                 longitude: number;
                                 latitude: number;
                                 /** @enum {string} */
@@ -1425,6 +1427,8 @@ export interface paths {
                                 cityId: number;
                                 name: string;
                                 countryCode: string;
+                                countryName: string;
+                                regionName: string | null;
                                 longitude: number;
                                 latitude: number;
                                 /** @enum {string} */
@@ -4346,6 +4350,8 @@ export interface paths {
                                 cityId: number;
                                 name: string;
                                 countryCode: string;
+                                countryName: string;
+                                regionName: string | null;
                                 longitude: number;
                                 latitude: number;
                                 /** @enum {string} */
@@ -4361,6 +4367,8 @@ export interface paths {
                                 cityId: number;
                                 name: string;
                                 countryCode: string;
+                                countryName: string;
+                                regionName: string | null;
                                 longitude: number;
                                 latitude: number;
                                 /** @enum {string} */

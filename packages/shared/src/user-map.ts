@@ -8,6 +8,9 @@ export const mapCitySchema = z.object({
   /** The local name, for the lists next to the map. */
   name: z.string(),
   countryCode: z.string(),
+  /** The English names of the country and the first-level region, for the card on hover (§6.1). */
+  countryName: z.string(),
+  regionName: z.string().nullable(),
   longitude: z.number(),
   latitude: z.number(),
   settlementType: settlementTypeSchema,

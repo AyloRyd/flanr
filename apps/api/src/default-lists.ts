@@ -113,11 +113,18 @@ const mapCityColumns = (sql: Sql) => sql`
   c.id AS "cityId",
   c.name_local AS name,
   c.country_code AS "countryCode",
+  country.name_en AS "countryName",
+  region.name_en AS "regionName",
   round(ST_X(c.centre)::numeric, 5)::float8 AS longitude,
   round(ST_Y(c.centre)::numeric, 5)::float8 AS latitude,
   c.settlement_type AS "settlementType",
   c.capital_status AS "capitalStatus",
   c.population`;
+
+/** The country and region of `c` that the columns of a city on the map name. */
+const mapCityJoins = (sql: Sql) => sql`
+  JOIN countries country ON country.code = c.country_code
+  LEFT JOIN regions region ON region.id = c.region_1_id`;
 
 export function createDefaultListStore(sql: Sql): DefaultListStore {
   return {
@@ -183,6 +190,7 @@ export function createDefaultListStore(sql: Sql): DefaultListStore {
             marks.lived_in AS "livedIn", rating.subjective::float8 AS rating
           FROM (${visitedMarks(sql, userId)}) AS marks
           JOIN cities c ON c.id = marks.city_id
+          ${mapCityJoins(sql)}
           LEFT JOIN city_ratings rating
             ON rating.user_id = ${userId} AND rating.city_id = marks.city_id
           ORDER BY c.id`,
@@ -190,6 +198,7 @@ export function createDefaultListStore(sql: Sql): DefaultListStore {
           SELECT ${mapCityColumns(sql)}
           FROM planned_cities planned
           JOIN cities c ON c.id = planned.city_id
+          ${mapCityJoins(sql)}
           WHERE planned.user_id = ${userId}
           ORDER BY c.id`,
       ]);

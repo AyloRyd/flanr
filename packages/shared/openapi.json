@@ -3069,6 +3069,15 @@
                           "countryCode": {
                             "type": "string"
                           },
+                          "countryName": {
+                            "type": "string"
+                          },
+                          "regionName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "longitude": {
                             "type": "number"
                           },
@@ -3116,6 +3125,8 @@
                           "cityId",
                           "name",
                           "countryCode",
+                          "countryName",
+                          "regionName",
                           "longitude",
                           "latitude",
                           "settlementType",
@@ -3140,6 +3151,15 @@
                           },
                           "countryCode": {
                             "type": "string"
+                          },
+                          "countryName": {
+                            "type": "string"
+                          },
+                          "regionName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "longitude": {
                             "type": "number"
@@ -3175,6 +3195,8 @@
                           "cityId",
                           "name",
                           "countryCode",
+                          "countryName",
+                          "regionName",
                           "longitude",
                           "latitude",
                           "settlementType",
@@ -9816,6 +9838,15 @@
                           "countryCode": {
                             "type": "string"
                           },
+                          "countryName": {
+                            "type": "string"
+                          },
+                          "regionName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "longitude": {
                             "type": "number"
                           },
@@ -9863,6 +9894,8 @@
                           "cityId",
                           "name",
                           "countryCode",
+                          "countryName",
+                          "regionName",
                           "longitude",
                           "latitude",
                           "settlementType",
@@ -9887,6 +9920,15 @@
                           },
                           "countryCode": {
                             "type": "string"
+                          },
+                          "countryName": {
+                            "type": "string"
+                          },
+                          "regionName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "longitude": {
                             "type": "number"
@@ -9922,6 +9964,8 @@
                           "cityId",
                           "name",
                           "countryCode",
+                          "countryName",
+                          "regionName",
                           "longitude",
                           "latitude",
                           "settlementType",

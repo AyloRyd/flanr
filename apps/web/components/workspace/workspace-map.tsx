@@ -1,11 +1,13 @@
 'use client';
 
 import type { SettlementType, UserMap } from '@flanr/shared';
-import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
+import type { Map as MapboxMap, MapMouseEvent, Popup } from 'mapbox-gl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { BaseMap, type InitialView } from '@/components/map/base-map';
+import { CityCard } from '@/components/map/city-card';
 import {
   addCityLabels,
   addCityTiles,
@@ -29,6 +31,7 @@ import {
   visitedLayer,
   type Bounds,
 } from '@/lib/map/layers';
+import { markerScaleAt } from '@/lib/map/marker-scale';
 import { fitPadding, panelRoom, wideScreen } from '@/lib/map/panel-room';
 import { forgetCamera, saveCamera, savedCamera, type SavedCamera } from '@/lib/map/saved-camera';
 import type { MapPrefs } from '@/lib/map/view-prefs';
@@ -296,6 +299,9 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     };
   }, [map, router, select]);
 
+  const card = useCityCard(map);
+  const cardCity = card && data?.visited.find((city) => city.cityId === card.cityId);
+
   const initialView = useMemo((): InitialView => {
     if (restored) return restored;
     const bounds = boundsOf((data?.visited ?? []).map(positionOf));
@@ -305,16 +311,99 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   }, []);
 
   return (
-    <BaseMap
-      label={t('label')}
-      initialView={initialView}
-      onStyleLoad={onStyleLoad}
-      onThemeChange={setLabelTheme}
-      onMap={handOver}
-      baseStyle={prefs.baseStyle}
-      projection={prefs.projection}
-      ownCityNames
-      className={className}
-    />
+    <>
+      <BaseMap
+        label={t('label')}
+        initialView={initialView}
+        onStyleLoad={onStyleLoad}
+        onThemeChange={setLabelTheme}
+        onMap={handOver}
+        baseStyle={prefs.baseStyle}
+        projection={prefs.projection}
+        ownCityNames
+        className={className}
+      />
+      {card && cardCity && createPortal(<CityCard city={cardCity} />, card.element)}
+    </>
   );
+}
+
+interface CardState {
+  cityId: number;
+  /** The element of the map's popup that the card is drawn into. */
+  element: HTMLElement;
+}
+
+/** Space between a marker and the tip of the card's tail, which is about 6 pixels long. */
+const cardGap = 10;
+
+/**
+ * The visited city whose marker the user right-clicked, for its card (§6.1). The card lies in a
+ * Mapbox popup, which the map moves in step with the markers. A right click on the same marker,
+ * a click, Escape or a right click beside the markers closes it.
+ */
+function useCityCard(map: MapboxMap | null): CardState | null {
+  const [card, setCard] = useState<CardState | null>(null);
+
+  useEffect(() => {
+    if (!map) return;
+    const element = document.createElement('div');
+    let open: { cityId: number; size: number; popup: Popup } | null = null;
+    let gone = false;
+
+    const offset = (size: number) => size * markerScaleAt(map.getZoom()) + cardGap;
+    const close = () => {
+      open?.popup.remove();
+      open = null;
+      setCard(null);
+    };
+    const onContextMenu = async ({ point, originalEvent }: MapMouseEvent) => {
+      const [marker] = map.getLayer(layerIds.visited)
+        ? map.queryRenderedFeatures(point, { layers: [layerIds.visited] })
+        : [];
+      const properties = marker?.properties ?? {};
+      const cityId = Number(properties.cityId);
+      if (marker?.geometry.type !== 'Point' || !Number.isSafeInteger(cityId)) return close();
+      // The card takes the place of the browser's menu on a marker.
+      originalEvent.preventDefault();
+      if (open?.cityId === cityId) return close();
+
+      const { default: mapboxgl } = await import('mapbox-gl');
+      if (gone) return;
+      open?.popup.remove();
+      const size = Number(properties.radius ?? 0) + Number(properties.strokeWidth ?? 0);
+      const popup = new mapboxgl.Popup({
+        className: 'city-card',
+        closeButton: false,
+        closeOnClick: false,
+        focusAfterOpen: false,
+        maxWidth: '18rem',
+        offset: offset(size),
+      })
+        .setLngLat(marker.geometry.coordinates.slice(0, 2) as [number, number])
+        .setDOMContent(element)
+        .addTo(map);
+      open = { cityId, size, popup };
+      setCard({ cityId, element });
+    };
+    // The markers grow with the zoom, and the card keeps its distance.
+    const onZoom = () => open?.popup.setOffset(offset(open.size));
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close();
+    };
+    map.on('contextmenu', onContextMenu);
+    map.on('zoom', onZoom);
+    map.on('click', close);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      gone = true;
+      open?.popup.remove();
+      map.off('contextmenu', onContextMenu);
+      map.off('zoom', onZoom);
+      map.off('click', close);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [map]);
+
+  return card;
 }

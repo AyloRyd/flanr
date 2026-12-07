@@ -7,6 +7,7 @@ import {
   cityDotImage,
 } from '@/components/map/marker-images';
 import { basemapId } from '@/lib/map/base-styles';
+import { zoomStops } from '@/lib/map/marker-scale';
 import type { MarkerCollection } from '@/lib/map/layers';
 
 /**
@@ -141,17 +142,9 @@ function addMunicipalityOutlines(map: MapboxMap): void {
   });
 }
 
-/** Markers grow a little with the zoom around the size of their style. */
-/**
- * How the markers and the ring around the selected city grow with the zoom: the scale of the
- * markers and the radius of the ring in pixels.
- */
-const zoomStops = [
-  { zoom: 2, scale: 0.85, ring: 19 },
-  { zoom: 8, scale: 1, ring: 22 },
-  { zoom: 14, scale: 1.3, ring: 27 },
-] as const;
 const ringStroke = 3;
+
+/** Markers grow a little with the zoom around the size of their style. */
 const markerScale = [
   'interpolate',
   ['linear'],
