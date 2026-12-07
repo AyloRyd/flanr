@@ -1,38 +1,36 @@
 'use client';
 
-import type { MapCity, UserMap } from '@flanr/shared';
-import { useClerk, useUser } from '@clerk/nextjs';
-import {
-  ArrowLeft,
-  CircleUserRound,
-  LogOut,
-  Settings,
-  UserRound,
-  UserRoundCog,
-} from 'lucide-react';
+import { SignInButton, useClerk, useUser } from '@clerk/nextjs';
+import { ArrowLeft, CircleUserRound, LogOut, UserRound, UserRoundCog } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { ThemeSwitch } from '@/components/theme-switch';
 import { Button } from '@/components/ui/button';
-import { LeftPanel } from '@/components/workspace/left-panel';
+import { SourceLink } from '@/components/workspace/sidebar/sidebar';
+import { SidebarNav, type SidebarNavProps } from '@/components/workspace/sidebar/sidebar-nav';
 import { cn } from '@/lib/utils';
 
-interface AccountScreenProps {
-  /** The signed-in user's cities; null for a guest. */
-  data: UserMap | null;
-  onSelectCity: (city: MapCity) => void;
+interface AccountScreenProps extends Omit<SidebarNavProps, 'guestPrompt'> {
   onClose: () => void;
   /** Closes the screen without going back, for a page that takes its place. */
   onLeave: () => void;
 }
 
 /**
- * The account screen of phones, over the whole map (§6.1): the account, the theme and the
- * user's Visited and Planned lists (FR-MAP-008), which wide screens have in the left panel.
+ * The account screen of phones, over the whole map (§6.1): the account and the navigation of
+ * the left panel of wide screens (FR-MAP-008).
  */
-export function AccountScreen({ data, onSelectCity, onClose, onLeave }: AccountScreenProps) {
+export function AccountScreen({ onClose, onLeave, ...nav }: AccountScreenProps) {
   const t = useTranslations('workspace.account');
+  const tWorkspace = useTranslations('workspace');
+  const guestPrompt = (
+    <div className="flex flex-col items-start gap-3 rounded-xl border p-3 text-sm">
+      <p>{tWorkspace('guest')}</p>
+      <SignInButton mode="redirect">
+        <Button size="sm">{tWorkspace('signIn')}</Button>
+      </SignInButton>
+    </div>
+  );
   const tAuth = useTranslations('auth');
   const { user } = useUser();
   const clerk = useClerk();
@@ -58,16 +56,15 @@ export function AccountScreen({ data, onSelectCity, onClose, onLeave }: AccountS
               <img src={user.imageUrl} alt="" className="size-12 rounded-full" />
               <div className="min-w-0">
                 <p className="truncate font-medium">{user.fullName ?? user.username}</p>
-                {user.username && (
-                  <p className="truncate text-sm text-muted-foreground">{user.username}</p>
+                {user.primaryEmailAddress && (
+                  <p className="truncate text-sm text-muted-foreground">
+                    {user.primaryEmailAddress.emailAddress}
+                  </p>
                 )}
               </div>
             </div>
             <AccountLink icon={<UserRound />} href="/me">
               {tAuth('profile')}
-            </AccountLink>
-            <AccountLink icon={<Settings />} href="/settings">
-              {tAuth('settings')}
             </AccountLink>
             <AccountLink icon={<UserRoundCog />} onClick={() => clerk.openUserProfile()}>
               {t('manage')}
@@ -83,16 +80,12 @@ export function AccountScreen({ data, onSelectCity, onClose, onLeave }: AccountS
               {t('signOut')}
             </AccountLink>
           </div>
-        ) : null}
+        ) : (
+          guestPrompt
+        )}
 
-        <ThemeSwitch />
-
-        {/* For a guest it offers to sign in. */}
-        <LeftPanel
-          data={data}
-          onSelectCity={onSelectCity}
-          className="rounded-xl border p-3 shadow-none"
-        />
+        <SidebarNav {...nav} guestPrompt={guestPrompt} />
+        <SourceLink />
       </div>
     </section>
   );

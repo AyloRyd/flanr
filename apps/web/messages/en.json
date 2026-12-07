@@ -369,8 +369,8 @@
   },
   "workspace": {
     "title": "Map",
-    "toggleLeftPanel": "Your lists",
-    "leftPanel": "Your lists",
+    "toggleLeftPanel": "Menu",
+    "leftPanel": "Menu",
     "guest": "Sign in to see the cities you have been to and your plans.",
     "signIn": "Sign in",
     "controls": "Map settings",
@@ -387,10 +387,6 @@
     "showOnMap": "Show on the map",
     "filter": "Filter",
     "filterOf": "Filter {list}",
-    "tabs": {
-      "visited": "Visited ({count})",
-      "planned": "Planned ({count})"
-    },
     "lists": {
       "visited": "Visited cities",
       "planned": "Planned cities",
@@ -430,6 +426,33 @@
       "close": "Back to the map",
       "manage": "Manage account",
       "signOut": "Sign out"
+    },
+    "nav": {
+      "label": "Flanr",
+      "soon": "Soon",
+      "feed": "Feed",
+      "yourCities": "Your cities",
+      "visited": "Visited",
+      "planned": "Planned",
+      "wishlist": "Wishlist",
+      "visitedOnMap": "Visited cities on the map",
+      "explore": "Explore",
+      "lists": "Lists",
+      "countries": "Countries and regions",
+      "recent": "Recent",
+      "contributions": "Contributions",
+      "preferences": "Preferences",
+      "settings": "Settings",
+      "language": "Language",
+      "back": "Back",
+      "profile": "Your profile",
+      "visitedCount": "{count, plural, =0 {No cities yet} one {# city visited} other {# cities visited}}",
+      "source": "Flanr is open source",
+      "noLists": "No lists yet. Make one to gather cities around an idea.",
+      "emptyList": "No cities in this list yet. Add them from a city’s panel.",
+      "cityCount": "{count, plural, one {# city} other {# cities}}",
+      "private": "Private",
+      "loadFailed": "This could not be loaded. Try again later."
     }
   },
   "lists": {

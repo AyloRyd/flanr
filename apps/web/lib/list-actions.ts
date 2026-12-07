@@ -1,10 +1,10 @@
 'use server';
 
-import type { CreateList, List, Visibility } from '@flanr/shared';
+import type { CitySummary, CreateList, List, Visibility } from '@flanr/shared';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { serverApi } from '@/lib/api';
-import { loadAllPages } from '@/lib/city-summaries';
+import { loadAllPages, loadCitySummaries } from '@/lib/city-summaries';
 
 /** What can change about a list; only the given fields change. */
 export interface ListChange {
@@ -117,4 +117,18 @@ export async function loadMyLists(): Promise<List[]> {
     if (!data) throw new Error(`Lists could not be loaded: ${response.status}`);
     return data;
   });
+}
+
+/** The cities of one of the signed-in user's custom lists in their order, for the left panel. */
+export async function loadListCities(listId: number): Promise<CitySummary[]> {
+  const api = serverApi();
+  const entries = await loadAllPages(async (cursor) => {
+    const { data, response } = await api.GET('/v1/lists/{listId}/entries', {
+      params: { path: { listId }, query: { limit: 100, ...(cursor ? { cursor } : {}) } },
+    });
+    if (!data) throw new Error(`The list could not be loaded: ${response.status}`);
+    return data;
+  });
+  const summaries = await loadCitySummaries(entries.map((entry) => entry.cityId));
+  return entries.flatMap((entry) => summaries.get(entry.cityId) ?? []);
 }

@@ -4,7 +4,7 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.34 |
+| Version | 0.35 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
 | Date | 2026-12-07 |
@@ -48,6 +48,7 @@
 | 0.32 | 2026-12-07 | A. Malyshkin | A city's boundary can be outlined from the zoom at which it is larger than a marker on the screen (FR-MAP-003) |
 | 0.33 | 2026-12-07 | A. Malyshkin | The legend in the map settings folds, remembered in the browser (§6.1) |
 | 0.34 | 2026-12-07 | A. Malyshkin | A city's boundary can be outlined from the zoom at which it is larger than the smallest marker, not than a usual one (FR-MAP-003) |
+| 0.35 | 2026-12-07 | A. Malyshkin | The left panel leads to everything in Flanr, with what is not built yet marked as coming; the custom lists open inside it; the account is at its bottom; the account screen of phones has the same navigation (FR-MAP-008, §6.1). Separate themes for the interface and the map are an open issue (OI-028) |
 
 ---
 
@@ -911,7 +912,7 @@ Each mode MUST have a legend. The user MAY choose to show the value of the mode 
 #### FR-MAP-008 — Map as the main screen
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Owner, 2026-11-18
 
-**Description.** The map MUST be the main screen of the web client, the user's workspace (§6.1). A guest sees the world map with Flanr's cities and can select any of them. A signed-in user sees their own map with their visited cities in the modes of FR-MAP-005. A panel at the left side of the map, on small screens the account screen (§6.1), MUST offer the user's Visited and Planned lists; selecting a city in a list moves the map to it and opens its city panel (FR-MAP-004).
+**Description.** The map MUST be the main screen of the web client, the user's workspace (§6.1). A guest sees the world map with Flanr's cities and can select any of them. A signed-in user sees their own map with their visited cities in the modes of FR-MAP-005. A panel at the left side of the map, on small screens the account screen (§6.1), MUST lead to the rest of Flanr and offer the user's Visited and Planned lists and custom lists; selecting a city in a list moves the map to it and opens its city panel (FR-MAP-004).
 
 **Acceptance criteria.**
 1. Given a guest, when they open the map, then the world map is shown without personal data.
@@ -1357,8 +1358,8 @@ The web client MUST be responsive and usable on desktop and mobile screens. It i
 | Map | The full-screen map. A guest sees the world map, a signed-in user their own cities. A right click on a city, by its marker, name or dot, shows a short card as a speech bubble that points at the city, above it, or below or beside it when there is no room above: the type of the place with its region and country, its name and what it is the capital of, if anything, marked in amber for a national capital and in grey for a regional one. It moves with the city when the map moves; a click, Escape or another right click on the same city closes it. Top left: the button for the left panel and a search bar, which finds cities as the user types and opens a found city on the map, with a link to all results on the search page that stays in view however many cities are found. On small screens the search bar runs across the top without the button, and its account button opens the account screen. Top right, below the search bar on small screens: the account menu (profile, settings), which small screens have on the account screen instead, and below it the map settings button, which opens a popup with a main switch that shows or hides the visited cities and turns off the modes and the options for them while they are hidden, the modes, the options as switches (small markers, values on markers, boundaries of all visited cities, markers for all cities), the style switch, the choice of globe or flat map and the legend, which folds and stays as the user left it in this browser, unfolded at first. The planned cities are not on this map; they will get a view of their own (FR-MAP-006 holds for the profile's map). The column moves aside while the city panel is open. Below it a compass that shows where north is and turns the map back to north up |
 | City panel | Opens at the right side of the map when a city is selected: the city's data, community rating, the user's own data and the actions to log a visit, rate and plan. The criteria of the community rating are folded and open on a click. On small screens it opens from the bottom and takes at most half of the screen. The map moves the city into the part of the map that the panel, the search bar and the other bars and buttons over the map leave free, whatever their design, so that its boundary lies behind none of them. It can expand to the city page; on small screens it is a sheet that the user drags up and down and that fills the screen in place from 90% of it |
 | City page | The full page of a city: everything of the city panel and a small map with the boundary. On small screens a back button at the top right leads back to the map. The page that search engines index |
-| Left panel | Next to the map: the Visited and Planned lists, and the theme at the bottom. Small screens have no left panel; the lists are on the account screen |
-| Account screen | On small screens, over the whole map: the account (profile, settings, account management, signing out), the theme and the Visited and Planned lists. Going back closes it |
+| Left panel | At the left of the map, over its whole height, opened and closed by the button before the search bar. It leads to everything in Flanr: Flanr's name at the top (its logo later); the feed; the Visited list, with a switch that shows or hides the visited cities on the map, and the Planned list; the user's custom lists; countries and regions; recently opened; contributions; then the settings, the language and the theme. At the bottom the account (avatar, name, email address) with links to the profile and to the settings and a way to sign out, and a link to Flanr's source code on GitHub. What Flanr does not have yet is shown inactive and marked as coming. A list opens inside the panel in place of the navigation, with a way back: Visited and Planned with their cities, the custom lists with their titles and numbers of cities, and a custom list with its cities, which open on the map. A guest sees the same navigation with an offer to sign in in place of the account. Small screens have no left panel; the account screen has the same navigation |
+| Account screen | On small screens, over the whole map: the account (profile, settings, account management, signing out) and the navigation of the left panel. Going back closes it |
 | Profile | Profile information, lists, ratings, map, statistics |
 | List page | Title, description, entries with notes |
 | Search | Cities and lists with filters and sorting |
@@ -1532,6 +1533,7 @@ City pages are the main way new people find Flanr, so public pages must be reada
 | OI-025 | Where the trip calendar is shown (FR-STAT-003), now that it is not in the left panel of the map, for example with the statistics or on the profile. Its last day must be the user's today; the API now ends it on the latest date anywhere on Earth. | Statistics | Open |
 | OI-026 | What happens to the note of a planned city when the user logs a visit to it and the city moves to the Visited list (FR-LIST-010): it is kept with the city, moved to the first visit, or dropped after a warning. | Lists | Open, before R2 |
 | OI-027 | Details of connected AI assistants (FR-AI-001…002): the protocol, which actions are offered and with which permissions, whether deleting is allowed, limits per assistant, and how a Google Maps link in a note is matched to a place in Flanr (FR-LIST-010). | AI assistants | Open |
+| OI-028 | Separate themes for the interface and for the map in the settings: which choices each has, and whether the map follows the interface by default. | UI | Open |
 
 ---
 
