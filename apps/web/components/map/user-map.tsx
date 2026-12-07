@@ -1,6 +1,6 @@
 'use client';
 
-import type { CitySummary, SettlementType, UserMap } from '@flanr/shared';
+import type { SettlementType, UserMap } from '@flanr/shared';
 import type { Map as MapboxMap, MapMouseEvent } from 'mapbox-gl';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -16,10 +16,10 @@ import {
   selectBoundary,
 } from '@/components/map/flanr-layers';
 import { MapLegend } from '@/components/map/map-legend';
+import { useCitySummary } from '@/components/map/use-city-summary';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { loadCityPreview } from '@/lib/fresh-actions';
 import {
   boundaryZoom,
   boundsOf,
@@ -146,7 +146,7 @@ export function UserMapView({ data, ownerName, initialView }: UserMapViewProps) 
     };
   }, [map]);
 
-  const preview = useCityPreview(selectedId);
+  const preview = useCitySummary(selectedId);
 
   const mapInitialView = useMemo((): InitialView => {
     const own = [...data.visited, ...data.planned].find((city) => city.cityId === selectedId);
@@ -204,26 +204,4 @@ export function UserMapView({ data, ownerName, initialView }: UserMapViewProps) 
       </div>
     </div>
   );
-}
-
-/** The summary of the selected city: undefined while it loads, null if there is none. */
-function useCityPreview(cityId: number | null): CitySummary | null | undefined {
-  const [loaded, setLoaded] = useState<{ cityId: number; city: CitySummary | null } | null>(null);
-
-  useEffect(() => {
-    if (cityId === null) return;
-    let stale = false;
-    loadCityPreview(cityId)
-      .then((city) => {
-        if (!stale) setLoaded({ cityId, city });
-      })
-      .catch(() => {
-        if (!stale) setLoaded({ cityId, city: null });
-      });
-    return () => {
-      stale = true;
-    };
-  }, [cityId]);
-
-  return loaded?.cityId === cityId ? loaded.city : undefined;
 }

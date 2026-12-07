@@ -1,13 +1,14 @@
 'use client';
 
-import type { SettlementType, UserMap } from '@flanr/shared';
+import type { CapitalStatus, MapCity, SettlementType, UserMap } from '@flanr/shared';
 import type { Map as MapboxMap, MapMouseEvent, Popup } from 'mapbox-gl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BaseMap, type InitialView } from '@/components/map/base-map';
-import { CityCard } from '@/components/map/city-card';
+import { CityCard, type CardCity } from '@/components/map/city-card';
+import { useCitySummary } from '@/components/map/use-city-summary';
 import {
   addCityLabels,
   addCityTiles,
@@ -300,7 +301,14 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   }, [map, router, select]);
 
   const card = useCityCard(map);
-  const cardCity = card && data?.visited.find((city) => city.cityId === card.cityId);
+  const ownCity =
+    card &&
+    [...(data?.visited ?? []), ...(data?.planned ?? [])].find(
+      (city) => city.cityId === card.cityId,
+    );
+  // Other cities have only their name, type and capital status in the tiles.
+  const summary = useCitySummary(card && !ownCity ? card.cityId : null);
+  const cardCity = card && cardCityOf(card.tile, ownCity, summary);
 
   const initialView = useMemo((): InitialView => {
     if (restored) return restored;
@@ -328,19 +336,59 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   );
 }
 
+/** What the map itself knows of a city under the pointer, from its marker or its tile. */
+interface MapFeatureCity {
+  name: string;
+  settlementType: SettlementType;
+  capitalStatus: CapitalStatus;
+}
+
 interface CardState {
   cityId: number;
+  tile: MapFeatureCity;
   /** The element of the map's popup that the card is drawn into. */
   element: HTMLElement;
 }
+
+/** The card's city: the user's own data when it is in their lists, else the tile and summary. */
+function cardCityOf(
+  tile: MapFeatureCity,
+  own: MapCity | null | undefined,
+  summary: ReturnType<typeof useCitySummary>,
+): CardCity {
+  if (own) return { ...own, place: { countryName: own.countryName, regionName: own.regionName } };
+  return {
+    ...tile,
+    place: summary && { countryName: summary.country.name, regionName: summary.region },
+  };
+}
+
+const capitalStatuses: readonly string[] = [
+  'none',
+  'national',
+  'regional',
+] satisfies CapitalStatus[];
+
+/** Layers whose features are the points of cities, which a right click opens the card of. */
+const cardLayers = [
+  layerIds.visitedNames,
+  layerIds.plannedNames,
+  layerIds.visited,
+  layerIds.planned,
+  layerIds.cityLabels,
+  layerIds.cityPoints,
+];
+
+/** The size of a city's dot without a marker, around which the card keeps its distance. */
+const dotSize = 4;
 
 /** Space between a marker and the tip of the card's tail, which is about 6 pixels long. */
 const cardGap = 10;
 
 /**
- * The visited city whose marker the user right-clicked, for its card (§6.1). The card lies in a
- * Mapbox popup, which the map moves in step with the markers. A right click on the same marker,
- * a click, Escape or a right click beside the markers closes it.
+ * The city that the user right-clicked, by its marker, name or dot, for its card (§6.1). The
+ * card lies in a Mapbox popup, which the map moves in step with the markers. A right click on
+ * the same city, a click, Escape or a right click beside the cities closes it.
  */
 function useCityCard(map: MapboxMap | null): CardState | null {
   const [card, setCard] = useState<CardState | null>(null);
@@ -358,20 +406,28 @@ function useCityCard(map: MapboxMap | null): CardState | null {
       setCard(null);
     };
     const onContextMenu = async ({ point, originalEvent }: MapMouseEvent) => {
-      const [marker] = map.getLayer(layerIds.visited)
-        ? map.queryRenderedFeatures(point, { layers: [layerIds.visited] })
-        : [];
-      const properties = marker?.properties ?? {};
-      const cityId = Number(properties.cityId);
-      if (marker?.geometry.type !== 'Point' || !Number.isSafeInteger(cityId)) return close();
-      // The card takes the place of the browser's menu on a marker.
+      const layers = cardLayers.filter((id) => map.getLayer(id));
+      const [feature] = layers.length > 0 ? map.queryRenderedFeatures(point, { layers }) : [];
+      const properties = feature?.properties ?? {};
+      const cityId = Number(properties.cityId ?? feature?.id);
+      if (feature?.geometry.type !== 'Point' || !Number.isSafeInteger(cityId)) return close();
+      // The card takes the place of the browser's menu on a city.
       originalEvent.preventDefault();
       if (open?.cityId === cityId) return close();
 
+      const capital = String(properties.capital ?? 'none');
+      const tile: MapFeatureCity = {
+        name: String(properties.name ?? ''),
+        settlementType: (properties.settlementType ?? properties.type) as SettlementType,
+        capitalStatus: (capitalStatuses.includes(capital) ? capital : 'none') as CapitalStatus,
+      };
       const { default: mapboxgl } = await import('mapbox-gl');
       if (gone) return;
       open?.popup.remove();
-      const size = Number(properties.radius ?? 0) + Number(properties.strokeWidth ?? 0);
+      const size =
+        properties.radius === undefined
+          ? dotSize
+          : Number(properties.radius) + Number(properties.strokeWidth ?? 0);
       const popup = new mapboxgl.Popup({
         className: 'city-card',
         closeButton: false,
@@ -380,11 +436,11 @@ function useCityCard(map: MapboxMap | null): CardState | null {
         maxWidth: '18rem',
         offset: offset(size),
       })
-        .setLngLat(marker.geometry.coordinates.slice(0, 2) as [number, number])
+        .setLngLat(feature.geometry.coordinates.slice(0, 2) as [number, number])
         .setDOMContent(element)
         .addTo(map);
       open = { cityId, size, popup };
-      setCard({ cityId, element });
+      setCard({ cityId, tile, element });
     };
     // The markers grow with the zoom, and the card keeps its distance.
     const onZoom = () => open?.popup.setOffset(offset(open.size));
