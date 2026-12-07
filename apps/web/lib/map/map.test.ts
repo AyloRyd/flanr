@@ -126,13 +126,29 @@ describe('population mode (FR-MAP-005)', () => {
     ]);
 
     expect(legend.map(({ key, count }) => [key, count])).toEqual([
+      ['population10m', 0],
+      ['population3m', 0],
       ['population1m', 1],
+      ['population500k', 0],
       ['population100k', 0],
-      ['population10k', 1],
+      ['population50k', 1],
+      ['population10k', 0],
       ['population5k', 0],
       ['population0', 0],
       ['populationUnknown', 1],
     ]);
+  });
+
+  it('grows the markers with every class and shows 10 million people or more near black', () => {
+    const classes = legendFor('population', []).filter(({ key }) => key !== 'populationUnknown');
+    const radii = classes.map(({ style }) => style.radius);
+
+    expect(radii).toEqual(radii.toSorted((a, b) => b - a));
+    expect(new Set(radii).size).toBe(radii.length);
+    expect(new Set(classes.map(({ style }) => style.color)).size).toBe(classes.length);
+    const largest = populationClass(city(1, { population: 10_000_000 }));
+    expect(largest.key).toBe('population10m');
+    expect(textColorOn(largest.style.color)).toBe('#ffffff');
   });
 
   it('shows places under 5,000 people near white and the next class in colour', () => {
