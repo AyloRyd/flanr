@@ -20,15 +20,30 @@ const floatingElements = {
 };
 
 /**
- * Sign in for guests, the account menu for signed-in users. Clerk's menu has the account
- * settings, where the email address is changed (FR-AUTH-008), signing out (FR-AUTH-007) and
- * a link to the user's own profile.
+ * Styles that show `text` in place of an element's own text. Clerk's menu shows the username
+ * under the name when there is one and offers no way to choose the email address instead.
+ */
+function showText(text: string) {
+  const cssString = `"${text.replace(/[\\"]/g, '\\$&').replace(/\n/g, ' ')}"`;
+  return { fontSize: 0, '&::after': { content: cssString, fontSize: '0.8125rem' } };
+}
+
+/**
+ * Sign in for guests, the account menu for signed-in users. Clerk's menu has the name and the
+ * email address at its top, the account settings, where the email address is changed
+ * (FR-AUTH-008), signing out (FR-AUTH-007) and a link to the user's own profile.
  * A client component, so that it changes as soon as the user signs in or out; on the server
  * Clerk renders it with the session of the request.
  * Floating, it stands over the map beside the map buttons and is as large as they are.
  */
 export function AccountMenu({ floating = false }: { floating?: boolean }) {
   const t = useTranslations('auth');
+  const { user } = useUser();
+  const email = user?.primaryEmailAddress?.emailAddress;
+  const elements = {
+    ...(floating ? floatingElements : {}),
+    ...(email ? { userPreviewSecondaryIdentifier: showText(email) } : {}),
+  };
 
   return (
     <>
@@ -48,7 +63,7 @@ export function AccountMenu({ floating = false }: { floating?: boolean }) {
       </Show>
       <Show when="signed-in">
         <AvatarRings floating={floating}>
-          <UserButton appearance={{ elements: floating ? floatingElements : {} }}>
+          <UserButton appearance={{ elements }}>
             <UserButton.MenuItems>
               <UserButton.Link
                 label={t('profile')}
