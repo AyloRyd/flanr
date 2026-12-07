@@ -81,38 +81,47 @@ export function MapSearch({ onSelectCity, className }: MapSearchProps) {
       {showResults && (
         <div
           id={`${id}-results`}
-          className="absolute inset-x-0 top-full mt-2 max-h-[60svh] overflow-y-auto rounded-xl border bg-background shadow-lg"
+          // Only the results scroll: the link to all of them stays in view below.
+          className="absolute inset-x-0 top-full mt-2 flex flex-col overflow-hidden rounded-xl border bg-background shadow-lg"
         >
           {found.length === 0 ? (
             <p className="px-4 py-3 text-sm text-muted-foreground">{t('none')}</p>
           ) : (
-            <ul role="listbox" aria-label={t('results')}>
-              {found.map((city) => (
-                <li key={city.id} role="option" aria-selected={false}>
-                  <button
-                    type="button"
-                    onClick={() => pick(city)}
-                    className="flex w-full flex-col items-start px-4 py-2 text-left hover:bg-muted"
-                  >
-                    <span className="font-medium">{city.name}</span>
-                    <span className="text-sm text-muted-foreground">
-                      {[
-                        tCity(`settlementType.${city.settlementType}`),
-                        city.municipality && tCity('partOf', { municipality: city.municipality }),
-                        city.region,
-                        city.country.name,
-                      ]
-                        .filter(Boolean)
-                        .join(', ')}
-                    </span>
-                  </button>
-                </li>
-              ))}
+            // Rows of one height, and room for a whole number of them in at most 60% of the
+            // screen less the link, so that no result is cut off at the bottom.
+            <ul
+              role="listbox"
+              aria-label={t('results')}
+              className="max-h-[round(down,calc(60svh-3rem),3.75rem)] overflow-y-auto"
+            >
+              {found.map((city) => {
+                const place = [
+                  tCity(`settlementType.${city.settlementType}`),
+                  city.municipality && tCity('partOf', { municipality: city.municipality }),
+                  city.region,
+                  city.country.name,
+                ]
+                  .filter(Boolean)
+                  .join(', ');
+                return (
+                  <li key={city.id} role="option" aria-selected={false}>
+                    <button
+                      type="button"
+                      onClick={() => pick(city)}
+                      title={place}
+                      className="flex h-15 w-full flex-col items-start justify-center px-4 text-left hover:bg-muted"
+                    >
+                      <span className="w-full truncate font-medium">{city.name}</span>
+                      <span className="w-full truncate text-sm text-muted-foreground">{place}</span>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
           <Link
             href={`/search?q=${encodeURIComponent(text)}`}
-            className="block border-t px-4 py-2.5 text-sm font-medium text-primary"
+            className="block shrink-0 border-t px-4 py-2.5 text-sm font-medium text-primary"
           >
             {t('all')}
           </Link>
