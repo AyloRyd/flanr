@@ -4,7 +4,7 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.39 |
+| Version | 0.40 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
 | Date | 2026-12-07 |
@@ -50,9 +50,10 @@
 | 0.34 | 2026-12-07 | A. Malyshkin | A city's boundary can be outlined from the zoom at which it is larger than the smallest marker, not than a usual one (FR-MAP-003) |
 | 0.35 | 2026-12-07 | A. Malyshkin | The left panel leads to everything in Flanr, with what is not built yet marked as coming; the custom lists open inside it; the account is at its bottom; the account screen of phones has the same navigation (FR-MAP-008, §6.1). Separate themes for the interface and the map are an open issue (OI-028) |
 | 0.36 | 2026-12-07 | A. Malyshkin | The planned cities are back on the map, shown with the eye beside the Planned list (FR-MAP-006, §6.1) |
-| 0.39 | 2026-12-07 | A. Malyshkin | The map's own theme becomes its light (dawn, day, dusk, night) and its colours (default, faded, monochrome), all that the base map's Standard style offers; the theme as the system is goes. The left panel gets a cross that closes it (§6.1) |
-| 0.38 | 2026-12-07 | A. Malyshkin | On wide screens the account menu opens beside the left panel from the account at its bottom, and the map has no account button at the top any more; each option of the map settings has an info note (§6.1) |
 | 0.37 | 2026-12-07 | A. Malyshkin | The map has a theme of its own in the map settings, apart from the interface's theme, with an info note beside the theme in the left panel; resolves OI-028 (§6.1) |
+| 0.38 | 2026-12-07 | A. Malyshkin | On wide screens the account menu opens beside the left panel from the account at its bottom, and the map has no account button at the top any more; each option of the map settings has an info note (§6.1) |
+| 0.39 | 2026-12-07 | A. Malyshkin | The map's own theme becomes its light (dawn, day, dusk, night) and its colours (default, faded, monochrome), all that the base map's Standard style offers; the theme as the system is goes. The left panel gets a cross that closes it (§6.1) |
+| 0.40 | 2026-12-07 | A. Malyshkin | FR-MAP-009 added: a custom look of the map beyond its light and colours, for later (Concept §Map and statistics) |
 
 ---
 
@@ -923,6 +924,17 @@ Each mode MUST have a legend. The user MAY choose to show the value of the mode 
 2. Given a signed-in user, when they open the map, then their visited cities are shown.
 3. Given the Visited list in the left panel, when the user selects Cologne there, then the city panel of Cologne is shown.
 
+#### FR-MAP-009 — Custom look of the map
+**Priority:** Could · **Release:** Later · **Status:** Draft · **Source:** Owner, 2026-12-07; Concept §Map and statistics
+
+**Description.** The map settings COULD let the user shape the base map beyond its light and colour theme (§6.1), with what the base map's Standard style offers: showing or hiding its road, transit and place labels, points of interest, administrative boundaries, 3D buildings, trees and landmarks; its own colours for land, water, green spaces, roads and buildings; the brightness of roads; and a colour theme of Flanr's own. The choices are kept as the other map settings are.
+
+**Rationale.** Some users find every built-in look too bright or too dark beside the interface; a map tuned to their taste makes the workspace their own.
+
+**Acceptance criteria.**
+1. Given the map settings, when the user hides the road labels, then the map shows no road labels and keeps them hidden after a reload.
+2. Given the map settings, when the user picks a colour for water, then water on the map has that colour.
+
 ### 4.8 Statistics (`FR-STAT`)
 
 #### FR-STAT-001 — Summary statistics
@@ -1553,7 +1565,7 @@ City pages are the main way new people find Flanr, so public pages must be reada
 | Rating cities | BR-005…BR-009, FR-RATE-001…008, FR-CITY-003, FR-SRCH-003 |
 | Lists | BR-004, FR-LIST-001…010, FR-MAP-006, FR-SRCH-004 |
 | AI assistants | FR-AI-001…002, FR-LIST-010 |
-| Map and statistics | FR-MAP-001…008, FR-STAT-001…006, FR-IMP-001, BR-014, §6.1 |
+| Map and statistics | FR-MAP-001…009, FR-STAT-001…006, FR-IMP-001, BR-014, §6.1 |
 | Social features | FR-PROF-004, FR-SOC-001…006, FR-SRCH-005 |
 | Privacy | BR-013, FR-PRIV-001…003, FR-LIST-005 |
 | Photos and attachments | FR-ATT-001…002 |
