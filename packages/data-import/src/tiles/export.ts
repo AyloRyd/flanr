@@ -1,6 +1,12 @@
 import { createWriteStream } from 'node:fs';
 import { once } from 'node:events';
-import { boundaryMinZoom, municipalityMinZoom, pointMinZoom } from '@flanr/shared';
+import {
+  boundaryMinPixels,
+  boundaryMinZoom,
+  metresPerPixel,
+  municipalityMinZoom,
+  pointMinZoom,
+} from '@flanr/shared';
 import type { Sql } from 'postgres';
 
 /**
@@ -35,11 +41,17 @@ export async function exportCityFeatures(
     sql<{ feature: string }[]>`
       SELECT json_build_object(
         'type', 'Feature',
-        'tippecanoe', json_build_object('minzoom', (${minZoomOf(boundaryMinZoom)}::jsonb ->> c.settlement_type::text)::int),
+        -- As boundaryZoomFor: the zoom of the type, or earlier for a boundary large on the screen.
+        'tippecanoe', json_build_object('minzoom', least(
+          (${minZoomOf(boundaryMinZoom)}::jsonb ->> c.settlement_type::text)::int,
+          greatest(0, ceil(log(2, ${boundaryMinPixels * metresPerPixel(0)}::numeric
+            / greatest(extent.metres, 1)::numeric)))::int)),
         'properties', json_build_object('id', c.id, 'type', c.settlement_type),
         'geometry', ST_AsGeoJSON(c.boundary, 6)::json
       )::text AS feature
-      FROM cities c
+      FROM cities c,
+        LATERAL (SELECT greatest(ST_XMax(box) - ST_XMin(box), ST_YMax(box) - ST_YMin(box)) AS metres
+                 FROM ST_Transform(ST_Envelope(c.boundary), 3857) AS box) AS extent
       WHERE c.in_source AND c.boundary IS NOT NULL
     `.cursor(500),
   );

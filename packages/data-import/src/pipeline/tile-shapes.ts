@@ -1,6 +1,8 @@
 import {
   boundaryDetailLevels,
+  boundaryMinPixels,
   boundaryMinZoom,
+  metresPerPixel,
   municipalityDetailLevels,
   type SettlementType,
 } from '@flanr/shared';
@@ -8,7 +10,8 @@ import type { TransactionSql } from 'postgres';
 
 /**
  * Rebuilds the simplified boundaries used by vector tiles for one country.
- * A level is skipped for settlement types whose boundary is not shown at any zoom of that level.
+ * A boundary is left out of a level where it is not shown at any of its zooms: before the zoom of
+ * its type, and too small for the screen (`boundaryMinPixels`) at the level's top zoom.
  *
  * Each boundary is simplified on its own, so neighbouring boundaries may no longer meet exactly
  * at low zooms. That is not visible at the zooms where the level is used.
@@ -34,7 +37,10 @@ export async function rebuildTileShapes(tx: TransactionSql, countryCode: string)
         FROM cities c
         WHERE c.country_code = ${countryCode}
           AND c.boundary IS NOT NULL
-          AND c.settlement_type::text IN ${tx(types)}
+          AND (c.settlement_type::text IN ${tx(types)}
+            OR (SELECT greatest(ST_XMax(box) - ST_XMin(box), ST_YMax(box) - ST_YMin(box))
+                FROM ST_Transform(ST_Envelope(c.boundary), 3857) AS box)
+              >= ${boundaryMinPixels * metresPerPixel(level.maxZoom)})
       ) simplified
       WHERE NOT ST_IsEmpty(geom)
     `;

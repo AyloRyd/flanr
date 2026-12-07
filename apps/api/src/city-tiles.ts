@@ -1,7 +1,9 @@
 import {
+  boundaryMinPixels,
   boundaryMinZoom,
   cityTileLayers,
   cityTileMaxZoom,
+  metresPerPixel,
   municipalityMinZoom,
   pointMinZoom,
   type SettlementType,
@@ -33,6 +35,8 @@ const tileBuffer = 64;
 export async function getCityTile(sql: Sql, { z, x, y }: TileParams): Promise<Uint8Array | null> {
   const pointTypes = typesShownAt(pointMinZoom, z);
   const boundaryTypes = typesShownAt(boundaryMinZoom, z);
+  // Earlier than its type, a boundary is sent once it is larger than a marker on the screen.
+  const largeBoundary = boundaryMinPixels * metresPerPixel(z);
 
   const [row] = await sql<{ tile: Uint8Array }[]>`
     WITH bounds AS (SELECT ST_TileEnvelope(${z}, ${x}, ${y}) AS geom),
@@ -51,7 +55,9 @@ export async function getCityTile(sql: Sql, { z, x, y }: TileParams): Promise<Ui
       FROM city_tile_shapes s
       JOIN cities c ON c.id = s.city_id, bounds b
       WHERE c.in_source
-        AND ${typeIn(sql, boundaryTypes)}
+        AND (${typeIn(sql, boundaryTypes)}
+          OR greatest(ST_XMax(s.geom) - ST_XMin(s.geom), ST_YMax(s.geom) - ST_YMin(s.geom))
+            >= ${largeBoundary})
         AND ${z} BETWEEN s.min_zoom AND s.max_zoom
         AND s.geom && b.geom
     ),

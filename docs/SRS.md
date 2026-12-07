@@ -4,7 +4,7 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.31 |
+| Version | 0.32 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
 | Date | 2026-12-07 |
@@ -45,6 +45,7 @@
 | 0.29 | 2026-12-07 | A. Malyshkin | A right click on a city shows a short card with its type, place, name and capital status (§6.1) |
 | 0.30 | 2026-12-07 | A. Malyshkin | A selected city is fitted clear of the search bar and the other bars and buttons over the map, not only of the city panel (§6.1) |
 | 0.31 | 2026-12-07 | A. Malyshkin | The map settings have a main switch for the visited cities and switches instead of checkboxes; the planned cities left the map workspace for a view of their own (§6.1) |
+| 0.32 | 2026-12-07 | A. Malyshkin | A city's boundary can be outlined from the zoom at which it is larger than a marker on the screen (FR-MAP-003) |
 
 ---
 
@@ -854,7 +855,7 @@ A note keeps the visibility of its list: notes in a public list are public, note
 #### FR-MAP-003 — City layer
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Technology
 
-**Description.** Cities MUST be drawn as Flanr's own layer on top of the base map, based on Flanr's own data, and not taken from the base map's labels. The layer shows the names of the cities, each to the right of a dot where the city is, or of the user's marker where the city has one, and the user selects a city by clicking its name, as on common map services. Zoomed out, only capitals of countries and large cities have names; closer in, capitals of regions and ever smaller places follow, and names keep a distance from each other so that the map stays readable. A name is larger for more people and for capitals. The base map's own labels of settlements MUST be hidden, so that no name appears twice; its labels of countries and regions stay. The user MAY turn on a marker for every city, which shows where each city is; it is off by default.
+**Description.** Cities MUST be drawn as Flanr's own layer on top of the base map, based on Flanr's own data, and not taken from the base map's labels. The layer shows the names of the cities, each to the right of a dot where the city is, or of the user's marker where the city has one, and the user selects a city by clicking its name, as on common map services. Zoomed out, only capitals of countries and large cities have names; closer in, capitals of regions and ever smaller places follow, and names keep a distance from each other so that the map stays readable. A name is larger for more people and for capitals. The base map's own labels of settlements MUST be hidden, so that no name appears twice; its labels of countries and regions stay. The user MAY turn on a marker for every city, which shows where each city is; it is off by default. The boundary of a city MUST be available for outlining from the zoom at which it is larger than a marker on the screen, so that outlined boundaries do not vanish when the map is zoomed out while they are still large enough to see; smaller ones follow by the size of their settlement type.
 
 **Rationale.** Clicks must resolve to Flanr's own city IDs, and the base map must remain replaceable.
 

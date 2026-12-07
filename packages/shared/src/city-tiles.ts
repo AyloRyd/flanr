@@ -30,6 +30,27 @@ export const boundaryMinZoom: Record<SettlementType, number> = {
 };
 
 /**
+ * A boundary at least this wide or tall on the screen is in the tiles before the zoom of its
+ * type: below it a marker would cover all or most of it, so it is not worth sending.
+ */
+export const boundaryMinPixels = 24;
+
+/** Web Mercator metres per screen pixel at a zoom, for Mapbox's 512-pixel tiles. */
+export function metresPerPixel(zoom: number): number {
+  return 40_075_016.686 / (512 * 2 ** zoom);
+}
+
+/**
+ * The lowest zoom at which a boundary is in the tiles: the zoom of its type, or earlier if it is
+ * large enough on the screen (`boundaryMinPixels`). `extentMetres` is the larger side of its
+ * box in Web Mercator metres.
+ */
+export function boundaryZoomFor(type: SettlementType, extentMetres: number): number {
+  const bySize = Math.ceil(Math.log2((boundaryMinPixels * metresPerPixel(0)) / extentMetres));
+  return Math.max(0, Math.min(boundaryMinZoom[type], bySize));
+}
+
+/**
  * Boundaries are simplified once per zoom range instead of on every tile request.
  * The tolerance is in Web Mercator metres, about half a screen pixel at the top zoom of the range.
  * The last level is also drawn when the map zooms in past the tiles, so it keeps nearly all of

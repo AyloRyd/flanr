@@ -1,5 +1,6 @@
 'use client';
 
+import { boundaryMinZoom } from '@flanr/shared';
 import type { CapitalStatus, MapCity, SettlementType, UserMap } from '@flanr/shared';
 import type { Map as MapboxMap, MapMouseEvent, Popup } from 'mapbox-gl';
 import { usePathname, useRouter } from 'next/navigation';
@@ -271,7 +272,14 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
         [point.x - 4, point.y - 4],
         [point.x + 4, point.y + 4],
       ];
-      return layers.length > 0 ? map.queryRenderedFeatures(box, { layers }) : [];
+      const found = layers.length > 0 ? map.queryRenderedFeatures(box, { layers }) : [];
+      // A boundary larger than a marker comes before the zoom of its type, but only to be
+      // outlined: a click in the empty land of a far-out map would otherwise pick a village.
+      return found.filter(
+        (feature) =>
+          feature.layer?.id !== layerIds.boundaryFill ||
+          boundaryMinZoom[feature.properties?.type as SettlementType] <= map.getZoom(),
+      );
     };
     const onClick = (event: MapMouseEvent) => {
       const [feature] = near(event);

@@ -8,6 +8,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "import:osm": "tsx --env-file-if-exists=../../.env src/cli.ts",
     "tiles:build": "tsx --env-file-if-exists=../../.env src/tiles/cli.ts",
+    "tiles:shapes": "tsx --env-file-if-exists=../../.env src/tiles/shapes-cli.ts",
     "import:wikidata": "tsx --env-file-if-exists=../../.env src/wikidata/cli.ts"
   },
   "dependencies": {
