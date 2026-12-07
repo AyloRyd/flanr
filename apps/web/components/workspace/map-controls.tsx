@@ -262,7 +262,7 @@ function MapPopover({
           title={label}
           // Opaque in both themes: the outline button is see-through in the dark one.
           className={cn(
-            'size-10 rounded-xl bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:aria-expanded:bg-muted dark:border-border',
+            'size-10 rounded-xl sm:rounded-2xl bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:aria-expanded:bg-muted dark:border-border',
             className,
           )}
         >
@@ -272,7 +272,7 @@ function MapPopover({
       <PopoverContent
         align="end"
         aria-label={label}
-        className="flex w-80 flex-col divide-y text-sm"
+        className="flex w-80 flex-col divide-y rounded-2xl text-sm"
       >
         {children}
       </PopoverContent>

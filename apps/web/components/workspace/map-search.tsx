@@ -82,7 +82,7 @@ export function MapSearch({ onSelectCity, className }: MapSearchProps) {
         <div
           id={`${id}-results`}
           // Only the results scroll: the link to all of them stays in view below.
-          className="absolute inset-x-0 top-full mt-2 flex flex-col overflow-hidden rounded-xl border bg-background shadow-lg"
+          className="absolute inset-x-0 top-full mt-2 flex flex-col overflow-hidden rounded-2xl border bg-background shadow-lg"
         >
           {found.length === 0 ? (
             <p className="px-4 py-3 text-sm text-muted-foreground">{t('none')}</p>

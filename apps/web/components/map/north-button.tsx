@@ -39,7 +39,7 @@ export function NorthButton({ map, className }: NorthButtonProps) {
       onClick={() => map?.easeTo({ bearing: 0, pitch: 0 })}
       // Opaque in both themes, as the map settings button above it.
       className={cn(
-        'size-10 rounded-xl bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:border-border',
+        'size-10 rounded-xl sm:rounded-2xl bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:border-border',
         className,
       )}
     >

@@ -189,7 +189,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
           className={cn(
             // As tall as the head of the left panel holds its name and cross, so that their middles
             // are in line on wide screens.
-            'absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur transition-shadow has-[input:focus]:border-primary has-[input:focus]:shadow-[0_0_0_1px_var(--primary),0_0_14px_3px_color-mix(in_oklch,var(--primary)_45%,transparent)] sm:right-auto sm:z-20 sm:h-[3.625rem] sm:w-[24rem] sm:gap-2 sm:rounded-xl sm:p-1.5 sm:pr-4',
+            'absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur transition-shadow has-[input:focus]:border-primary has-[input:focus]:shadow-[0_0_0_1px_var(--primary),0_0_14px_3px_color-mix(in_oklch,var(--primary)_45%,transparent)] sm:right-auto sm:z-20 sm:h-[3.625rem] sm:w-[24rem] sm:gap-2 sm:rounded-2xl sm:p-1.5 sm:pr-4',
             // Beside the open left panel, which runs from the top, and narrower where the
             // buttons at the top right leave less room.
             leftOpen && 'sm:left-[19.5rem] sm:w-[min(24rem,calc(100vw-19.5rem-4.25rem))]',
@@ -201,7 +201,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
             aria-label={t('toggleLeftPanel')}
             aria-expanded={leftOpen}
             onClick={() => setLeftOpen(!leftOpen)}
-            className="hidden rounded-lg sm:inline-flex sm:size-10"
+            className="hidden rounded-xl sm:inline-flex sm:size-10"
           >
             <PanelLeft className="size-4.5" />
           </Button>

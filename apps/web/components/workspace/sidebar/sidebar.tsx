@@ -32,7 +32,7 @@ export function Sidebar({
     <aside
       aria-label={t('leftPanel')}
       className={cn(
-        'flex flex-col overflow-hidden rounded-xl border bg-background shadow-md',
+        'flex flex-col overflow-hidden rounded-2xl border bg-background shadow-md',
         className,
       )}
     >
