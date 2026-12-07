@@ -49,6 +49,9 @@ interface MapControlsProps {
   className?: string;
 }
 
+/** The options that are switches. */
+type ToggleKey = 'visited' | 'values' | 'smallMarkers' | 'cityMarkers' | 'boundaries';
+
 /**
  * How the map shows things, behind a small button at the corner of the map: the visited cities
  * at all, the mode with its legend (FR-MAP-005), small markers, values inside markers, markers for all
@@ -64,21 +67,28 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
   // Without the visited cities the options for them have nothing to change.
   const hidden = data !== null && !prefs.visited;
 
-  const toggle = (
-    key: 'visited' | 'values' | 'smallMarkers' | 'cityMarkers' | 'boundaries',
-    label: string,
-    disabled = false,
-  ) => (
-    <Label className="justify-between font-normal has-disabled:opacity-50">
-      {label}
+  const toggle = (key: ToggleKey, label: string, disabled = false) => (
+    <div className="relative flex items-center gap-1 has-disabled:opacity-50">
+      <Label htmlFor={`map-option-${key}`} className="font-normal">
+        {label}
+      </Label>
+      {key !== 'visited' && (
+        // Above the row: below it the popup may end.
+        <InfoTip
+          label={tw('optionInfo.label', { option: label })}
+          text={tw(`optionInfo.${key}`)}
+          className="inset-x-0 bottom-full mb-1"
+        />
+      )}
       <Switch
+        id={`map-option-${key}`}
         checked={prefs[key]}
         disabled={disabled}
         // The whole line fades, the switch with it.
-        className="disabled:opacity-100"
+        className="ml-auto disabled:opacity-100"
         onCheckedChange={(checked) => onChange({ [key]: checked })}
       />
-    </Label>
+    </div>
   );
 
   return (
