@@ -683,7 +683,11 @@ const nameColors = {
     byTier((tier) => (tier.muted ? byMode('#4b5563', '#dcdfe4') : byMode('#000000', '#ffffff'))),
   ],
   'text-halo-color': byMode('#ffffff', '#000000'),
-} satisfies Record<string, ExpressionSpecification>;
+  // Out of the base map's colour theme: Mapbox recolours a layer for a faded or monochrome map a
+  // moment after the map, and the names have colours of their own for its light already.
+  'text-color-use-theme': 'none',
+  'text-halo-color-use-theme': 'none',
+} satisfies Record<string, ExpressionSpecification | string>;
 
 /** The name of a city from the tiles, left out where its marker has the name beside it. */
 function labelText(marked: number[]): ExpressionSpecification {
