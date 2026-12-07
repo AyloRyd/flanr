@@ -81,7 +81,7 @@ export function MapSearch({ onSelectCity, className }: MapSearchProps) {
       {showResults && (
         <div
           id={`${id}-results`}
-          className="absolute inset-x-0 top-full mt-2 max-h-[60svh] overflow-y-auto rounded-xl border bg-background py-1 shadow-lg"
+          className="absolute inset-x-0 top-full mt-2 max-h-[60svh] overflow-y-auto rounded-xl border bg-background shadow-lg"
         >
           {found.length === 0 ? (
             <p className="px-4 py-3 text-sm text-muted-foreground">{t('none')}</p>
