@@ -27,6 +27,7 @@ import {
 } from '@/components/workspace/workspace-context';
 import { WorkspaceMap } from '@/components/workspace/workspace-map';
 import { positionOf } from '@/lib/map/layers';
+import { mapOverlay } from '@/lib/map/panel-room';
 import { readMapPrefs, type MapPrefs } from '@/lib/map/view-prefs';
 import { cn } from '@/lib/utils';
 
@@ -170,7 +171,10 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
         {/* The search bar, across the top on phones with the account button, as on common map
             services, and after the button of the left panel on wide screens. Its results lie
             above the panels. */}
-        <div className="absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur sm:right-auto sm:z-20 sm:w-[24rem] sm:rounded-xl sm:pr-3 sm:pl-1">
+        <div
+          {...mapOverlay}
+          className="absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur sm:right-auto sm:z-20 sm:w-[24rem] sm:rounded-xl sm:pr-3 sm:pl-1"
+        >
           <Button
             variant="ghost"
             size="icon"
@@ -187,17 +191,18 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
 
         {/* Phones have the lists on the account screen instead. */}
         {leftOpen && (
-          <LeftPanel
-            data={data}
-            onSelectCity={openCity}
-            withTheme
+          <div
+            {...mapOverlay}
             className="absolute top-17 bottom-3 left-3 z-10 hidden w-[24rem] sm:flex"
-          />
+          >
+            <LeftPanel data={data} onSelectCity={openCity} withTheme className="flex-1" />
+          </div>
         )}
 
         {/* Below the search bar on phones, which have the account in it. Beside the city panel
             while it is open on wide screens; on phones the panel opens from the bottom. */}
         <div
+          {...mapOverlay}
           className={cn(
             'absolute top-17 right-3 z-20 flex flex-col items-end gap-2 sm:top-3',
             panelOpen && 'sm:right-[27.75rem]',

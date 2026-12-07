@@ -33,7 +33,13 @@ import {
   type Bounds,
 } from '@/lib/map/layers';
 import { markerScaleAt } from '@/lib/map/marker-scale';
-import { fitPadding, panelRoom, wideScreen } from '@/lib/map/panel-room';
+import {
+  coveredRoom,
+  fitPadding,
+  mapOverlaySelector,
+  wideScreen,
+  type Box,
+} from '@/lib/map/panel-room';
 import { forgetCamera, saveCamera, savedCamera, type SavedCamera } from '@/lib/map/saved-camera';
 import type { MapPrefs } from '@/lib/map/view-prefs';
 
@@ -48,15 +54,34 @@ interface WorkspaceMapProps {
 
 const worldView: InitialView = { center: [10, 35], zoom: 1.5 };
 
+/** The boxes of the marked elements over the map now, in pixels from its top left corner. */
+function overlayBoxes(map: MapboxMap): Box[] {
+  const origin = map.getContainer().getBoundingClientRect();
+  return (
+    [...document.querySelectorAll(mapOverlaySelector)]
+      .map((element) => element.getBoundingClientRect())
+      // Hidden ones, such as those of the other screen size, have no size.
+      .filter((rect) => rect.width > 0 && rect.height > 0)
+      .map((rect) => ({
+        top: rect.top - origin.top,
+        bottom: rect.bottom - origin.top,
+        left: rect.left - origin.left,
+        right: rect.right - origin.left,
+      }))
+  );
+}
+
 /** The part of the map that the city panel and the bars cover now. */
-function coveredRoom() {
-  return panelRoom(window.innerWidth, window.innerHeight);
+function mapRoom(map: MapboxMap) {
+  const { clientWidth, clientHeight } = map.getContainer();
+  return coveredRoom(clientWidth, clientHeight, overlayBoxes(map));
 }
 
 /** Room around a city the map fits: beside the panel on wide screens, above it on phones. */
-function cityPadding() {
-  const margin = window.innerWidth >= wideScreen ? 80 : 24;
-  return fitPadding(window.innerWidth, window.innerHeight, margin);
+function cityPadding(map: MapboxMap) {
+  const { clientWidth, clientHeight } = map.getContainer();
+  const margin = clientWidth >= wideScreen ? 80 : 24;
+  return fitPadding(clientWidth, clientHeight, margin, overlayBoxes(map));
 }
 
 /**
@@ -68,13 +93,13 @@ function flyToCity(map: MapboxMap, position: [number, number], type: SettlementT
   map.flyTo({
     center: position,
     zoom: Math.max(map.getZoom(), boundaryZoom(type)),
-    padding: coveredRoom(),
+    padding: mapRoom(map),
   });
 }
 
 /** Fits a city's boundary beside the city panel. */
 function fitCity(map: MapboxMap, bounds: Bounds) {
-  map.fitBounds(bounds, { padding: cityPadding(), maxZoom: 12 });
+  map.fitBounds(bounds, { padding: cityPadding(map), maxZoom: 12 });
 }
 
 /** Where the map is now, saved for the selected city. */
