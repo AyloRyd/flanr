@@ -161,6 +161,9 @@ export function BaseMap({
           cooperativeGestures: cooperative,
           // Smooth edges on boundaries and other lines, at some cost on weak devices.
           antialias: true,
+          // Names appear at once rather than fading in. Another light or colours of the map have
+          // Mapbox lay its names out again, and with the fade they were gone for most of a second.
+          fadeDuration: 0,
           ...viewOptions,
         });
       } catch (error) {
