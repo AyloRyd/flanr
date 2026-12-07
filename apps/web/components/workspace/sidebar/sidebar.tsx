@@ -30,7 +30,7 @@ export function Sidebar({
         className,
       )}
     >
-      <header className="flex items-center gap-2 px-4 pt-4 pb-1">
+      <header className="flex items-center gap-2 px-4 pt-4 pb-2">
         <Wordmark />
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">

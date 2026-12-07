@@ -246,8 +246,14 @@ function SubView({ title, count, onBack, children }: SubViewProps) {
   const t = useTranslations('workspace.nav');
   return (
     <div className="flex min-h-0 flex-col gap-2">
-      <div className="flex items-center gap-1">
-        <Button variant="ghost" size="icon" aria-label={t('back')} onClick={onBack}>
+      <div className="mt-2 flex items-center gap-2 border-b pr-2.5 pb-2">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('back')}
+          onClick={onBack}
+          className="size-8 text-muted-foreground"
+        >
           <ArrowLeft />
         </Button>
         <h3 className="min-w-0 flex-1 truncate font-semibold">{title}</h3>
