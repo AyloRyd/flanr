@@ -196,7 +196,14 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
             optionIcon={(light) => lightIcons[light]}
             className="px-0.5 [&>button]:px-1.5"
           />
-          <p className="mt-1 text-xs font-medium text-muted-foreground">{t('palette.label')}</p>
+          <div className="relative mt-1 flex items-center gap-1">
+            <p className="text-xs font-medium text-muted-foreground">{t('palette.label')}</p>
+            <InfoTip
+              label={t('palette.infoLabel')}
+              text={t('palette.info')}
+              className="inset-x-0 bottom-full mb-1"
+            />
+          </div>
           <Segmented
             label={t('palette.label')}
             options={mapPalettes}

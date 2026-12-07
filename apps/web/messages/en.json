@@ -340,7 +340,9 @@
       "label": "Colours",
       "default": "Default",
       "faded": "Faded",
-      "monochrome": "Monochrome"
+      "monochrome": "Monochrome",
+      "infoLabel": "About the colours",
+      "info": "The colours of the map under Flanr's markers. Default shows them in full, Faded mutes them to soft, pale tones, and Monochrome turns the map grey."
     },
     "mode": {
       "label": "Show cities by",
