@@ -9,6 +9,7 @@ describe('remembered map preferences (FR-MAP-008, FR-MAP-002)', () => {
       values: true,
       smallMarkers: true,
       boundaries: true,
+      legend: false,
       baseStyle: 'satellite',
       projection: 'mercator',
     });
@@ -20,13 +21,15 @@ describe('remembered map preferences (FR-MAP-008, FR-MAP-002)', () => {
       values: true,
       smallMarkers: true,
       boundaries: true,
+      legend: false,
       baseStyle: 'satellite',
       projection: 'mercator',
     });
   });
 
-  it('shows the visited cities unless the user hid them', () => {
+  it('shows the visited cities and the legend unless the user hid them', () => {
     expect(defaultMapPrefs.visited).toBe(true);
+    expect(defaultMapPrefs.legend).toBe(true);
   });
 
   it('keeps the defaults for nothing stored, a broken value or unknown values', () => {

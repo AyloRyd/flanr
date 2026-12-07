@@ -208,6 +208,10 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008)'
   await expect(page.getByRole('switch', { name: workspace.boundaries })).toBeDisabled();
   await expect(page.getByRole('switch', { name: workspace.cityMarkers })).toBeEnabled();
   await page.getByRole('switch', { name: workspace.showVisited }).check();
+  // The legend folds and stays folded.
+  await page.getByRole('button', { name: legend.title }).click();
+  await expect(legendList).toBeHidden();
+  await page.getByRole('button', { name: legend.title }).click();
   // The choice is remembered in this browser.
   await page.reload();
   await settings.click();

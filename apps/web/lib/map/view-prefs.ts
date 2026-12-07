@@ -19,6 +19,8 @@ export interface MapPrefs {
   cityMarkers: boolean;
   /** The boundaries of all visited cities, shown as the selected one's (FR-MAP-004). */
   boundaries: boolean;
+  /** The legend unfolded in the map settings (FR-MAP-005). */
+  legend: boolean;
   baseStyle: BaseStyleName;
   /** The globe or the flat map (FR-MAP-002). */
   projection: ProjectionName;
@@ -31,6 +33,7 @@ export const defaultMapPrefs: MapPrefs = {
   smallMarkers: false,
   cityMarkers: false,
   boundaries: false,
+  legend: true,
   baseStyle: 'standard',
   projection: 'globe',
 };
@@ -53,6 +56,7 @@ export function readMapPrefs(stored: string | null): MapPrefs {
     smallMarkers: flag('smallMarkers'),
     cityMarkers: flag('cityMarkers'),
     boundaries: flag('boundaries'),
+    legend: flag('legend'),
     baseStyle: baseStyleNames.find((style) => style === raw.baseStyle) ?? defaultMapPrefs.baseStyle,
     projection:
       projectionNames.find((name) => name === raw.projection) ?? defaultMapPrefs.projection,

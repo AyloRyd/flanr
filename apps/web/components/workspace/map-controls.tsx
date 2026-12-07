@@ -1,7 +1,7 @@
 'use client';
 
 import type { UserMap } from '@flanr/shared';
-import { Map as MapIcon } from 'lucide-react';
+import { ChevronDown, Map as MapIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { ToggleGroup } from 'radix-ui';
 import { useMemo } from 'react';
@@ -128,8 +128,25 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
           />
         </div>
         {data && (
-          <div className="p-3">
-            <MapLegend entries={legend} />
+          <div className="flex flex-col gap-2 p-3">
+            <button
+              type="button"
+              aria-expanded={prefs.legend}
+              aria-controls="map-legend-entries"
+              onClick={() => onChange({ legend: !prefs.legend })}
+              className="flex items-center justify-between text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              {t('legend.title')}
+              <ChevronDown
+                aria-hidden
+                className={cn('size-4 transition-transform', !prefs.legend && '-rotate-90')}
+              />
+            </button>
+            {prefs.legend && (
+              <div id="map-legend-entries">
+                <MapLegend entries={legend} />
+              </div>
+            )}
           </div>
         )}
       </PopoverContent>
