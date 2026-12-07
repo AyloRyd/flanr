@@ -15,8 +15,8 @@ const fill = { width: '100%', height: '100%' };
 const floatingElements = {
   rootBox: fill,
   userButtonBox: fill,
-  userButtonTrigger: { ...fill, borderRadius: 'var(--radius-xl)' },
-  avatarBox: { ...fill, opacity: 0 },
+  // The whole button unseen, its hover and focus rings too; the avatar in its menu stays.
+  userButtonTrigger: { ...fill, opacity: 0 },
 };
 
 /**
@@ -77,15 +77,15 @@ function AvatarRings({ floating, children }: { floating: boolean; children: Reac
   const { user } = useUser();
   if (!floating) return children;
   return (
-    <div className="relative size-10 rounded-xl bg-white p-[1.5px] shadow-[0_0_8px_1px_color-mix(in_oklch,var(--primary)_35%,transparent)]">
-      <div className="size-full rounded-[calc(var(--radius-xl)-1.5px)] bg-primary p-[2px]">
+    <div className="relative size-10 rounded-xl bg-white p-px outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2 shadow-[0_0_8px_1px_color-mix(in_oklch,var(--primary)_35%,transparent)]">
+      <div className="size-full rounded-[calc(var(--radius-xl)-1px)] bg-primary p-[2px]">
         {user && (
           // A Clerk avatar, which Next.js does not need to resize.
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={user.imageUrl}
             alt=""
-            className="size-full rounded-[calc(var(--radius-xl)-3.5px)] object-cover"
+            className="size-full rounded-[calc(var(--radius-xl)-3px)] object-cover"
           />
         )}
       </div>
