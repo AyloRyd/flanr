@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Flanr's mark, as components/brand/logo-mark.tsx draws it, in the light theme's colour. -->
+  <rect width="32" height="32" rx="8" fill="#ec3d5f" />
+  <!-- The letters at their full size: in a tab the mark is small. -->
+  <g fill="#ffffff">
+    <rect x="7" y="7" width="4.25" height="18" rx="1" />
+    <rect x="7" y="7" width="12.5" height="4" rx="1" />
+    <rect x="7" y="14.25" width="10" height="3.75" rx="1" />
+    <rect x="21.25" y="7" width="4" height="12" rx="1.25" />
+    <circle cx="23.25" cy="22.75" r="2.25" />
+  </g>
+</svg>

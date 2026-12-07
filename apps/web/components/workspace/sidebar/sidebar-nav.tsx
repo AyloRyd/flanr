@@ -103,14 +103,16 @@ function Home({
   onOpen: (view: View) => void;
 }) {
   const t = useTranslations('workspace.nav');
+  // The eye sits inside the row: the row lights up as a whole, and the eye again under the pointer.
   const listRow = (list: MapList, icon: LucideIcon) => (
-    <div className="flex items-center">
+    <div className="flex items-center rounded-lg pr-0.5 transition-colors hover:bg-muted has-[button:focus-visible]:bg-muted">
       <div className="min-w-0 flex-1">
         <NavItem
           icon={icon}
           label={t(list)}
           value={data && <NavCount count={data[list].length} />}
           onClick={() => onOpen({ kind: list })}
+          className="hover:bg-transparent focus-visible:bg-transparent"
         />
       </div>
       {data && (
@@ -126,7 +128,7 @@ function Home({
 
   return (
     <nav aria-label={t('label')} className="flex flex-col gap-1">
-      <NavSection>
+      <NavSection title={t('social')}>
         <NavItem icon={Newspaper} label={t('feed')} soon />
       </NavSection>
 
@@ -172,7 +174,11 @@ function OnMapButton({ list, shown, empty, onChange }: OnMapButtonProps) {
       aria-pressed={shown}
       disabled={empty}
       onClick={() => onChange(!shown)}
-      className={cn('size-8 shrink-0', !shown && 'text-muted-foreground')}
+      // Darker than the row under it, which is lit already.
+      className={cn(
+        'size-8 shrink-0 hover:bg-foreground/10 dark:hover:bg-foreground/10',
+        !shown && 'text-muted-foreground',
+      )}
     >
       <Icon aria-hidden />
     </Button>

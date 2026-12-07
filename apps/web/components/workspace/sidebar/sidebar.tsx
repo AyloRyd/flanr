@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef, useState } from 'react';
 import { AccountMenuPanel } from '@/components/account-menu';
+import { LogoMark } from '@/components/brand/logo-mark';
 import { Button } from '@/components/ui/button';
 import { SidebarNav, type SidebarNavProps } from '@/components/workspace/sidebar/sidebar-nav';
 import { cn } from '@/lib/utils';
@@ -31,11 +32,12 @@ export function Sidebar({
     <aside
       aria-label={t('leftPanel')}
       className={cn(
-        'flex flex-col overflow-hidden rounded-xl border bg-background shadow-md',
+        'flex flex-col overflow-hidden rounded-2xl border bg-background shadow-md',
         className,
       )}
     >
-      <header className="flex items-center justify-between gap-2 pt-4 pr-2.5 pb-4 pl-4">
+      {/* Set apart as the account at the bottom is: a line and a tint of Flanr's colour. */}
+      <header className="flex items-center justify-between gap-2 border-b bg-linear-to-br from-primary/12 via-background to-background pt-3 pr-3 pb-3 pl-3.5">
         <Wordmark />
         <Button
           variant="ghost"
@@ -47,7 +49,7 @@ export function Sidebar({
           <X />
         </Button>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-2">
         <SidebarNav {...nav} guestPrompt={<GuestPrompt />} />
       </div>
       <footer className="flex flex-col gap-2 border-t p-2">
@@ -58,16 +60,11 @@ export function Sidebar({
   );
 }
 
-/** Flanr's name in its colour, until it has a logo. */
+/** Flanr's mark and name. */
 function Wordmark() {
   return (
     <Link href="/" className="flex items-center gap-2 rounded-md">
-      <span
-        aria-hidden
-        className="grid size-7 place-items-center rounded-lg bg-primary text-sm font-black text-primary-foreground shadow-[0_0_10px_1px_color-mix(in_oklch,var(--primary)_40%,transparent)]"
-      >
-        F
-      </span>
+      <LogoMark className="rounded-lg drop-shadow-[0_0_6px_color-mix(in_oklch,var(--primary)_45%,transparent)]" />
       <span className="text-lg font-bold tracking-tight">Flanr</span>
     </Link>
   );

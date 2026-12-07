@@ -39,14 +39,14 @@ export function NorthButton({ map, className }: NorthButtonProps) {
       onClick={() => map?.easeTo({ bearing: 0, pitch: 0 })}
       // Opaque in both themes, as the map settings button above it.
       className={cn(
-        'size-10 rounded-xl bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:border-border',
+        'size-10 rounded-xl sm:size-11 bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:border-border',
         className,
       )}
     >
       <svg
         viewBox="0 0 24 24"
         aria-hidden
-        className="size-6"
+        className="size-6 sm:size-6.5"
         style={{ transform: `rotate(${-bearing}deg)` }}
       >
         <path d="M12 2 16 12H8Z" className="fill-red-500" />

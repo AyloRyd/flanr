@@ -50,8 +50,8 @@ export function MapSearch({ onSelectCity, className }: MapSearchProps) {
   const showResults = open && text !== '' && found !== null;
 
   return (
-    <div className={cn('flex min-w-0 items-center gap-2', className)}>
-      <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+    <div className={cn('flex min-w-0 items-center gap-2 sm:gap-2.5 sm:pl-1.5', className)}>
+      <Search aria-hidden className="size-4 shrink-0 text-muted-foreground sm:size-4.5" />
       <input
         type="search"
         role="combobox"
@@ -76,13 +76,13 @@ export function MapSearch({ onSelectCity, className }: MapSearchProps) {
           const [first] = found ?? [];
           if (event.key === 'Enter' && first) pick(first);
         }}
-        className="h-9 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+        className="h-9 min-w-0 flex-1 bg-transparent text-base sm:h-10 outline-none placeholder:text-muted-foreground"
       />
       {showResults && (
         <div
           id={`${id}-results`}
           // Only the results scroll: the link to all of them stays in view below.
-          className="absolute inset-x-0 top-full mt-2 flex flex-col overflow-hidden rounded-xl border bg-background shadow-lg"
+          className="absolute inset-x-0 top-full mt-2 flex flex-col overflow-hidden rounded-2xl border bg-background shadow-lg"
         >
           {found.length === 0 ? (
             <p className="px-4 py-3 text-sm text-muted-foreground">{t('none')}</p>

@@ -327,7 +327,7 @@
     },
     "theme": {
       "infoLabel": "About the map's light and colours",
-      "info": "The light and the colours change only the map. The theme of the interface is in the menu at the left of the map, or on the account screen on a phone."
+      "info": "The light and the colours change only the map. To change the theme of the interface, open the menu at the left of the map or the settings; on a phone, the account screen."
     },
     "light": {
       "label": "Light",
@@ -393,7 +393,8 @@
     "closeLeftPanel": "Close the menu",
     "guest": "Sign in to see the cities you have been to and your plans.",
     "signIn": "Sign in",
-    "controls": "Map settings",
+    "cityControls": "Cities on the map",
+    "lookControls": "Map look",
     "modes": {
       "visits": "Visits",
       "rating": "Rating",
@@ -458,6 +459,7 @@
     "nav": {
       "label": "Flanr",
       "soon": "Soon",
+      "social": "Social",
       "feed": "Feed",
       "yourCities": "Your cities",
       "visited": "Visited",
@@ -479,7 +481,7 @@
       "cityCount": "{count, plural, one {# city} other {# cities}}",
       "private": "Private",
       "loadFailed": "This could not be loaded. Try again later.",
-      "themeInfo": "This theme changes only the interface. To set the map’s theme on its own, open the map settings and choose a light, dark or system map theme there.",
+      "themeInfo": "This theme changes only the interface. To set the map’s own light and colours, open the map look at the top right of the map.",
       "themeInfoLabel": "About the theme"
     }
   },
