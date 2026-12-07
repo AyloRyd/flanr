@@ -327,7 +327,7 @@
     },
     "theme": {
       "infoLabel": "About the map's light and colours",
-      "info": "The light and the colours change only the map. The theme of the interface is in the menu at the left of the map, or on the account screen on a phone."
+      "info": "The light and the colours change only the map. To change the theme of the interface, open the menu at the left of the map or the settings; on a phone, the account screen."
     },
     "light": {
       "label": "Light",
