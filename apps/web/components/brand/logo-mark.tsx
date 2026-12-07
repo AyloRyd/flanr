@@ -2,13 +2,14 @@ import { cn } from '@/lib/utils';
 
 /**
  * Flanr's mark until it has a real logo: an F with an exclamation mark on a rounded square of
- * Flanr's colour. The same drawing is the tab icon, app/icon.svg, with the colour written out.
+ * Flanr's colour. The tab icon, app/icon.svg, is the same drawing with the colour written out
+ * and larger letters, which a tab shows at a few pixels.
  */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 32 32" className={cn('size-7', className)}>
       <rect width="32" height="32" rx="8" className="fill-primary" />
-      {/* The letters at three quarters of their drawn size, centred. */}
+      {/* On the page the letters are at three quarters of their size in the tab icon, centred. */}
       <g
         className="fill-primary-foreground"
         transform="translate(16.25 16) scale(0.75) translate(-16.25 -16)"
