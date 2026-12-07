@@ -30,14 +30,14 @@ export function Sidebar({
         className,
       )}
     >
-      <header className="flex items-center gap-2 px-4 pt-4 pb-2">
+      <header className="flex items-center gap-2 px-4 pt-4 pb-4">
         <Wordmark />
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         <SidebarNav {...nav} guestPrompt={<GuestPrompt />} />
       </div>
       <footer className="flex flex-col gap-2 border-t p-2">
-        <AccountCard visitedCount={nav.data?.visited.length ?? null} />
+        <AccountCard />
         <SourceLink />
       </footer>
     </aside>
@@ -60,7 +60,7 @@ function Wordmark() {
 }
 
 /** The signed-in user at the bottom of the panel, or an offer to sign in. */
-function AccountCard({ visitedCount }: { visitedCount: number | null }) {
+function AccountCard() {
   const t = useTranslations('workspace');
   const { user } = useUser();
   const clerk = useClerk();
@@ -88,11 +88,6 @@ function AccountCard({ visitedCount }: { visitedCount: number | null }) {
             {user.fullName ?? user.username}
           </span>
           {email && <span className="block truncate text-xs text-muted-foreground">{email}</span>}
-          {visitedCount !== null && (
-            <span className="block text-xs text-primary">
-              {t('nav.visitedCount', { count: visitedCount })}
-            </span>
-          )}
         </span>
       </Link>
       <Button

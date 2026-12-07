@@ -2,6 +2,7 @@
 
 import type { CitySummary, List, MapCity, UserMap, VisitedMapCity } from '@flanr/shared';
 import {
+  type LucideIcon,
   ArrowLeft,
   Bookmark,
   Earth,
@@ -30,6 +31,9 @@ import { CustomListCities, CustomLists } from '@/components/workspace/sidebar/cu
 import { NavCount, NavItem, NavSection } from '@/components/workspace/sidebar/nav-item';
 import { cn } from '@/lib/utils';
 
+/** The lists that can be shown on the map. */
+export type MapList = 'visited' | 'planned';
+
 /** What the panel shows: the navigation, or one of the lists in its place. */
 type View =
   | { kind: 'home' }
@@ -41,9 +45,9 @@ type View =
 export interface SidebarNavProps {
   /** The signed-in user's cities; null for a guest. */
   data: UserMap | null;
-  /** Whether the visited cities are on the map, and a way to change it. */
-  visitedShown: boolean;
-  onVisitedShownChange: (shown: boolean) => void;
+  /** Which of the lists are on the map, and a way to change it. */
+  onMap: Record<MapList, boolean>;
+  onOnMapChange: (list: MapList, shown: boolean) => void;
   onSelectCity: (city: MapCity) => void;
   /** A city of a custom list, which carries no position. */
   onSelectListCity: (city: CitySummary) => void;
@@ -82,13 +86,33 @@ export function SidebarNav(props: SidebarNavProps) {
 
 function Home({
   data,
-  visitedShown,
-  onVisitedShownChange,
+  onMap,
+  onOnMapChange,
   onOpen,
 }: SidebarNavProps & {
   onOpen: (view: View) => void;
 }) {
   const t = useTranslations('workspace.nav');
+  const listRow = (list: MapList, icon: LucideIcon) => (
+    <div className="flex items-center">
+      <div className="min-w-0 flex-1">
+        <NavItem
+          icon={icon}
+          label={t(list)}
+          value={data && <NavCount count={data[list].length} />}
+          onClick={() => onOpen({ kind: list })}
+        />
+      </div>
+      {data && (
+        <OnMapButton
+          list={list}
+          shown={onMap[list]}
+          empty={data[list].length === 0}
+          onChange={(shown) => onOnMapChange(list, shown)}
+        />
+      )}
+    </div>
+  );
 
   return (
     <nav aria-label={t('label')} className="flex flex-col gap-1">
@@ -97,23 +121,8 @@ function Home({
       </NavSection>
 
       <NavSection title={t('yourCities')}>
-        <div className="flex items-center">
-          <div className="min-w-0 flex-1">
-            <NavItem
-              icon={MapPinCheck}
-              label={t('visited')}
-              value={data && <NavCount count={data.visited.length} />}
-              onClick={() => onOpen({ kind: 'visited' })}
-            />
-          </div>
-          {data && <VisitedOnMap shown={visitedShown} onChange={onVisitedShownChange} />}
-        </div>
-        <NavItem
-          icon={Bookmark}
-          label={t('planned')}
-          value={data && <NavCount count={data.planned.length} />}
-          onClick={() => onOpen({ kind: 'planned' })}
-        />
+        {listRow('visited', MapPinCheck)}
+        {listRow('planned', Bookmark)}
         <NavItem icon={Heart} label={t('wishlist')} soon />
       </NavSection>
 
@@ -133,16 +142,25 @@ function Home({
   );
 }
 
-/** The eye beside Visited that shows or hides the visited cities on the map. */
-function VisitedOnMap({ shown, onChange }: { shown: boolean; onChange: (shown: boolean) => void }) {
+interface OnMapButtonProps {
+  list: MapList;
+  shown: boolean;
+  /** A list without cities has nothing to show, so the eye is inactive. */
+  empty: boolean;
+  onChange: (shown: boolean) => void;
+}
+
+/** The eye beside a list that shows or hides its cities on the map. */
+function OnMapButton({ list, shown, empty, onChange }: OnMapButtonProps) {
   const t = useTranslations('workspace.nav');
   const Icon = shown ? Eye : EyeOff;
   return (
     <Button
       variant="ghost"
       size="icon"
-      aria-label={t('visitedOnMap')}
+      aria-label={t('onMap', { list: t(list) })}
       aria-pressed={shown}
+      disabled={empty}
       onClick={() => onChange(!shown)}
       className={cn('size-8 shrink-0', !shown && 'text-muted-foreground')}
     >
@@ -246,7 +264,7 @@ function SubView({ title, count, onBack, children }: SubViewProps) {
   const t = useTranslations('workspace.nav');
   return (
     <div className="flex min-h-0 flex-col gap-2">
-      <div className="mt-2 flex items-center gap-2 border-b pr-2.5 pb-2">
+      <div className="mt-1 flex items-center gap-2 border-b pr-2.5 pb-2">
         <Button
           variant="ghost"
           size="icon"

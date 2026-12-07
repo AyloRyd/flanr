@@ -11,6 +11,8 @@ export interface MapPrefs {
   mode: MapMode;
   /** The user's visited cities on the map; without them the options for them do nothing. */
   visited: boolean;
+  /** The user's planned cities on the map, as hollow markers (FR-MAP-006). */
+  planned: boolean;
   /** The value of the mode inside the markers (FR-MAP-005). */
   values: boolean;
   /** Every marker as one small dot, without values (FR-MAP-005). */
@@ -29,6 +31,7 @@ export interface MapPrefs {
 export const defaultMapPrefs: MapPrefs = {
   mode: 'visits',
   visited: true,
+  planned: false,
   values: false,
   smallMarkers: false,
   cityMarkers: false,
@@ -52,6 +55,7 @@ export function readMapPrefs(stored: string | null): MapPrefs {
   return {
     mode: mapModes.find((mode) => mode === raw.mode) ?? defaultMapPrefs.mode,
     visited: flag('visited'),
+    planned: flag('planned'),
     values: flag('values'),
     smallMarkers: flag('smallMarkers'),
     cityMarkers: flag('cityMarkers'),

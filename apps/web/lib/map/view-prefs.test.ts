@@ -6,6 +6,7 @@ describe('remembered map preferences (FR-MAP-008, FR-MAP-002)', () => {
     const stored = JSON.stringify({
       mode: 'population',
       visited: false,
+      planned: true,
       values: true,
       smallMarkers: true,
       boundaries: true,
@@ -18,6 +19,7 @@ describe('remembered map preferences (FR-MAP-008, FR-MAP-002)', () => {
       ...defaultMapPrefs,
       mode: 'population',
       visited: false,
+      planned: true,
       values: true,
       smallMarkers: true,
       boundaries: true,

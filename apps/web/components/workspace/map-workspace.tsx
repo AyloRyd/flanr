@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { MapControls } from '@/components/workspace/map-controls';
 import { MapSearch } from '@/components/workspace/map-search';
 import { Sidebar } from '@/components/workspace/sidebar/sidebar';
+import type { MapList } from '@/components/workspace/sidebar/sidebar-nav';
 import {
   WorkspaceContext,
   type Selection,
@@ -165,8 +166,8 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
 
   const navProps = {
     data,
-    visitedShown: prefs.visited,
-    onVisitedShownChange: (visited: boolean) => changePrefs({ visited }),
+    onMap: { visited: prefs.visited, planned: prefs.planned },
+    onOnMapChange: (list: MapList, shown: boolean) => changePrefs({ [list]: shown }),
     onSelectCity: openCity,
     onSelectListCity: (city: CitySummary) => {
       if (account.open) account.leave();
