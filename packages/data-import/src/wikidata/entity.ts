@@ -11,6 +11,10 @@ export interface WikidataCity {
   founded: number | null;
   /** Wikipedia article URLs by site, for example enwiki. */
   wikipediaUrls: Record<string, string>;
+  /** Name of the flag's file on Wikimedia Commons, such as "Flagge Köln.svg". */
+  flagFile: string | null;
+  /** Name of the coat of arms' file on Wikimedia Commons. */
+  coatOfArmsFile: string | null;
 }
 
 // Shapes of the Wikidata JSON, limited to what is read here.
@@ -41,6 +45,8 @@ const property = {
   website: 'P856',
   inception: 'P571',
   pointInTime: 'P585',
+  flagImage: 'P41',
+  coatOfArmsImage: 'P94',
 } as const;
 
 const unitPrefix = 'http://www.wikidata.org/entity/';
@@ -80,6 +86,8 @@ export function parseWikidataCity(entity: WikidataEntityJson): WikidataCity {
         .filter(([site]) => site.endsWith('wiki'))
         .map(([site, link]) => [site, articleUrl(site.slice(0, -'wiki'.length), link.title)]),
     ),
+    flagFile: firstString(entity.claims?.[property.flagImage]),
+    coatOfArmsFile: firstString(entity.claims?.[property.coatOfArmsImage]),
   };
 }
 
@@ -139,6 +147,15 @@ function firstWebsite(statements: Statement[] | undefined): string | null {
   for (const statement of bestStatements(statements)) {
     const url = statement.mainsnak.datavalue?.value;
     if (typeof url === 'string' && /^https?:\/\//.test(url)) return url;
+  }
+  return null;
+}
+
+/** A Commons file property holds the file name without the "File:" prefix. */
+function firstString(statements: Statement[] | undefined): string | null {
+  for (const statement of bestStatements(statements)) {
+    const value = statement.mainsnak.datavalue?.value;
+    if (typeof value === 'string' && value.trim() !== '') return value.trim();
   }
   return null;
 }

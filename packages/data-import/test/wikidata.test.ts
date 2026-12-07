@@ -15,7 +15,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await sql`TRUNCATE wikidata_entities, city_tile_shapes, city_names, cities, municipalities, regions, countries, import_runs RESTART IDENTITY CASCADE`;
+  await sql`TRUNCATE wikidata_entities, commons_files, city_tile_shapes, city_names, cities, municipalities, regions, countries, import_runs RESTART IDENTITY CASCADE`;
 });
 
 /** The base fixture, with Wikidata IDs added to the village, the town and the hamlet. */
@@ -45,6 +45,8 @@ function wikidataCity(id: string, fields: Partial<WikidataCity> = {}): WikidataC
     website: null,
     founded: null,
     wikipediaUrls: {},
+    flagFile: null,
+    coatOfArmsFile: null,
     ...fields,
   };
 }
@@ -52,7 +54,7 @@ function wikidataCity(id: string, fields: Partial<WikidataCity> = {}): WikidataC
 async function city(name: string) {
   const [row] = await sql`
     SELECT name_en, population, population_year, population_source, wikipedia_url, area_km2,
-           elevation_m, website, founded
+           elevation_m, website, founded, flag_file, coat_of_arms_file
     FROM cities WHERE name_local = ${name}
   `;
   return row;
@@ -204,9 +206,41 @@ describe('Wikidata enrichment (FR-CITY-002)', () => {
 });
 
 describe('importWikidata', () => {
-  /** A fake Wikidata API that knows every requested item except Q13. */
-  function fakeWikidata(requested: string[][]) {
+  const fileClaim = (name: string) => [
+    { mainsnak: { snaktype: 'value', datavalue: { value: name } }, rank: 'normal' },
+  ];
+
+  /** A fake Commons API that has every file, in the public domain. */
+  function fakeCommons(url: URL) {
+    const titles = url.searchParams.get('titles')?.split('|') ?? [];
+    const pages = titles.map((title) => ({
+      title,
+      imageinfo: [
+        {
+          mime: 'image/svg+xml',
+          width: 500,
+          height: 300,
+          extmetadata: {
+            License: { value: 'pd' },
+            LicenseShortName: { value: 'Public domain' },
+            AttributionRequired: { value: 'false' },
+          },
+        },
+      ],
+    }));
+    return new Response(JSON.stringify({ query: { pages } }));
+  }
+
+  /**
+   * A fake Wikidata API that knows every requested item except Q13; Q10 has a flag and a coat of
+   * arms. Requests to Commons go to fakeCommons.
+   */
+  function fakeWikidata(requested: string[][], commonsRequested: string[][] = []) {
     return (async (url: URL) => {
+      if (url.hostname === 'commons.wikimedia.org') {
+        commonsRequested.push(url.searchParams.get('titles')?.split('|') ?? []);
+        return fakeCommons(url);
+      }
       const ids = url.searchParams.get('ids')?.split('|') ?? [];
       requested.push(ids);
       const entities = Object.fromEntries(
@@ -214,7 +248,14 @@ describe('importWikidata', () => {
           id,
           id === 'Q13'
             ? { id, missing: '' }
-            : { id, labels: { en: { value: `Label ${id}` } }, claims: {} },
+            : {
+                id,
+                labels: { en: { value: `Label ${id}` } },
+                claims:
+                  id === 'Q10'
+                    ? { P41: fileClaim('Flag Q10.svg'), P94: fileClaim('Arms Q10.svg') }
+                    : {},
+              },
         ]),
       );
       return new Response(JSON.stringify({ entities }));
@@ -232,10 +273,52 @@ describe('importWikidata', () => {
     });
 
     expect(requested).toEqual([['Q10', 'Q12', 'Q13', 'Q14']]);
-    expect(stats).toEqual({ requested: 4, fetched: 3, missing: 1 });
+    expect(stats).toEqual({ requested: 4, fetched: 3, missing: 1, commonsFiles: 2 });
     expect(await city('Weiler')).toMatchObject({ name_en: 'Label Q14' });
     const [run] = await sql`SELECT source_id, status FROM import_runs ORDER BY id DESC LIMIT 1`;
     expect(run).toMatchObject({ source_id: 'wikidata', status: 'succeeded' });
+  });
+
+  it('fetches the licence of flags and coats of arms and links them to the city (FR-CITY-012)', async () => {
+    await runOsmImport();
+    const commonsRequested: string[][] = [];
+
+    await importWikidata(sql, {
+      country,
+      refreshAfterDays: 30,
+      client: { userAgent: 'FlanrTest/0.0', fetch: fakeWikidata([], commonsRequested) },
+    });
+
+    expect(commonsRequested).toEqual([['File:Arms Q10.svg', 'File:Flag Q10.svg']]);
+    expect(await city('Großstadt')).toMatchObject({
+      flag_file: 'Flag Q10.svg',
+      coat_of_arms_file: 'Arms Q10.svg',
+    });
+    const files =
+      await sql`SELECT name, licence_code, attribution_required FROM commons_files ORDER BY name`;
+    expect(files).toEqual([
+      { name: 'Arms Q10.svg', licence_code: 'pd', attribution_required: false },
+      { name: 'Flag Q10.svg', licence_code: 'pd', attribution_required: false },
+    ]);
+  });
+
+  it('does not fetch Commons files again that were fetched recently', async () => {
+    await runOsmImport();
+    await importWikidata(sql, {
+      country,
+      refreshAfterDays: 30,
+      client: { userAgent: 'FlanrTest/0.0', fetch: fakeWikidata([]) },
+    });
+    await sql`UPDATE wikidata_entities SET fetched_at = '-infinity'`;
+    const commonsRequested: string[][] = [];
+
+    await importWikidata(sql, {
+      country,
+      refreshAfterDays: 30,
+      client: { userAgent: 'FlanrTest/0.0', fetch: fakeWikidata([], commonsRequested) },
+    });
+
+    expect(commonsRequested).toEqual([]);
   });
 
   it('does not fetch items again that were fetched recently', async () => {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { cityEmblemSchema } from './city-emblem.ts';
 import { settlementTypeSchema } from './city-search.ts';
 import { livedCitySchema } from './lived-city.ts';
 import { cityRatingSchema } from './rating.ts';
@@ -43,6 +44,9 @@ export const cityDetailsSchema = z.object({
   founded: z.number().int().nullable(),
   wikipediaUrl: z.string().nullable(),
   website: z.string().nullable(),
+  /** From Wikidata, with the file on Wikimedia Commons (FR-CITY-012). */
+  flag: cityEmblemSchema,
+  coatOfArms: cityEmblemSchema,
 });
 
 export type CityDetails = z.infer<typeof cityDetailsSchema>;

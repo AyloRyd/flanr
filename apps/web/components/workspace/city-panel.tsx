@@ -1,6 +1,7 @@
 import type { CityDetails, CommunityRating } from '@flanr/shared';
 import { useTranslations } from 'next-intl';
 import { CityFacts } from '@/components/city/city-facts';
+import { CityEmblems } from '@/components/city/city-emblems';
 import { CityHeader } from '@/components/city/city-header';
 import { CityLinks } from '@/components/city/city-links';
 import { CityShare } from '@/components/city/city-share';
@@ -62,6 +63,7 @@ export function CityPanel({ city, rating, own }: CityPanelProps) {
           />
         )}
         <CityFacts city={city} />
+        <CityEmblems city={city} />
         <CityLinks city={city} />
       </div>
     </PanelSheet>

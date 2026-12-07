@@ -127,6 +127,9 @@ export const cities = pgTable(
     website: text('website'),
     /** Year of founding or first mention. Negative for years BCE. */
     founded: smallint('founded'),
+    /** Commons files of the flag and the coat of arms, see commons_files (FR-CITY-012). */
+    flagFile: text('flag_file'),
+    coatOfArmsFile: text('coat_of_arms_file'),
     /** False when the city is missing from the latest import but kept because data may be linked to it (FR-CITY-006). */
     inSource: boolean('in_source').notNull().default(true),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

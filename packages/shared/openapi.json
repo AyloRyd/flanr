@@ -8173,6 +8173,218 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "flag": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "none"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "notLicensed"
+                              ]
+                            },
+                            "pageUrl": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "pageUrl"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "available"
+                              ]
+                            },
+                            "imageUrl": {
+                              "type": "string"
+                            },
+                            "pageUrl": {
+                              "type": "string"
+                            },
+                            "width": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "licence": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "url"
+                              ]
+                            },
+                            "author": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "attributionRequired": {
+                              "type": "boolean"
+                            },
+                            "insignia": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "imageUrl",
+                            "pageUrl",
+                            "width",
+                            "height",
+                            "licence",
+                            "author",
+                            "attributionRequired",
+                            "insignia"
+                          ]
+                        }
+                      ]
+                    },
+                    "coatOfArms": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "none"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "notLicensed"
+                              ]
+                            },
+                            "pageUrl": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "pageUrl"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "available"
+                              ]
+                            },
+                            "imageUrl": {
+                              "type": "string"
+                            },
+                            "pageUrl": {
+                              "type": "string"
+                            },
+                            "width": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "licence": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "url"
+                              ]
+                            },
+                            "author": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "attributionRequired": {
+                              "type": "boolean"
+                            },
+                            "insignia": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "imageUrl",
+                            "pageUrl",
+                            "width",
+                            "height",
+                            "licence",
+                            "author",
+                            "attributionRequired",
+                            "insignia"
+                          ]
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -8193,7 +8405,9 @@
                     "elevationM",
                     "founded",
                     "wikipediaUrl",
-                    "website"
+                    "website",
+                    "flag",
+                    "coatOfArms"
                   ]
                 }
               }

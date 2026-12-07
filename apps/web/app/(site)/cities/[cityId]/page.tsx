@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { CityEmblems } from '@/components/city/city-emblems';
 import { CityFacts } from '@/components/city/city-facts';
 import { CityHeader } from '@/components/city/city-header';
 import { CityLinks } from '@/components/city/city-links';
@@ -78,6 +79,7 @@ export default async function CityPage({ params }: CityPageProps) {
               username={own.username}
             />
           )}
+          <CityEmblems city={city} />
           <CityLinks city={city} />
         </div>
       </div>

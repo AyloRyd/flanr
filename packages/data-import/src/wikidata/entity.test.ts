@@ -147,4 +147,33 @@ describe('parseWikidataCity', () => {
     // Precision 7 is a century: too vague to show as a year.
     expect(founded('+1200-00-00T00:00:00Z', 7)).toBeNull();
   });
+
+  describe('flag and coat of arms (FR-CITY-012)', () => {
+    const file = (name: string, rank: 'preferred' | 'normal' | 'deprecated' = 'normal') => ({
+      mainsnak: { snaktype: 'value', datavalue: { value: name } },
+      rank,
+    });
+
+    it('reads the Commons files of the flag and the coat of arms', () => {
+      const city = entity({ P41: [file('Flagge Köln.svg')], P94: [file('DEU Koeln COA.svg')] });
+
+      expect(city).toMatchObject({
+        flagFile: 'Flagge Köln.svg',
+        coatOfArmsFile: 'DEU Koeln COA.svg',
+      });
+    });
+
+    it('takes the preferred file and skips deprecated ones', () => {
+      const city = entity({
+        P41: [file('Old flag.svg', 'deprecated'), file('Flag.svg')],
+        P94: [file('Lesser arms.svg'), file('Arms.svg', 'preferred')],
+      });
+
+      expect(city).toMatchObject({ flagFile: 'Flag.svg', coatOfArmsFile: 'Arms.svg' });
+    });
+
+    it('has none where the item has none', () => {
+      expect(entity({})).toMatchObject({ flagFile: null, coatOfArmsFile: null });
+    });
+  });
 });
