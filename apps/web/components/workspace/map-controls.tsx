@@ -80,9 +80,6 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
 
   const toggle = (key: ToggleKey, label: string, disabled = false) => (
     <div className="relative flex items-center gap-1 has-disabled:opacity-50">
-      <Label htmlFor={`map-option-${key}`} className="font-normal">
-        {label}
-      </Label>
       {key !== 'visited' && (
         // Above the row: below it the popup may end.
         <InfoTip
@@ -91,6 +88,9 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
           className="inset-x-0 bottom-full mb-1"
         />
       )}
+      <Label htmlFor={`map-option-${key}`} className="font-normal">
+        {label}
+      </Label>
       <Switch
         id={`map-option-${key}`}
         checked={prefs[key]}
