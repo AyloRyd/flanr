@@ -78,6 +78,8 @@ Both default and custom lists can be either public or private, and everything is
 
 All of this information is shown on a world map with different types of visualization. There are three default visualization modes for the general statistics and for the map as a kind of personal workspace. In the first mode, markers are based on the number of visits, and both their size and colour change depending on how many times the user has been to a city. In the second mode, markers are based on the user's rating, and their colour changes depending on the rating. In the third mode, markers are based on the city's population, and both their size and colour change with it. These are only the defaults, and more modes may be added later.
 
+The map itself is part of the workspace, so later the user may also shape how it looks, much as Mapbox lets a map be shaped: which details of the base map are shown (road, transit and place labels, points of interest, 3D buildings, trees and landmarks), its own colours for land, water, parks, roads and buildings, and perhaps a palette in Flanr's own colours. The first version offers only the light of the map (dawn, day, dusk or night) and its colour theme (default, faded or monochrome); the rest is an idea for later.
+
 Users also get various visual statistics for individual countries and regions, as well as a calendar of trips, imagined as something like GitHub's commit calendar.
 
 Dated visits also make monthly visual statistics possible. For example, the app could show which cities were visited during a year, month by month, either by switching between months or by gradually filling in the map. This is not a high-priority feature and will be described in more detail closer to implementation.
