@@ -1,9 +1,10 @@
 'use client';
 
-import { SignInButton, useClerk, useUser } from '@clerk/nextjs';
-import { ArrowUpRight, LogOut } from 'lucide-react';
+import { SignInButton, useUser } from '@clerk/nextjs';
+import { ArrowUpRight, ChevronsUpDown } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { AccountMenuCover } from '@/components/account-menu';
 import { Button } from '@/components/ui/button';
 import { SidebarNav, type SidebarNavProps } from '@/components/workspace/sidebar/sidebar-nav';
 import { cn } from '@/lib/utils';
@@ -59,21 +60,18 @@ function Wordmark() {
   );
 }
 
-/** The signed-in user at the bottom of the panel, or an offer to sign in. */
+/**
+ * The signed-in user at the bottom of the panel, or an offer to sign in. A click opens the
+ * account menu: profile, settings, the account and signing out.
+ */
 function AccountCard() {
-  const t = useTranslations('workspace');
   const { user } = useUser();
-  const clerk = useClerk();
 
   if (!user) return <GuestPrompt />;
   const email = user.primaryEmailAddress?.emailAddress;
   return (
-    <div className="relative flex items-center gap-1 overflow-hidden rounded-xl border bg-linear-to-br from-primary/12 via-background to-background p-1.5">
-      <Link
-        href="/me"
-        aria-label={t('nav.profile')}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1.5 hover:bg-background/60"
-      >
+    <AccountMenuCover className="group rounded-xl outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+      <div className="flex items-center gap-3 overflow-hidden rounded-xl border bg-linear-to-br from-primary/12 via-background to-background p-3 transition-colors group-hover:border-primary/40">
         <span className="shrink-0 rounded-full bg-linear-to-tr from-primary to-amber-400 p-0.5 shadow-[0_0_10px_1px_color-mix(in_oklch,var(--primary)_35%,transparent)]">
           {/* A Clerk avatar, which Next.js does not need to resize. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -83,23 +81,15 @@ function AccountCard() {
             className="size-9 rounded-full border-2 border-background object-cover"
           />
         </span>
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">
             {user.fullName ?? user.username}
           </span>
           {email && <span className="block truncate text-xs text-muted-foreground">{email}</span>}
         </span>
-      </Link>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={t('account.signOut')}
-        onClick={() => void clerk.signOut({ redirectUrl: '/map' })}
-        className="shrink-0 text-muted-foreground"
-      >
-        <LogOut />
-      </Button>
-    </div>
+        <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      </div>
+    </AccountMenuCover>
   );
 }
 

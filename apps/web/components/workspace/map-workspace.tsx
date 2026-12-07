@@ -13,7 +13,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { AccountMenu } from '@/components/account-menu';
+import { FloatingSignIn } from '@/components/account-menu';
 import { AccountButton, AccountScreen } from '@/components/workspace/account-screen';
 import { NorthButton } from '@/components/map/north-button';
 import { Button } from '@/components/ui/button';
@@ -227,7 +227,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
           )}
         >
           <div className="hidden sm:flex">
-            <AccountMenu floating />
+            <FloatingSignIn />
           </div>
           <MapControls data={data} prefs={prefs} onChange={changePrefs} />
           <NorthButton map={map} />

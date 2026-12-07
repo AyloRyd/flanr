@@ -44,6 +44,12 @@ export function isNarrow(page: Page): boolean {
   return (page.viewportSize()?.width ?? 1280) < 640;
 }
 
+/** Opens the map's left panel on a wide screen, unless it is open. */
+export async function openLeftPanel(page: Page): Promise<void> {
+  const toggle = page.getByRole('button', { name: en.workspace.toggleLeftPanel });
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+}
+
 /**
  * Chooses an item of Clerk's account menu. Clerk renders the menu again while it settles, so an
  * item can leave the page under the click; the menu is then opened and the item clicked again.
@@ -58,6 +64,8 @@ export async function chooseFromAccountMenu(page: Page, item: string): Promise<v
     return;
   }
   const menuButton = page.getByRole('button', { name: /open user menu/i });
+  // On the map the account menu opens from the bottom of the left panel (§6.1).
+  if (page.url().includes('/map')) await openLeftPanel(page);
   // Exactly, so that the map's "Map settings" button is not taken for "Settings".
   const entry = page.getByRole('button', { name: item, exact: true });
   await expect(async () => {

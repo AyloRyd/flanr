@@ -8,11 +8,11 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 /**
- * Over the map Clerk's button lies on top of the avatar that `AvatarRings` draws, unseen, and
- * only opens its menu. As styles: Clerk's own win over classes.
+ * Clerk's button can lie on top of what Flanr draws, unseen, and only open its menu. As styles:
+ * Clerk's own win over classes.
  */
 const fill = { width: '100%', height: '100%' };
-const floatingElements = {
+const coverElements = {
   rootBox: fill,
   userButtonBox: fill,
   // The whole button unseen, its hover and focus rings too; the avatar in its menu stays.
@@ -34,77 +34,95 @@ function showText(text: string) {
  * (FR-AUTH-008), signing out (FR-AUTH-007) and a link to the user's own profile.
  * A client component, so that it changes as soon as the user signs in or out; on the server
  * Clerk renders it with the session of the request.
- * Floating, it stands over the map beside the map buttons and is as large as they are.
  */
-export function AccountMenu({ floating = false }: { floating?: boolean }) {
-  const t = useTranslations('auth');
-  const { user } = useUser();
-  const email = user?.primaryEmailAddress?.emailAddress;
-  const elements = {
-    ...(floating ? floatingElements : {}),
-    ...(email ? { userPreviewSecondaryIdentifier: showText(email) } : {}),
-  };
-
+export function AccountMenu() {
   return (
     <>
       <Show when="signed-out">
-        {/* Clerk returns the user to the page they were on after signing in. */}
-        <SignInButton mode="redirect">
-          <Button
-            variant="outline"
-            className={cn(
-              'rounded-full',
-              floating && 'h-10 bg-background shadow-md dark:bg-background dark:hover:bg-muted',
-            )}
-          >
-            {t('signIn')}
-          </Button>
-        </SignInButton>
+        <SignIn />
       </Show>
       <Show when="signed-in">
-        <AvatarRings floating={floating}>
-          <UserButton appearance={{ elements }}>
-            <UserButton.MenuItems>
-              <UserButton.Link
-                label={t('profile')}
-                labelIcon={<UserRound className="size-4" />}
-                href="/me"
-              />
-              <UserButton.Link
-                label={t('settings')}
-                labelIcon={<Settings className="size-4" />}
-                href="/settings"
-              />
-            </UserButton.MenuItems>
-          </UserButton>
-        </AvatarRings>
+        <UserMenu cover={false} />
       </Show>
     </>
   );
 }
 
 /**
- * Over the map, the avatar with the size and corners of the map buttons: a thin white ring
- * outside and a ring in Flanr's colour that glows inside it. The avatar is drawn here, so that
- * it sits exactly in the middle of the rings; Clerk's own lies over it to open the menu.
+ * Over the map only guests have a button at the top: a signed-in user opens the account menu
+ * from the account at the bottom of the left panel (§6.1).
  */
-function AvatarRings({ floating, children }: { floating: boolean; children: ReactNode }) {
-  const { user } = useUser();
-  if (!floating) return children;
+export function FloatingSignIn() {
   return (
-    <div className="relative size-10 rounded-xl bg-white p-px outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2 shadow-[0_0_8px_1px_color-mix(in_oklch,var(--primary)_35%,transparent)]">
-      <div className="size-full rounded-[calc(var(--radius-xl)-1px)] bg-primary p-[2px]">
-        {user && (
-          // A Clerk avatar, which Next.js does not need to resize.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={user.imageUrl}
-            alt=""
-            className="size-full rounded-[calc(var(--radius-xl)-3px)] object-cover"
-          />
+    <Show when="signed-out">
+      <SignIn floating />
+    </Show>
+  );
+}
+
+function SignIn({ floating = false }: { floating?: boolean }) {
+  const t = useTranslations('auth');
+  return (
+    // Clerk returns the user to the page they were on after signing in.
+    <SignInButton mode="redirect">
+      <Button
+        variant="outline"
+        className={cn(
+          'rounded-full',
+          floating && 'h-10 bg-background shadow-md dark:bg-background dark:hover:bg-muted',
         )}
+      >
+        {t('signIn')}
+      </Button>
+    </SignInButton>
+  );
+}
+
+/**
+ * The account menu that opens from what `children` draws, for a signed-in user: Clerk's button
+ * lies unseen over it.
+ */
+export function AccountMenuCover({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn('relative', className)}>
+      {children}
+      <div className="absolute inset-0">
+        <UserMenu cover />
       </div>
-      <div className="absolute inset-0">{children}</div>
     </div>
+  );
+}
+
+/** Clerk's button with its menu, which has Flanr's profile and settings among its items. */
+function UserMenu({ cover }: { cover: boolean }) {
+  const t = useTranslations('auth');
+  const { user } = useUser();
+  const email = user?.primaryEmailAddress?.emailAddress;
+  const elements = {
+    ...(cover ? coverElements : {}),
+    ...(email ? { userPreviewSecondaryIdentifier: showText(email) } : {}),
+  };
+
+  return (
+    <UserButton appearance={{ elements }}>
+      <UserButton.MenuItems>
+        <UserButton.Link
+          label={t('profile')}
+          labelIcon={<UserRound className="size-4" />}
+          href="/me"
+        />
+        <UserButton.Link
+          label={t('settings')}
+          labelIcon={<Settings className="size-4" />}
+          href="/settings"
+        />
+      </UserButton.MenuItems>
+    </UserButton>
   );
 }

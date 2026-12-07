@@ -1,7 +1,7 @@
 import { clerk, setupClerkTestingToken } from '@clerk/testing/playwright';
 import en from '../messages/en.json' with { type: 'json' };
 import { signInTestUser } from './users';
-import { expect, isNarrow, test } from './test';
+import { expect, isNarrow, openLeftPanel, test } from './test';
 
 const signInButton = (page: import('@playwright/test').Page) =>
   page.getByRole('button', { name: en.auth.signIn });
@@ -53,6 +53,8 @@ test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async
 
   // The server renders the signed-in header, so the session reached the proxy too.
   await expect(signInButton(page)).toBeHidden();
+  // The account menu opens from the bottom of the left panel (§6.1).
+  await openLeftPanel(page);
   const userButton = page.getByRole('button', { name: /open user menu/i });
   await expect(userButton).toBeVisible();
 
@@ -61,7 +63,8 @@ test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async
   await expect(page.getByRole('button', { name: /manage account/i })).toBeVisible();
   await page.getByRole('button', { name: /^sign out$/i }).click();
 
-  await expect(signInButton(page)).toBeVisible();
+  // A guest has one over the map and one in the open left panel.
+  await expect(signInButton(page).first()).toBeVisible();
   await page.reload();
   await expect(signInButton(page)).toBeVisible();
 });
