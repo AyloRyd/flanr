@@ -27,11 +27,6 @@ pnpm dev
 | API      | http://localhost:8787/health |
 | Database | localhost:5433               |
 
-`.scripts/flanr` does the same and, once the web server answers, prints the links to the map
-and the settings, locally and over Tailscale, and the account to test the map with. It reads
-them from `.env` (`DEV_TAILSCALE_URL`, `DEV_TEST_LOGIN_EMAIL`, `DEV_TEST_LOGIN_PASSWORD`).
-Ctrl+C stops all of it.
-
 ### Other commands
 
 | Command             | What it does                                    |
