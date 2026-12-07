@@ -31,9 +31,10 @@ export const boundaryMinZoom: Record<SettlementType, number> = {
 
 /**
  * A boundary at least this wide or tall on the screen is in the tiles before the zoom of its
- * type: below it a marker would cover all or most of it, so it is not worth sending.
+ * type. It is the width of the smallest marker on the map (radius 7 with its ring, zoomed out to
+ * 0.85): a smaller boundary is hidden under any marker, a larger one shows around some.
  */
-export const boundaryMinPixels = 24;
+export const boundaryMinPixels = 15;
 
 /** Web Mercator metres per screen pixel at a zoom, for Mapbox's 512-pixel tiles. */
 export function metresPerPixel(zoom: number): number {
