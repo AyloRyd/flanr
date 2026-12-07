@@ -35,7 +35,8 @@ export function Sidebar({
         className,
       )}
     >
-      <header className="flex items-center justify-between gap-2 pt-3 pr-3 pb-4 pl-3.5">
+      {/* Set apart as the account at the bottom is: a line and a tint of Flanr's colour. */}
+      <header className="flex items-center justify-between gap-2 border-b bg-linear-to-br from-primary/12 via-background to-background pt-3 pr-3 pb-3 pl-3.5">
         <Wordmark />
         <Button
           variant="ghost"
@@ -47,7 +48,7 @@ export function Sidebar({
           <X />
         </Button>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-2">
         <SidebarNav {...nav} guestPrompt={<GuestPrompt />} />
       </div>
       <footer className="flex flex-col gap-2 border-t p-2">
