@@ -173,7 +173,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
             above the panels. */}
         <div
           {...mapOverlay}
-          className="absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur transition-shadow has-[input:focus]:border-primary/50 has-[input:focus]:shadow-[0_0_10px_2px_color-mix(in_oklch,var(--primary)_35%,transparent)] sm:right-auto sm:z-20 sm:w-[24rem] sm:rounded-xl sm:pr-3 sm:pl-1"
+          className="absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur transition-shadow has-[input:focus]:border-primary has-[input:focus]:shadow-[0_0_0_1px_var(--primary),0_0_14px_3px_color-mix(in_oklch,var(--primary)_45%,transparent)] sm:right-auto sm:z-20 sm:w-[24rem] sm:rounded-xl sm:pr-3 sm:pl-1"
         >
           <Button
             variant="ghost"
