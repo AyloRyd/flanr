@@ -126,7 +126,7 @@ function Home({
 
   return (
     <nav aria-label={t('label')} className="flex flex-col gap-1">
-      <NavSection>
+      <NavSection title={t('social')}>
         <NavItem icon={Newspaper} label={t('feed')} soon />
       </NavSection>
 
