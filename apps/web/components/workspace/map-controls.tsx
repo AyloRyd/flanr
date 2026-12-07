@@ -79,7 +79,7 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
       >
         {data && <div className="p-3">{toggle('visited', tw('showVisited'))}</div>}
         {data && (
-          <div className="flex flex-col gap-2 p-3">
+          <div className={cn('flex flex-col gap-2 p-3', hidden && 'opacity-50')}>
             <p id="map-mode" className="text-xs font-medium text-muted-foreground">
               {t('mode.label')}
             </p>
@@ -90,7 +90,7 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
               // Choosing the chosen mode again keeps it rather than leaving none.
               onValueChange={(mode) => mode && onChange({ mode: mode as MapMode })}
               aria-labelledby="map-mode"
-              className="grid grid-cols-3 rounded-lg bg-muted p-0.5 data-disabled:opacity-50"
+              className="grid grid-cols-3 rounded-lg bg-muted p-0.5"
             >
               {mapModes.map((mode) => (
                 <ToggleGroup.Item
