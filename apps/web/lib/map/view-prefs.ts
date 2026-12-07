@@ -6,6 +6,10 @@ import {
 } from './base-styles';
 import { mapModes, type MapMode } from './markers';
 
+/** The map's own light or dark look, apart from the interface's theme. */
+export const mapThemes = ['light', 'dark', 'system'] as const;
+export type MapTheme = (typeof mapThemes)[number];
+
 /** How the user set up the map workspace; remembered in the browser (FR-MAP-008). */
 export interface MapPrefs {
   mode: MapMode;
@@ -26,6 +30,8 @@ export interface MapPrefs {
   baseStyle: BaseStyleName;
   /** The globe or the flat map (FR-MAP-002). */
   projection: ProjectionName;
+  /** Light or dark map, or as the system is; the interface has its own theme (§6.1). */
+  mapTheme: MapTheme;
 }
 
 export const defaultMapPrefs: MapPrefs = {
@@ -39,6 +45,7 @@ export const defaultMapPrefs: MapPrefs = {
   legend: true,
   baseStyle: 'standard',
   projection: 'globe',
+  mapTheme: 'system',
 };
 
 /** Reads stored preferences; anything missing or not understood keeps its default. */
@@ -64,5 +71,6 @@ export function readMapPrefs(stored: string | null): MapPrefs {
     baseStyle: baseStyleNames.find((style) => style === raw.baseStyle) ?? defaultMapPrefs.baseStyle,
     projection:
       projectionNames.find((name) => name === raw.projection) ?? defaultMapPrefs.projection,
+    mapTheme: mapThemes.find((theme) => theme === raw.mapTheme) ?? defaultMapPrefs.mapTheme,
   };
 }

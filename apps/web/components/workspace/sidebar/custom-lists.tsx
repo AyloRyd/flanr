@@ -33,15 +33,19 @@ function useLoaded<T>(load: () => Promise<T>, key: string): Loaded<T> {
   return loaded.key === key ? loaded.result : { state: 'loading' };
 }
 
-/** The user's custom lists with their numbers of cities, and a way to make a new one. */
-export function CustomLists({ onOpen }: { onOpen: (list: List) => void }) {
+interface CustomListsProps {
+  onOpen: (list: List) => void;
+  /** Grows when a list is made, so that the lists load again. */
+  version: number;
+}
+
+/** The user's custom lists with their numbers of cities. */
+export function CustomLists({ onOpen, version }: CustomListsProps) {
   const t = useTranslations('workspace.nav');
-  const [version, setVersion] = useState(0);
   const lists = useLoaded(loadMyLists, String(version));
 
   return (
     <div className="flex flex-col gap-2">
-      <NewListDialog onCreated={() => setVersion(version + 1)} />
       {lists.state === 'loading' && <Placeholder rows={3} />}
       {lists.state === 'failed' && <Note>{t('loadFailed')}</Note>}
       {lists.state === 'ready' && lists.value.length === 0 && <Note>{t('noLists')}</Note>}
@@ -117,13 +121,19 @@ export function CustomListCities({
   );
 }
 
-function NewListDialog({ onCreated }: { onCreated: () => void }) {
+/** A small button that makes a new list in a dialog. */
+export function NewListButton({ onCreated }: { onCreated: () => void }) {
   const t = useTranslations('lists');
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="self-start">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setOpen(true)}
+        className="h-7 shrink-0 px-2"
+      >
         <Plus aria-hidden />
         {t('new')}
       </Button>

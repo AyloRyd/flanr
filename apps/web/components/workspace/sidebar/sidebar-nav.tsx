@@ -26,8 +26,13 @@ import { useTheme } from 'next-themes';
 import { useState, type ReactNode } from 'react';
 import { RatingValue } from '@/components/city/rating-value';
 import { Button } from '@/components/ui/button';
+import { InfoTip } from '@/components/ui/info-tip';
 import { CityList } from '@/components/workspace/city-list';
-import { CustomListCities, CustomLists } from '@/components/workspace/sidebar/custom-lists';
+import {
+  CustomListCities,
+  CustomLists,
+  NewListButton,
+} from '@/components/workspace/sidebar/custom-lists';
 import { NavCount, NavItem, NavSection } from '@/components/workspace/sidebar/nav-item';
 import { cn } from '@/lib/utils';
 
@@ -61,6 +66,7 @@ export interface SidebarNavProps {
  */
 export function SidebarNav(props: SidebarNavProps) {
   const [view, setView] = useState<View>({ kind: 'home' });
+  const [listsVersion, setListsVersion] = useState(0);
   const home = () => setView({ kind: 'home' });
 
   switch (view.kind) {
@@ -71,8 +77,12 @@ export function SidebarNav(props: SidebarNavProps) {
       return <DefaultListView {...props} kind={view.kind} onBack={home} />;
     case 'lists':
       return (
-        <SubView title={<ListsTitle />} onBack={home}>
-          <CustomLists onOpen={(list) => setView({ kind: 'list', list })} />
+        <SubView
+          title={<ListsTitle />}
+          action={<NewListButton onCreated={() => setListsVersion((version) => version + 1)} />}
+          onBack={home}
+        >
+          <CustomLists version={listsVersion} onOpen={(list) => setView({ kind: 'list', list })} />
         </SubView>
       );
     case 'list':
@@ -175,16 +185,25 @@ const themes = [
   { value: 'system', icon: Monitor },
 ] as const;
 
-/** The theme as three small icon buttons at the end of a row. */
+/** The interface's theme as three small icon buttons at the end of a row; the map has its own. */
 function ThemeRow() {
   const t = useTranslations('theme');
+  const tNav = useTranslations('workspace.nav');
   const { theme, setTheme } = useTheme();
   const current = theme ?? 'system';
 
   return (
-    <div className="flex items-center gap-3 px-2.5 py-1.5 text-sm">
+    <div className="relative flex items-center gap-3 px-2.5 py-1.5 text-sm">
       <Palette aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
-      <span className="flex-1">{t('label')}</span>
+      <span className="flex flex-1 items-center gap-1">
+        {t('label')}
+        {/* Above the row, as wide as the panel: below it the panel may end. */}
+        <InfoTip
+          label={tNav('themeInfoLabel')}
+          text={tNav('themeInfo')}
+          className="inset-x-1 bottom-full mb-1"
+        />
+      </span>
       <div role="group" aria-label={t('label')} className="flex rounded-lg bg-muted p-0.5">
         {themes.map(({ value, icon: Icon }) => (
           <button
@@ -255,12 +274,14 @@ function ListsTitle() {
 interface SubViewProps {
   title: ReactNode;
   count?: number;
+  /** A button at the right end of the header. */
+  action?: ReactNode;
   onBack: () => void;
   children: ReactNode;
 }
 
 /** A list in place of the navigation, with the way back above it. */
-function SubView({ title, count, onBack, children }: SubViewProps) {
+function SubView({ title, count, action, onBack, children }: SubViewProps) {
   const t = useTranslations('workspace.nav');
   return (
     <div className="flex min-h-0 flex-col gap-2">
@@ -276,6 +297,7 @@ function SubView({ title, count, onBack, children }: SubViewProps) {
         </Button>
         <h3 className="min-w-0 flex-1 truncate font-semibold">{title}</h3>
         {count !== undefined && <NavCount count={count} />}
+        {action}
       </div>
       <div className="px-0.5">{children}</div>
     </div>

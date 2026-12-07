@@ -7,7 +7,10 @@ import {
   Globe,
   Grid3x3,
   Map as MapIcon,
+  Monitor,
+  Moon,
   Star,
+  Sun,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -17,13 +20,14 @@ import { useMemo } from 'react';
 import { BaseStyleSwitch } from '@/components/map/base-map';
 import { MapLegend } from '@/components/map/map-legend';
 import { Button } from '@/components/ui/button';
+import { InfoTip } from '@/components/ui/info-tip';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Segmented } from '@/components/ui/segmented';
 import { Switch } from '@/components/ui/switch';
 import { projectionNames, type ProjectionName } from '@/lib/map/base-styles';
 import { legendFor, mapModes, type MapMode } from '@/lib/map/markers';
-import type { MapPrefs } from '@/lib/map/view-prefs';
+import { mapThemes, type MapPrefs, type MapTheme } from '@/lib/map/view-prefs';
 import { cn } from '@/lib/utils';
 
 const modeIcons: Record<MapMode, LucideIcon> = {
@@ -31,6 +35,8 @@ const modeIcons: Record<MapMode, LucideIcon> = {
   rating: Star,
   population: Users,
 };
+
+const mapThemeIcons: Record<MapTheme, LucideIcon> = { light: Sun, dark: Moon, system: Monitor };
 
 /** The globe, and a grid of meridians and parallels for the flat map. */
 const projectionIcons: Record<ProjectionName, LucideIcon> = { globe: Globe, mercator: Grid3x3 };
@@ -46,11 +52,13 @@ interface MapControlsProps {
 /**
  * How the map shows things, behind a small button at the corner of the map: the visited cities
  * at all, the mode with its legend (FR-MAP-005), small markers, values inside markers, markers for all
- * cities (FR-MAP-003), the base style (FR-MAP-001) and the projection (FR-MAP-002).
+ * cities (FR-MAP-003), the base style (FR-MAP-001), the projection (FR-MAP-002) and the map's own
+ * theme (§6.1).
  */
 export function MapControls({ data, prefs, onChange, className }: MapControlsProps) {
   const t = useTranslations('map');
   const tw = useTranslations('workspace');
+  const tTheme = useTranslations('theme');
   const legend = useMemo(() => legendFor(prefs.mode, data?.visited ?? []), [prefs.mode, data]);
 
   // Without the visited cities the options for them have nothing to change.
@@ -148,6 +156,23 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
             onChange={(projection) => onChange({ projection })}
             optionLabel={(projection) => t(`projection.${projection}`)}
             optionIcon={(projection) => projectionIcons[projection]}
+          />
+          <div className="relative mt-1 flex items-center gap-1">
+            <p className="text-xs font-medium text-muted-foreground">{t('theme.label')}</p>
+            {/* Above the label, over the projection: below it the popup may end. */}
+            <InfoTip
+              label={t('theme.infoLabel')}
+              text={t('theme.info')}
+              className="inset-x-0 bottom-full mb-1"
+            />
+          </div>
+          <Segmented
+            label={t('theme.label')}
+            options={mapThemes}
+            value={prefs.mapTheme}
+            onChange={(mapTheme) => onChange({ mapTheme })}
+            optionLabel={(theme) => tTheme(theme)}
+            optionIcon={(theme) => mapThemeIcons[theme]}
           />
         </div>
         {data && (

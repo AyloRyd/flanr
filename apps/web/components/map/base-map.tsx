@@ -23,6 +23,7 @@ import {
   type ProjectionName,
 } from '@/lib/map/base-styles';
 import type { Bounds } from '@/lib/map/layers';
+import type { MapTheme } from '@/lib/map/view-prefs';
 
 /** The public token of the Mapbox account; without it the map is not shown. */
 const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
@@ -73,6 +74,8 @@ interface BaseMapProps {
   baseStyle?: BaseStyleName;
   /** The globe, by default, or the flat map (FR-MAP-002). */
   projection?: ProjectionName;
+  /** The map's own theme; without it the map follows the interface's theme. */
+  mapTheme?: MapTheme;
   /** Hides the base map's names of settlements, for a map that draws Flanr's (FR-MAP-003). */
   ownCityNames?: boolean;
   /** Scrolling the page over the map does not zoom it; for maps inside a longer page. */
@@ -94,13 +97,16 @@ export function BaseMap({
   onMap,
   baseStyle,
   projection = 'globe',
+  mapTheme,
   ownCityNames = false,
   cooperativeGestures = false,
   className,
 }: BaseMapProps) {
   const t = useTranslations('map');
-  const { resolvedTheme } = useTheme();
-  const dark = resolvedTheme === 'dark';
+  const { resolvedTheme, systemTheme } = useTheme();
+  const theme =
+    mapTheme === undefined ? resolvedTheme : mapTheme === 'system' ? systemTheme : mapTheme;
+  const dark = theme === 'dark';
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapboxMap | null>(null);
   const [ownStyle, setOwnStyle] = useState<BaseStyleName>('standard');

@@ -151,18 +151,6 @@ const markerScale = [
   ['zoom'],
   ...zoomStops.flatMap(({ zoom, scale }) => [zoom, scale]),
 ] as ExpressionSpecification;
-/** The same scale for circles; the zoom can only be the input of the outermost expression. */
-const radius: ExpressionSpecification = [
-  'interpolate',
-  ['linear'],
-  ['zoom'],
-  2,
-  ['*', ['get', 'radius'], 0.85],
-  8,
-  ['get', 'radius'],
-  14,
-  ['*', ['get', 'radius'], 1.3],
-];
 
 /**
  * The user's visited cities in the style of the mode (FR-MAP-005). Each marker is one image
@@ -198,9 +186,11 @@ export function addVisitedLayer(map: MapboxMap, data: MarkerCollection): void {
   });
 }
 
-/** The planned cities as hollow markers, apart from the visited ones (FR-MAP-006). */
+/**
+ * The planned cities as white markers with a black ring and a clock, below the visited ones
+ * (FR-MAP-006).
+ */
 export function addPlannedLayer(map: MapboxMap, data: MarkerCollection, visible: boolean): void {
-  // The planned markers are circles; their images serve only the names beside them.
   addMarkerImages(
     map,
     data.features.map((marker) => marker.properties),
@@ -211,15 +201,20 @@ export function addPlannedLayer(map: MapboxMap, data: MarkerCollection, visible:
     map.addLayer(
       {
         id: layerIds.planned,
-        type: 'circle',
+        type: 'symbol',
         source: layerIds.planned,
+        layout: {
+          'icon-image': ['get', 'image'],
+          'icon-size': markerScale,
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': false,
+          'icon-padding': 0,
+        },
         paint: {
-          'circle-radius': radius,
-          'circle-color': casing,
-          'circle-opacity': 0.6,
-          'circle-stroke-color': ['get', 'color'],
-          'circle-stroke-width': ['get', 'strokeWidth'],
-          'circle-emissive-strength': emissive,
+          'icon-emissive-strength': emissive,
+          // As in the visited layer: Mapbox needs a symbol layer of a source with a feature
+          // state to depend on it.
+          'icon-opacity': ['case', selected, 1, 1],
         },
       },
       map.getLayer(layerIds.visited) ? layerIds.visited : undefined,

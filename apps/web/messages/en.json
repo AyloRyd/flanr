@@ -325,6 +325,11 @@
       "globe": "Globe",
       "mercator": "Flat"
     },
+    "theme": {
+      "label": "Map theme",
+      "infoLabel": "About the map theme",
+      "info": "This theme changes only the map. The theme of the interface is in the menu at the left of the map, or on the account screen on a phone."
+    },
     "mode": {
       "label": "Show cities by",
       "visits": "Number of visits",
@@ -451,7 +456,9 @@
       "emptyList": "No cities in this list yet. Add them from a city’s panel.",
       "cityCount": "{count, plural, one {# city} other {# cities}}",
       "private": "Private",
-      "loadFailed": "This could not be loaded. Try again later."
+      "loadFailed": "This could not be loaded. Try again later.",
+      "themeInfo": "This theme changes only the interface. To set the map’s theme on its own, open the map settings and choose a light, dark or system map theme there.",
+      "themeInfoLabel": "About the theme"
     }
   },
   "lists": {

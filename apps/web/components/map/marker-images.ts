@@ -30,11 +30,12 @@ export function drawMarker(marker: MarkerImage): ImageData {
   context.fill();
   context.lineWidth = strokeWidth;
   // A white ring sets dark markers apart; light markers need a dark one.
-  context.strokeStyle = light ? 'rgba(17, 24, 39, 0.45)' : '#ffffff';
+  context.strokeStyle = marker.ring ?? (light ? 'rgba(17, 24, 39, 0.45)' : '#ffffff');
   context.stroke();
 
   context.fillStyle = ink;
   if (marker.symbol === 'house') drawHouse(context, centre, radius * 0.95, color);
+  else if (marker.symbol === 'clock') drawClock(context, centre, radius * 0.62, ink);
   else if (marker.value) drawValue(context, marker.value, centre, radius);
 
   return context.getImageData(0, 0, size, size);
@@ -86,6 +87,21 @@ function drawHouse(
   const door = half * 0.22;
   context.fillStyle = background;
   context.fillRect(centre - door, bottom - half * 0.55, door * 2, half * 0.55);
+}
+
+/** A clock face of the given radius, centred, with its hands at ten past ten. */
+function drawClock(context: CanvasRenderingContext2D, centre: number, radius: number, ink: string) {
+  context.strokeStyle = ink;
+  context.lineWidth = radius * 0.28;
+  context.lineCap = 'round';
+  context.beginPath();
+  context.arc(centre, centre, radius, 0, Math.PI * 2);
+  context.stroke();
+  context.beginPath();
+  context.moveTo(centre, centre - radius * 0.6);
+  context.lineTo(centre, centre);
+  context.lineTo(centre + radius * 0.45, centre + radius * 0.2);
+  context.stroke();
 }
 
 /** Adds the images that the markers need and the map does not have yet. */
