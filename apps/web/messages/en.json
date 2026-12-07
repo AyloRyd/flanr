@@ -391,7 +391,7 @@
     "boundaries": "Boundaries of visited cities",
     "optionInfo": {
       "label": "About “{option}”",
-      "smallMarkers": "Every visited city becomes a small dot of its colour. It helps when a whole country is in view.",
+      "smallMarkers": "Every marked city, visited or planned, becomes a small dot of its colour. It helps when a whole country is in view.",
       "values": "Each marker shows its number of visits, rating or population. Which one follows the mode above.",
       "boundaries": "Outlines the area of every visited city. Where the marker covers the city, the outline is left out.",
       "cityMarkers": "Puts a dot on every city Flanr knows, also on those without a name on the map. This is an experiment and may go away."
