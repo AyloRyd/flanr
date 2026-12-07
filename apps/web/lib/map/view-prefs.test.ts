@@ -13,7 +13,8 @@ describe('remembered map preferences (FR-MAP-008, FR-MAP-002)', () => {
       legend: false,
       baseStyle: 'satellite',
       projection: 'mercator',
-      mapTheme: 'dark',
+      mapLight: 'dusk',
+      mapPalette: 'faded',
     });
 
     expect(readMapPrefs(stored)).toEqual({
@@ -27,12 +28,14 @@ describe('remembered map preferences (FR-MAP-008, FR-MAP-002)', () => {
       legend: false,
       baseStyle: 'satellite',
       projection: 'mercator',
-      mapTheme: 'dark',
+      mapLight: 'dusk',
+      mapPalette: 'faded',
     });
   });
 
   it('gives the map the system theme until the user picks one (§6.1)', () => {
-    expect(defaultMapPrefs.mapTheme).toBe('system');
+    expect(defaultMapPrefs.mapLight).toBe('day');
+    expect(defaultMapPrefs.mapPalette).toBe('default');
   });
 
   it('shows the visited cities and the legend unless the user hid them', () => {
@@ -45,7 +48,13 @@ describe('remembered map preferences (FR-MAP-008, FR-MAP-002)', () => {
     expect(readMapPrefs('{not json')).toEqual(defaultMapPrefs);
     expect(
       readMapPrefs(
-        JSON.stringify({ mode: 'heat', visited: 'yes', projection: 'cone', mapTheme: 'sepia' }),
+        JSON.stringify({
+          mode: 'heat',
+          visited: 'yes',
+          projection: 'cone',
+          mapLight: 'noon',
+          mapPalette: 'sepia',
+        }),
       ),
     ).toEqual(defaultMapPrefs);
   });

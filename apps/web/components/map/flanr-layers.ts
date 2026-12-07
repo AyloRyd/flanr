@@ -123,7 +123,7 @@ function addMunicipalityOutlines(map: MapboxMap): void {
       'line-color': [
         'match',
         ['config', 'lightPreset', basemapId],
-        'night',
+        ['dusk', 'night'],
         'hsl(215, 12%, 36%)',
         'hsl(220, 8%, 66%)',
       ],

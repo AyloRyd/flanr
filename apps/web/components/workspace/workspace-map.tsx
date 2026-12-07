@@ -371,7 +371,7 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
         onMap={handOver}
         baseStyle={prefs.baseStyle}
         projection={prefs.projection}
-        mapTheme={prefs.mapTheme}
+        mapLook={{ light: prefs.mapLight, palette: prefs.mapPalette }}
         ownCityNames
         className={className}
       />

@@ -326,9 +326,21 @@
       "mercator": "Flat"
     },
     "theme": {
-      "label": "Map theme",
-      "infoLabel": "About the map theme",
-      "info": "This theme changes only the map. The theme of the interface is in the menu at the left of the map, or on the account screen on a phone."
+      "infoLabel": "About the map's light and colours",
+      "info": "The light and the colours change only the map. The theme of the interface is in the menu at the left of the map, or on the account screen on a phone."
+    },
+    "light": {
+      "label": "Light",
+      "dawn": "Dawn",
+      "day": "Day",
+      "dusk": "Dusk",
+      "night": "Night"
+    },
+    "palette": {
+      "label": "Colours",
+      "default": "Default",
+      "faded": "Faded",
+      "monochrome": "Monochrome"
     },
     "mode": {
       "label": "Show cities by",

@@ -7,10 +7,11 @@ import {
   Globe,
   Grid3x3,
   Map as MapIcon,
-  Monitor,
   Moon,
   Star,
   Sun,
+  Sunrise,
+  Sunset,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -25,9 +26,15 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Segmented } from '@/components/ui/segmented';
 import { Switch } from '@/components/ui/switch';
-import { projectionNames, type ProjectionName } from '@/lib/map/base-styles';
+import {
+  mapLights,
+  mapPalettes,
+  projectionNames,
+  type MapLight,
+  type ProjectionName,
+} from '@/lib/map/base-styles';
 import { legendFor, mapModes, type MapMode } from '@/lib/map/markers';
-import { mapThemes, type MapPrefs, type MapTheme } from '@/lib/map/view-prefs';
+import type { MapPrefs } from '@/lib/map/view-prefs';
 import { cn } from '@/lib/utils';
 
 const modeIcons: Record<MapMode, LucideIcon> = {
@@ -36,7 +43,12 @@ const modeIcons: Record<MapMode, LucideIcon> = {
   population: Users,
 };
 
-const mapThemeIcons: Record<MapTheme, LucideIcon> = { light: Sun, dark: Moon, system: Monitor };
+const lightIcons: Record<MapLight, LucideIcon> = {
+  dawn: Sunrise,
+  day: Sun,
+  dusk: Sunset,
+  night: Moon,
+};
 
 /** The globe, and a grid of meridians and parallels for the flat map. */
 const projectionIcons: Record<ProjectionName, LucideIcon> = { globe: Globe, mercator: Grid3x3 };
@@ -61,7 +73,6 @@ type ToggleKey = 'visited' | 'values' | 'smallMarkers' | 'cityMarkers' | 'bounda
 export function MapControls({ data, prefs, onChange, className }: MapControlsProps) {
   const t = useTranslations('map');
   const tw = useTranslations('workspace');
-  const tTheme = useTranslations('theme');
   const legend = useMemo(() => legendFor(prefs.mode, data?.visited ?? []), [prefs.mode, data]);
 
   // Without the visited cities the options for them have nothing to change.
@@ -168,7 +179,7 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
             optionIcon={(projection) => projectionIcons[projection]}
           />
           <div className="relative mt-1 flex items-center gap-1">
-            <p className="text-xs font-medium text-muted-foreground">{t('theme.label')}</p>
+            <p className="text-xs font-medium text-muted-foreground">{t('light.label')}</p>
             {/* Above the label, over the projection: below it the popup may end. */}
             <InfoTip
               label={t('theme.infoLabel')}
@@ -177,12 +188,21 @@ export function MapControls({ data, prefs, onChange, className }: MapControlsPro
             />
           </div>
           <Segmented
-            label={t('theme.label')}
-            options={mapThemes}
-            value={prefs.mapTheme}
-            onChange={(mapTheme) => onChange({ mapTheme })}
-            optionLabel={(theme) => tTheme(theme)}
-            optionIcon={(theme) => mapThemeIcons[theme]}
+            label={t('light.label')}
+            options={mapLights}
+            value={prefs.mapLight}
+            onChange={(mapLight) => onChange({ mapLight })}
+            optionLabel={(light) => t(`light.${light}`)}
+            optionIcon={(light) => lightIcons[light]}
+            className="px-0.5 [&>button]:px-1.5"
+          />
+          <p className="mt-1 text-xs font-medium text-muted-foreground">{t('palette.label')}</p>
+          <Segmented
+            label={t('palette.label')}
+            options={mapPalettes}
+            value={prefs.mapPalette}
+            onChange={(mapPalette) => onChange({ mapPalette })}
+            optionLabel={(palette) => t(`palette.${palette}`)}
           />
         </div>
         {data && (

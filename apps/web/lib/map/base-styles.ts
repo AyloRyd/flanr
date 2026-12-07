@@ -119,10 +119,31 @@ const satellite = {
 };
 
 /** The configuration of the Standard style for a base style and theme. */
-export function basemapConfig(name: BaseStyleName, dark: boolean) {
+/** The lights of Mapbox's Standard style, from the morning to the night. */
+export const mapLights = ['dawn', 'day', 'dusk', 'night'] as const;
+export type MapLight = (typeof mapLights)[number];
+
+/** The colour themes of Mapbox's Standard style. */
+export const mapPalettes = ['default', 'faded', 'monochrome'] as const;
+export type MapPalette = (typeof mapPalettes)[number];
+
+/** How the base map looks, apart from the interface's theme (§6.1). */
+export interface MapLook {
+  light: MapLight;
+  palette: MapPalette;
+}
+
+/** Whether Flanr's own layers need their look for a dark map. */
+export function isDarkLight(light: MapLight): boolean {
+  return light === 'dusk' || light === 'night';
+}
+
+export function basemapConfig(name: BaseStyleName, look: MapLook) {
   const imagery = name === 'satellite';
   return {
-    lightPreset: dark && !imagery ? 'night' : 'day',
+    // The imagery is a photo taken by day.
+    lightPreset: imagery ? 'day' : look.light,
+    theme: look.palette,
     // Buildings in 3D would hide the imagery.
     show3dObjects: !imagery,
   };
@@ -154,7 +175,7 @@ export const satelliteLayer: LayerSpecification = {
  */
 export function mapStyle(
   name: BaseStyleName,
-  dark: boolean,
+  look: MapLook,
   standard: StyleSpecification | null,
 ): StyleSpecification {
   const imagery = name === 'satellite';
@@ -167,7 +188,7 @@ export function mapStyle(
         id: basemapId,
         url: standardStyleUrl,
         ...(standard ? { data: standard } : {}),
-        config: basemapConfig(name, dark),
+        config: basemapConfig(name, look),
       },
     ],
     sources: imagery ? { [satelliteSourceId]: satelliteSource } : {},
