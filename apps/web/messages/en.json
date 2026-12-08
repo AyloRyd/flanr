@@ -15,29 +15,6 @@
     "dark": "Dark",
     "system": "System"
   },
-  "home": {
-    "title": "Every city you have been to, in one place",
-    "lead": "Log your visits, rate cities on what matters to you and see your travels on a map.",
-    "explore": "Explore the world",
-    "features": {
-      "log": {
-        "title": "Log your visits",
-        "text": "Mark the cities you have been to, with a date or without, and the ones you have lived in."
-      },
-      "rate": {
-        "title": "Rate cities",
-        "text": "Rate a city on what matters to you and see how others rate it."
-      },
-      "map": {
-        "title": "Your map",
-        "text": "See your cities by visits, by rating or by population."
-      },
-      "calendar": {
-        "title": "Your trip calendar",
-        "text": "Every day you travelled, in one picture of the year."
-      }
-    }
-  },
   "city": {
     "settlementType": {
       "city": "City",

@@ -71,13 +71,8 @@ async function openNavList(page: Page, name: string) {
     .click();
 }
 
-test('a guest goes from the landing page to the map and opens a city (FR-MAP-008, FR-MAP-004)', async ({
-  page,
-}) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.home.title);
-  await page.getByRole('link', { name: en.home.explore }).click();
-  await expect(page).toHaveURL(/\/map$/);
+test('a guest opens the map and a city (FR-MAP-008, FR-MAP-004)', async ({ page }) => {
+  await page.goto('/map');
   // No personal data for a guest: the left panel offers to sign in.
   await openNavigation(page);
   await expect(leftPanel(page)).toContainText(workspace.guest);
