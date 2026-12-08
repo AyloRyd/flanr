@@ -18,7 +18,7 @@ export function PanelLinks({ city }: { city: CityDetails }) {
               href={link.url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm hover:bg-secondary"
+              className="inline-flex items-center gap-1 rounded-lg border px-3 py-1 text-sm hover:bg-secondary"
             >
               {link.label}
               <ArrowUpRight aria-hidden className="size-3.5 text-muted-foreground" />

@@ -51,7 +51,10 @@ export function PanelOwn({ cityName, own, criteria }: PanelOwnProps) {
               icon: <Star aria-hidden />,
               label: t('tiles.rating'),
               state: data.rating ? (
-                <RatingValue value={data.rating.subjective} className="min-w-10 py-0.5" />
+                <RatingValue
+                  value={data.rating.subjective}
+                  className="min-w-10 rounded-sm py-0.5"
+                />
               ) : (
                 t('tiles.rate')
               ),
@@ -91,7 +94,7 @@ export function PanelOwn({ cityName, own, criteria }: PanelOwnProps) {
             <li key={list.id}>
               <Link
                 href={profilePath(own.username, `/lists/${list.id}`)}
-                className="inline-block rounded-full bg-secondary px-3 py-1 text-sm hover:underline"
+                className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm hover:underline"
               >
                 {list.title}
               </Link>
