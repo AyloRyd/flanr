@@ -286,7 +286,7 @@ export function addHazeLayer(map: MapboxMap, boundary: GeoJSON.MultiPolygon | nu
       source: layerIds.haze,
       paint: {
         'fill-color': '#ffffff',
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9.5, 0, 11, 0.55],
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9.5, 0, 10.5, 0.4],
         'fill-emissive-strength': emissive,
       },
     },
