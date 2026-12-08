@@ -123,9 +123,9 @@ export interface MapLook {
 export function basemapConfig(name: BaseStyleName, look: MapLook) {
   const imagery = name === 'satellite';
   return {
-    // The imagery is a photo taken by day.
+    // The imagery is a photo taken by day, in its own colours; the settings show both inactive.
     lightPreset: imagery ? 'day' : look.light,
-    theme: look.palette,
+    theme: imagery ? 'default' : look.palette,
     // Buildings in 3D would hide the imagery.
     show3dObjects: !imagery,
   };
