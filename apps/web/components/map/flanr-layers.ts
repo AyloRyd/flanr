@@ -8,7 +8,7 @@ import {
 } from '@/components/map/marker-images';
 import { basemapId } from '@/lib/map/base-styles';
 import { zoomStops } from '@/lib/map/marker-scale';
-import type { MarkerCollection } from '@/lib/map/layers';
+import type { MarkerCollection, UnvisitedList } from '@/lib/map/layers';
 
 /**
  * Flanr's own layers on top of the base map (FR-MAP-003): the city tiles of the API, the
@@ -25,9 +25,10 @@ export const layerIds = {
   cityPoints: 'flanr-city-points',
   cityLabels: 'flanr-city-labels',
   visitedNames: 'flanr-visited-names',
-  plannedNames: 'flanr-planned-names',
+  unvisitedNames: 'flanr-unvisited-names',
   visited: 'flanr-visited',
-  planned: 'flanr-planned',
+  /** The cities of the Planned list and the Wishlist, in one layer filtered by list. */
+  unvisited: 'flanr-unvisited',
   selection: 'flanr-selection',
 } as const;
 
@@ -186,23 +187,31 @@ export function addVisitedLayer(map: MapboxMap, data: MarkerCollection): void {
   });
 }
 
+/** Which of the lists of cities the user has not visited the map shows (FR-MAP-006). */
+export type ShownUnvisited = Record<UnvisitedList, boolean>;
+
 /**
- * The planned cities as white markers with a black ring and a clock, below the visited ones
- * (FR-MAP-006).
+ * The cities of the Planned list and the Wishlist as white markers with a black ring and a clock
+ * or a heart, below the visited ones (FR-MAP-006). The two lists share a layer, so that they
+ * share the room, the names and the clicks of their markers; a filter shows each on its own.
  */
-export function addPlannedLayer(map: MapboxMap, data: MarkerCollection, visible: boolean): void {
+export function addUnvisitedLayer(
+  map: MapboxMap,
+  data: MarkerCollection,
+  shown: ShownUnvisited,
+): void {
   addMarkerImages(
     map,
     data.features.map((marker) => marker.properties),
   );
-  setSourceData(map, layerIds.planned, data);
-  if (!map.getLayer(layerIds.planned)) {
-    // Below the visited cities: a city is never in both lists (BR-004).
+  setSourceData(map, layerIds.unvisited, data);
+  if (!map.getLayer(layerIds.unvisited)) {
+    // Below the visited cities: a city is never in two default lists (BR-004).
     map.addLayer(
       {
-        id: layerIds.planned,
+        id: layerIds.unvisited,
         type: 'symbol',
-        source: layerIds.planned,
+        source: layerIds.unvisited,
         layout: {
           'icon-image': ['get', 'image'],
           'icon-size': markerScale,
@@ -220,8 +229,12 @@ export function addPlannedLayer(map: MapboxMap, data: MarkerCollection, visible:
       map.getLayer(layerIds.visited) ? layerIds.visited : undefined,
     );
   }
-  for (const id of [layerIds.planned, layerIds.plannedNames]) {
-    if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+  const lists = (Object.keys(shown) as UnvisitedList[]).filter((list) => shown[list]);
+  const filter: ExpressionSpecification = ['in', ['get', 'list'], ['literal', lists]];
+  for (const id of [layerIds.unvisited, layerIds.unvisitedNames]) {
+    if (!map.getLayer(id)) continue;
+    map.setFilter(id, filter);
+    map.setLayoutProperty(id, 'visibility', lists.length > 0 ? 'visible' : 'none');
   }
 }
 
@@ -263,7 +276,7 @@ export function selectBoundary(map: MapboxMap, cityId: number | null, previous: 
     if (cityId !== null) map.setFeatureState({ ...target, id: cityId }, { selected: true });
   }
   // The name beside the city's marker.
-  for (const source of [layerIds.visited, layerIds.planned]) {
+  for (const source of [layerIds.visited, layerIds.unvisited]) {
     if (!map.getSource(source)) continue;
     if (previous !== null) map.setFeatureState({ source, id: previous }, { selected: false });
     if (cityId !== null) map.setFeatureState({ source, id: cityId }, { selected: true });
@@ -276,7 +289,7 @@ function moveNamesOffRing(map: MapboxMap, cityId: number | null): void {
   const offsets = [
     { id: layerIds.cityLabels, offset: dotNameOffset(cityId) },
     { id: layerIds.visitedNames, offset: markerNameOffset(cityId) },
-    { id: layerIds.plannedNames, offset: markerNameOffset(cityId) },
+    { id: layerIds.unvisitedNames, offset: markerNameOffset(cityId) },
   ];
   for (const { id, offset } of offsets) {
     if (map.getLayer(id)) map.setLayoutProperty(id, 'text-radial-offset', offset);
@@ -306,9 +319,9 @@ function setSourceData(map: MapboxMap, id: string, data: GeoJSON.FeatureCollecti
 /** The layers a click looks in for a city, the topmost first. */
 export const clickableLayers = [
   layerIds.visitedNames,
-  layerIds.plannedNames,
+  layerIds.unvisitedNames,
   layerIds.visited,
-  layerIds.planned,
+  layerIds.unvisited,
   layerIds.cityLabels,
   layerIds.cityPoints,
   layerIds.boundaryFill,
@@ -452,9 +465,9 @@ export function addCityLabels(map: MapboxMap, marked: number[]): void {
   }
   addCityDot(map);
   const below = [
-    layerIds.plannedNames,
+    layerIds.unvisitedNames,
     layerIds.visitedNames,
-    layerIds.planned,
+    layerIds.unvisited,
     layerIds.visited,
   ].find((id) => map.getLayer(id));
   map.addLayer(
@@ -503,13 +516,13 @@ export function addCityLabels(map: MapboxMap, marked: number[]): void {
 function addMarkerNames(map: MapboxMap): void {
   const names = [
     { id: layerIds.visitedNames, source: layerIds.visited },
-    { id: layerIds.plannedNames, source: layerIds.planned },
+    { id: layerIds.unvisitedNames, source: layerIds.unvisited },
   ];
   for (const { id, source } of names) {
     if (map.getLayer(id) || !map.getLayer(source)) continue;
     const above = map.getLayer(layerIds.visitedNames) ? layerIds.visitedNames : undefined;
     const below =
-      above ?? [layerIds.planned, layerIds.visited].find((layer) => map.getLayer(layer));
+      above ?? [layerIds.unvisited, layerIds.visited].find((layer) => map.getLayer(layer));
     map.addLayer(
       {
         id,

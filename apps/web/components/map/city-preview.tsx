@@ -87,7 +87,13 @@ function OwnData({ own, ownerName }: { own: OwnMapData; ownerName: string | null
           own.livedIn && t('livedIn'),
           own.visitCount > 0 && t('visits', { count: own.visitCount }),
         ].filter((fact): fact is string => Boolean(fact))
-      : [own.kind === 'planned' ? t('planned') : t('notVisited')];
+      : [
+          own.kind === 'planned'
+            ? t('planned')
+            : own.kind === 'wishlist'
+              ? t('wishlist')
+              : t('notVisited'),
+        ];
 
   return (
     <div className="text-sm">

@@ -22,21 +22,34 @@ function refreshCity(cityId: number): void {
   revalidatePath('/map', 'layout');
 }
 
-export type PlanResult = { ok: true } | { ok: false; problem: 'visited' | 'failed' };
+/** The default lists that the user fills: the Planned list and the Wishlist. */
+export type UnvisitedList = 'planned' | 'wishlist';
+
+export type ListedResult = { ok: true } | { ok: false; problem: 'visited' | 'failed' };
 
 /**
- * Adds the city to the signed-in user's Planned list or removes it (FR-LIST-002). The API checks
- * the session and refuses a visited city (BR-004).
+ * Adds the city to the signed-in user's Planned list or Wishlist, or removes it (FR-LIST-002,
+ * FR-LIST-011). The API checks the session, refuses a visited city and takes the city out of the
+ * other list (BR-004).
  */
-export async function setPlanned(cityId: number, planned: boolean): Promise<PlanResult> {
+export async function setListed(
+  list: UnvisitedList,
+  cityId: number,
+  listed: boolean,
+): Promise<ListedResult> {
   const api = serverApi();
   const path = { params: { path: { cityId } } };
-  const { response } = planned
-    ? await api.PUT('/v1/planned-cities/{cityId}', path)
-    : await api.DELETE('/v1/planned-cities/{cityId}', path);
+  const { response } =
+    list === 'planned'
+      ? listed
+        ? await api.PUT('/v1/planned-cities/{cityId}', path)
+        : await api.DELETE('/v1/planned-cities/{cityId}', path)
+      : listed
+        ? await api.PUT('/v1/wishlist-cities/{cityId}', path)
+        : await api.DELETE('/v1/wishlist-cities/{cityId}', path);
 
-  // Removing a city that is no longer planned leaves the list as the user wanted it.
-  const done = response.ok || (!planned && response.status === 404);
+  // Removing a city that is no longer in the list leaves the list as the user wanted it.
+  const done = response.ok || (!listed && response.status === 404);
   if (done) {
     refreshCity(cityId);
     return { ok: true };

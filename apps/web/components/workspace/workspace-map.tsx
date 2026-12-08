@@ -13,7 +13,7 @@ import { useCitySummary } from '@/components/map/use-city-summary';
 import {
   addCityLabels,
   addCityTiles,
-  addPlannedLayer,
+  addUnvisitedLayer,
   addSelectionLayer,
   addVisitedLayer,
   clickableLayers,
@@ -27,7 +27,7 @@ import { useWorkspace } from '@/components/workspace/workspace-context';
 import {
   boundaryZoom,
   boundsOf,
-  plannedLayer,
+  unvisitedLayer,
   positionOf,
   visitedLayer,
   type Bounds,
@@ -161,14 +161,26 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
       }),
     [prefs.mode, prefs.values, prefs.smallMarkers, shownCities],
   );
-  const planned = useMemo(
-    () => plannedLayer(data?.planned ?? [], { small: prefs.smallMarkers }),
+  const unvisited = useMemo(
+    () =>
+      unvisitedLayer(
+        { planned: data?.planned ?? [], wishlist: data?.wishlist ?? [] },
+        { small: prefs.smallMarkers },
+      ),
     [data, prefs.smallMarkers],
+  );
+  const shownUnvisited = useMemo(
+    () => ({ planned: prefs.planned, wishlist: prefs.wishlist }),
+    [prefs.planned, prefs.wishlist],
   );
   const marked = useMemo(
     () =>
-      [...shownCities, ...(prefs.planned ? (data?.planned ?? []) : [])].map((city) => city.cityId),
-    [shownCities, data, prefs.planned],
+      [
+        ...shownCities,
+        ...(prefs.planned ? (data?.planned ?? []) : []),
+        ...(prefs.wishlist ? (data?.wishlist ?? []) : []),
+      ].map((city) => city.cityId),
+    [shownCities, data, prefs.planned, prefs.wishlist],
   );
   const outlined = useMemo(
     () => (prefs.boundaries ? shownCities.map((city) => city.cityId) : []),
@@ -189,7 +201,8 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
 
   const current = useRef({
     visited,
-    planned,
+    unvisited,
+    shownUnvisited,
     marked,
     outlined,
     prefs,
@@ -199,7 +212,8 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   useEffect(() => {
     current.current = {
       visited,
-      planned,
+      unvisited,
+      shownUnvisited,
       marked,
       outlined,
       prefs,
@@ -211,7 +225,7 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     const now = current.current;
     addCityTiles(target);
     showCityMarkers(target, now.prefs.cityMarkers);
-    addPlannedLayer(target, now.planned, now.prefs.planned);
+    addUnvisitedLayer(target, now.unvisited, now.shownUnvisited);
     addVisitedLayer(target, now.visited);
     addCityLabels(target, now.marked);
     addSelectionLayer(target, now.selectedPosition);
@@ -227,8 +241,8 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   }, [map, visited]);
 
   useEffect(() => {
-    if (map?.getSource(layerIds.planned)) addPlannedLayer(map, planned, prefs.planned);
-  }, [map, planned, prefs.planned]);
+    if (map?.getSource(layerIds.unvisited)) addUnvisitedLayer(map, unvisited, shownUnvisited);
+  }, [map, unvisited, shownUnvisited]);
 
   useEffect(() => {
     if (map) setMarkedCities(map, marked);
@@ -345,7 +359,7 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   const card = useCityCard(map);
   const ownCity =
     card &&
-    [...(data?.visited ?? []), ...(data?.planned ?? [])].find(
+    [...(data?.visited ?? []), ...(data?.planned ?? []), ...(data?.wishlist ?? [])].find(
       (city) => city.cityId === card.cityId,
     );
   // Other cities have only their name, type and capital status in the tiles.
@@ -414,9 +428,9 @@ const capitalStatuses: readonly string[] = [
 /** Layers whose features are the points of cities, which a right click opens the card of. */
 const cardLayers = [
   layerIds.visitedNames,
-  layerIds.plannedNames,
+  layerIds.unvisitedNames,
   layerIds.visited,
-  layerIds.planned,
+  layerIds.unvisited,
   layerIds.cityLabels,
   layerIds.cityPoints,
 ];

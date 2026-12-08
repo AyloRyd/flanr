@@ -37,13 +37,14 @@ import { NavCount, NavItem, NavSection } from '@/components/workspace/sidebar/na
 import { cn } from '@/lib/utils';
 
 /** The lists that can be shown on the map. */
-export type MapList = 'visited' | 'planned';
+export type MapList = 'visited' | 'planned' | 'wishlist';
 
 /** What the panel shows: the navigation, or one of the lists in its place. */
 type View =
   | { kind: 'home' }
   | { kind: 'visited' }
   | { kind: 'planned' }
+  | { kind: 'wishlist' }
   | { kind: 'lists' }
   | { kind: 'list'; list: List };
 
@@ -74,6 +75,7 @@ export function SidebarNav(props: SidebarNavProps) {
       return <Home {...props} onOpen={setView} />;
     case 'visited':
     case 'planned':
+    case 'wishlist':
       return <DefaultListView {...props} kind={view.kind} onBack={home} />;
     case 'lists':
       return (
@@ -135,7 +137,7 @@ function Home({
       <NavSection title={t('yourCities')}>
         {listRow('visited', MapPinCheck)}
         {listRow('planned', Bookmark)}
-        <NavItem icon={Heart} label={t('wishlist')} soon />
+        {listRow('wishlist', Heart)}
       </NavSection>
 
       <NavSection title={t('explore')}>
@@ -239,7 +241,7 @@ function DefaultListView({
   onBack,
   onSelectCity,
   guestPrompt,
-}: SidebarNavProps & { kind: 'visited' | 'planned'; onBack: () => void }) {
+}: SidebarNavProps & { kind: MapList; onBack: () => void }) {
   const t = useTranslations('workspace');
   const title = t(`nav.${kind}`);
 
@@ -260,11 +262,18 @@ function DefaultListView({
           details={(city) => <VisitedDetails city={city} />}
           onSelect={onSelectCity}
         />
-      ) : (
+      ) : kind === 'planned' ? (
         <CityList
           label={t('lists.planned')}
           cities={data.planned}
           empty={t('lists.noPlanned')}
+          onSelect={onSelectCity}
+        />
+      ) : (
+        <CityList
+          label={t('lists.wishlist')}
+          cities={data.wishlist}
+          empty={t('lists.noWishlist')}
           onSelect={onSelectCity}
         />
       )}

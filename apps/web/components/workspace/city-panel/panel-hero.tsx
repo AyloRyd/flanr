@@ -1,12 +1,10 @@
 import type { CityDetails, CityEmblem, CommunityRating } from '@flanr/shared';
-import { Flag, Heart, Shield } from 'lucide-react';
+import { Flag, Shield } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { CapitalBadge } from '@/components/city/capital-badge';
 import { LogVisitButton } from '@/components/city/log-visit-button';
-import { PlanButton } from '@/components/city/plan-button';
-import { StrikeLine } from '@/components/city/strike-line';
+import { DefaultListButton } from '@/components/city/default-list-button';
 import { useCapitalLabel } from '@/components/city/use-capital-label';
-import { Button } from '@/components/ui/button';
 import type { OwnData } from '@/lib/city-page';
 import { PanelCommunityRating } from './panel-community-rating';
 
@@ -74,16 +72,26 @@ export function PanelHero({
             registeredOn={own?.registeredOn ?? null}
             buttonClassName="h-10 rounded-r-none px-2"
           />
-          {/* A visited city cannot be planned; the button stays, inactive (FR-LIST-002, BR-004). */}
-          <PlanButton
+          {/* A visited city can be neither planned nor in the Wishlist; the buttons stay,
+              inactive (BR-004). A city moves between the two lists with one click. */}
+          <DefaultListButton
+            list="planned"
             cityId={city.id}
             signedIn={own !== null}
-            planned={own?.data.planned ?? false}
+            listed={own?.data.planned ?? false}
             iconOnly
             unavailable={own?.data.visited ?? false}
             buttonClassName="-ml-px size-10 rounded-none"
           />
-          <WishlistSoon />
+          <DefaultListButton
+            list="wishlist"
+            cityId={city.id}
+            signedIn={own !== null}
+            listed={own?.data.wishlist ?? false}
+            iconOnly
+            unavailable={own?.data.visited ?? false}
+            buttonClassName="-ml-px size-10 rounded-l-none rounded-r-xl"
+          />
         </div>
         <div className="ml-auto">
           <PanelCommunityRating rating={rating} />
@@ -147,26 +155,5 @@ function FlagChip({ emblem }: { emblem: CityEmblem }) {
       alt={t('alt.flag')}
       className="h-8 w-auto max-w-16 shrink-0 rounded object-contain shadow-[0_0_0_1px_var(--border)]"
     />
-  );
-}
-
-/** The Wishlist, which is coming: shown, inactive, with a tooltip that says so. */
-function WishlistSoon() {
-  const t = useTranslations('city');
-
-  return (
-    // An inactive button shows no tooltip of its own, so the wrapper carries it.
-    <span title={t('wishlistSoon')} className="inline-flex">
-      <Button
-        variant="outline"
-        size="icon-lg"
-        disabled
-        aria-label={t('wishlistSoon')}
-        className="relative -ml-px size-10 rounded-l-none rounded-r-xl"
-      >
-        <Heart aria-hidden />
-        <StrikeLine />
-      </Button>
-    </span>
   );
 }

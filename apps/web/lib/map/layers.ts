@@ -13,6 +13,7 @@ import {
   markerImageId,
   plannedStyle,
   smallMarker,
+  wishlistStyle,
   type MapMode,
   type MarkerImage,
   type MarkerStyle,
@@ -32,7 +33,12 @@ export interface MarkerProperties extends MarkerImage {
   sortKey: number;
   /** The name of the marker's image on the map (markerImageId). */
   image: string;
+  /** For a city that is not visited: the list it is in, which the map shows or hides on its own. */
+  list?: UnvisitedList;
 }
+
+/** The default lists of cities the user has not visited (BR-004). */
+export type UnvisitedList = 'planned' | 'wishlist';
 
 export type MarkerCollection = GeoJSON.FeatureCollection<GeoJSON.Point, MarkerProperties>;
 
@@ -83,22 +89,35 @@ export function visitedLayer(
   };
 }
 
-/** The planned cities of a user, in a style of their own (FR-MAP-006). */
-export function plannedLayer(
-  cities: MapCity[],
+const unvisitedStyles: Record<UnvisitedList, MarkerStyle> = {
+  planned: plannedStyle,
+  wishlist: wishlistStyle,
+};
+
+/**
+ * The cities of the Planned list and the Wishlist of a user, each list in a style of its own and
+ * marked with its list, so that the map can show or hide each (FR-MAP-006). A city is in at most
+ * one of them (BR-004).
+ */
+export function unvisitedLayer(
+  lists: Pick<UserMap, UnvisitedList>,
   { small = false }: { small?: boolean } = {},
 ): MarkerCollection {
-  const style = small ? smallMarker(plannedStyle) : plannedStyle;
-  return {
-    type: 'FeatureCollection',
-    features: cities.map((city) => feature(city, style, 0)),
-  };
+  const features = (['planned', 'wishlist'] as const).flatMap((list) => {
+    const style = small ? smallMarker(unvisitedStyles[list]) : unvisitedStyles[list];
+    return lists[list].map((city) => {
+      const marker = feature(city, style, 0);
+      return { ...marker, properties: { ...marker.properties, list } };
+    });
+  });
+  return { type: 'FeatureCollection', features };
 }
 
 /** The user's data for one city of the map, for the preview (FR-MAP-004). */
 export type OwnMapData =
   | { kind: 'visited'; visitCount: number; livedIn: boolean; rating: number | null }
   | { kind: 'planned' }
+  | { kind: 'wishlist' }
   | { kind: 'none' };
 
 export function ownMapData(map: UserMap, cityId: number): OwnMapData {
@@ -108,6 +127,7 @@ export function ownMapData(map: UserMap, cityId: number): OwnMapData {
     return { kind: 'visited', visitCount, livedIn, rating };
   }
   if (map.planned.some((city) => city.cityId === cityId)) return { kind: 'planned' };
+  if (map.wishlist.some((city) => city.cityId === cityId)) return { kind: 'wishlist' };
   return { kind: 'none' };
 }
 

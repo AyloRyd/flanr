@@ -8,7 +8,7 @@ import { CityPreview } from '@/components/map/city-preview';
 import { BaseMap, type InitialView } from '@/components/map/base-map';
 import {
   addCityTiles,
-  addPlannedLayer,
+  addUnvisitedLayer,
   addSelectionLayer,
   addVisitedLayer,
   clickableLayers,
@@ -24,7 +24,7 @@ import {
   boundaryZoom,
   boundsOf,
   ownMapData,
-  plannedLayer,
+  unvisitedLayer,
   positionOf,
   visitedLayer,
 } from '@/lib/map/layers';
@@ -46,9 +46,12 @@ interface Picked {
 
 const worldView: InitialView = { center: [10, 35], zoom: 1.2 };
 
+/** Every city on the user's map, of all three default lists. */
+const ownCities = (data: UserMap) => [...data.visited, ...data.planned, ...data.wishlist];
+
 /**
  * A user's map (FR-MAP-005…007): the visited cities in one of three modes with a legend, the
- * planned cities on request, and the preview of a selected city (FR-MAP-004). What it shows is
+ * planned cities and the Wishlist on request, and the preview of a selected city (FR-MAP-004). What it shows is
  * kept in the URL.
  */
 export function UserMapView({ data, ownerName, initialView }: UserMapViewProps) {
@@ -60,23 +63,27 @@ export function UserMapView({ data, ownerName, initialView }: UserMapViewProps) 
   );
 
   const visited = useMemo(() => visitedLayer(view.mode, data.visited), [view.mode, data.visited]);
-  const planned = useMemo(() => plannedLayer(data.planned), [data.planned]);
+  const unvisited = useMemo(() => unvisitedLayer(data), [data]);
+  const shownUnvisited = useMemo(
+    () => ({ planned: view.planned, wishlist: view.wishlist }),
+    [view.planned, view.wishlist],
+  );
   const legend = useMemo(() => legendFor(view.mode, data.visited), [view.mode, data.visited]);
   const selectedPosition = useMemo(() => {
     if (!picked) return null;
-    const own = [...data.visited, ...data.planned].find((city) => city.cityId === picked.cityId);
+    const own = ownCities(data).find((city) => city.cityId === picked.cityId);
     return own ? positionOf(own) : picked.position;
   }, [picked, data]);
 
   // The map adds its layers again after every change of style, from the newest data.
-  const current = useRef({ visited, planned, view, selectedPosition, picked });
+  const current = useRef({ visited, unvisited, shownUnvisited, selectedPosition, picked });
   useEffect(() => {
-    current.current = { visited, planned, view, selectedPosition, picked };
+    current.current = { visited, unvisited, shownUnvisited, selectedPosition, picked };
   });
   const onStyleLoad = useCallback((target: MapboxMap) => {
     const now = current.current;
     addCityTiles(target);
-    addPlannedLayer(target, now.planned, now.view.planned);
+    addUnvisitedLayer(target, now.unvisited, now.shownUnvisited);
     addVisitedLayer(target, now.visited);
     addSelectionLayer(target, now.selectedPosition);
     selectBoundary(target, now.picked?.cityId ?? null, null);
@@ -95,8 +102,8 @@ export function UserMapView({ data, ownerName, initialView }: UserMapViewProps) 
   }, [map, visited]);
 
   useEffect(() => {
-    if (map?.getSource(layerIds.planned)) addPlannedLayer(map, planned, view.planned);
-  }, [map, planned, view.planned]);
+    if (map?.getSource(layerIds.unvisited)) addUnvisitedLayer(map, unvisited, shownUnvisited);
+  }, [map, unvisited, shownUnvisited]);
 
   const selectedId = picked?.cityId ?? null;
   const previousSelected = useRef<number | null>(null);
@@ -149,7 +156,7 @@ export function UserMapView({ data, ownerName, initialView }: UserMapViewProps) 
   const preview = useCitySummary(selectedId);
 
   const mapInitialView = useMemo((): InitialView => {
-    const own = [...data.visited, ...data.planned].find((city) => city.cityId === selectedId);
+    const own = ownCities(data).find((city) => city.cityId === selectedId);
     if (own) return { center: positionOf(own), zoom: boundaryZoom(own.settlementType) };
     const bounds = boundsOf(data.visited.map(positionOf));
     return bounds ? { bounds, maxZoom: 5 } : worldView;
@@ -199,6 +206,15 @@ export function UserMapView({ data, ownerName, initialView }: UserMapViewProps) 
             }
           />
           {t('showPlanned')}
+        </Label>
+        <Label className="font-normal">
+          <Checkbox
+            checked={view.wishlist}
+            onCheckedChange={(checked) =>
+              setView((before) => ({ ...before, wishlist: checked === true }))
+            }
+          />
+          {t('showWishlist')}
         </Label>
         <MapLegend entries={legend} />
       </div>

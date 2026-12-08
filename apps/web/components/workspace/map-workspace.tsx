@@ -167,7 +167,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
 
   const navProps = {
     data,
-    onMap: { visited: prefs.visited, planned: prefs.planned },
+    onMap: { visited: prefs.visited, planned: prefs.planned, wishlist: prefs.wishlist },
     onOnMapChange: (list: MapList, shown: boolean) => changePrefs({ [list]: shown }),
     onSelectCity: openCity,
     onSelectListCity: (city: CitySummary) => {

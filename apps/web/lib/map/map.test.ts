@@ -1,7 +1,7 @@
 import { ratingColor, type VisitedMapCity } from '@flanr/shared';
 import { describe, expect, it } from 'vitest';
 import en from '../../messages/en.json' with { type: 'json' };
-import { boundaryZoom, boundsOf, ownMapData, plannedLayer, visitedLayer } from './layers.ts';
+import { boundaryZoom, boundsOf, ownMapData, unvisitedLayer, visitedLayer } from './layers.ts';
 import {
   legendFor,
   mapModes,
@@ -10,6 +10,7 @@ import {
   neutralColor,
   populationClass,
   plannedStyle,
+  wishlistStyle,
   textColorOn,
 } from './markers.ts';
 import { mapViewQuery, readMapView } from './view-state.ts';
@@ -184,6 +185,7 @@ describe('map layers', () => {
         population: null,
       },
     ],
+    wishlist: [city(5, { longitude: 2.35, latitude: 48.86 })],
   };
 
   it('carries the Flanr ID and the style of the mode on every marker (FR-MAP-003)', () => {
@@ -203,9 +205,16 @@ describe('map layers', () => {
   });
 
   it('draws planned cities in a style of their own (FR-MAP-006)', () => {
-    const [planned] = plannedLayer(map.planned).features;
+    const [planned] = unvisitedLayer(map).features;
 
-    expect(planned?.properties).toMatchObject(plannedStyle);
+    expect(planned?.properties).toMatchObject({ ...plannedStyle, list: 'planned' });
+  });
+
+  it('draws the Wishlist as planned cities with a heart (FR-MAP-006, FR-LIST-011)', () => {
+    const wished = unvisitedLayer(map).features.find((marker) => marker.id === 5);
+
+    expect(wished?.properties).toMatchObject({ ...wishlistStyle, list: 'wishlist' });
+    expect(wishlistStyle).toEqual({ ...plannedStyle, symbol: 'heart' });
   });
 
   it('gives the preview the user’s own data of a city (FR-MAP-004)', () => {
@@ -216,6 +225,7 @@ describe('map layers', () => {
       rating: 8,
     });
     expect(ownMapData(map, 3)).toEqual({ kind: 'planned' });
+    expect(ownMapData(map, 5)).toEqual({ kind: 'wishlist' });
     expect(ownMapData(map, 4)).toEqual({ kind: 'none' });
   });
 
@@ -241,10 +251,11 @@ describe('map layers', () => {
 });
 
 describe('map view in the URL', () => {
-  it('reads the mode, the planned cities and the selected city', () => {
-    expect(readMapView({ mode: 'rating', planned: '1', city: '42' })).toEqual({
+  it('reads the mode, the planned cities, the Wishlist and the selected city', () => {
+    expect(readMapView({ mode: 'rating', planned: '1', wishlist: '1', city: '42' })).toEqual({
       mode: 'rating',
       planned: true,
+      wishlist: true,
       cityId: 42,
     });
   });
@@ -253,14 +264,17 @@ describe('map view in the URL', () => {
     expect(readMapView({ mode: 'heat', planned: 'yes', city: '-3' })).toEqual({
       mode: 'visits',
       planned: false,
+      wishlist: false,
       cityId: null,
     });
   });
 
   it('writes only what differs from the default', () => {
-    expect(mapViewQuery({ mode: 'visits', planned: false, cityId: null })).toBe('');
-    expect(mapViewQuery({ mode: 'population', planned: true, cityId: 7 })).toBe(
-      '?mode=population&planned=1&city=7',
+    expect(mapViewQuery({ mode: 'visits', planned: false, wishlist: false, cityId: null })).toBe(
+      '',
+    );
+    expect(mapViewQuery({ mode: 'population', planned: true, wishlist: true, cityId: 7 })).toBe(
+      '?mode=population&planned=1&wishlist=1&city=7',
     );
   });
 });
@@ -353,7 +367,10 @@ describe('small markers (FR-MAP-005)', () => {
   });
 
   it('makes planned cities as small as the visited ones', () => {
-    const [planned] = plannedLayer([city(4)], { small: true }).features;
+    const [planned] = unvisitedLayer(
+      { planned: [city(4)], wishlist: [] },
+      { small: true },
+    ).features;
     const [visited] = visitedLayer('visits', [city(1)], { small: true }).features;
 
     expect(planned?.properties.radius).toBe(visited?.properties.radius);

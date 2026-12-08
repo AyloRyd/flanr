@@ -36,6 +36,7 @@ export function drawMarker(marker: MarkerImage): ImageData {
   context.fillStyle = ink;
   if (marker.symbol === 'house') drawHouse(context, centre, radius * 0.95, color);
   else if (marker.symbol === 'clock') drawClock(context, centre, radius * 0.62, ink);
+  else if (marker.symbol === 'heart') drawHeart(context, centre, radius * 0.6);
   else if (marker.value) drawValue(context, marker.value, centre, radius);
 
   return context.getImageData(0, 0, size, size);
@@ -102,6 +103,32 @@ function drawClock(context: CanvasRenderingContext2D, centre: number, radius: nu
   context.lineTo(centre, centre);
   context.lineTo(centre + radius * 0.45, centre + radius * 0.2);
   context.stroke();
+}
+
+/** A filled heart of about the given half width, centred, in the current fill colour. */
+function drawHeart(context: CanvasRenderingContext2D, centre: number, size: number) {
+  const top = centre - size * 0.45;
+  const bottom = centre + size * 0.85;
+  context.beginPath();
+  context.moveTo(centre, bottom);
+  context.bezierCurveTo(
+    centre - size * 1.3,
+    centre,
+    centre - size * 0.9,
+    top - size * 0.7,
+    centre,
+    top,
+  );
+  context.bezierCurveTo(
+    centre + size * 0.9,
+    top - size * 0.7,
+    centre + size * 1.3,
+    centre,
+    centre,
+    bottom,
+  );
+  context.closePath();
+  context.fill();
 }
 
 /** Adds the images that the markers need and the map does not have yet. */

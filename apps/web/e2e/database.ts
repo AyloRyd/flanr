@@ -47,6 +47,11 @@ export const e2eCities = {
    * ratings, so the search tests of the community rating still find Cologne first.
    */
   map: { visited: 16, lived: 17, planned: 18 },
+  /**
+   * Cities that the Wishlist tests add and move to the Planned list and back, one per run of the
+   * file under --repeat-each. Never visited.
+   */
+  wishlist: [19, 20],
 } as const;
 
 const square = 'SRID=4326;MULTIPOLYGON(((6.8 50.8, 7.1 50.8, 7.1 51.1, 6.8 51.1, 6.8 50.8)))';
@@ -107,7 +112,11 @@ export async function seedE2eDatabase(): Promise<void> {
           (${e2eCities.map.lived}, 'node', 15, 'Monheim', 'Monheim', 'DE', 1, NULL, false,
             'town', 'SRID=4326;POINT(6.88 51.09)', NULL, 40000, NULL, NULL, NULL, NULL),
           (${e2eCities.map.planned}, 'node', 16, 'Zons', 'Zons', 'DE', 1, NULL, false,
-            'town', 'SRID=4326;POINT(6.85 51.12)', NULL, NULL, NULL, NULL, NULL, NULL)`;
+            'town', 'SRID=4326;POINT(6.85 51.12)', NULL, NULL, NULL, NULL, NULL, NULL),
+          (${e2eCities.wishlist[0]}, 'node', 17, 'Neuss', 'Neuss', 'DE', 1, NULL, false,
+            'city', 'SRID=4326;POINT(6.69 51.2)', NULL, NULL, NULL, NULL, NULL, NULL),
+          (${e2eCities.wishlist[1]}, 'node', 18, 'Grevenbroich', 'Grevenbroich', 'DE', 1, NULL,
+            false, 'town', 'SRID=4326;POINT(6.59 51.09)', NULL, NULL, NULL, NULL, NULL, NULL)`;
       // The search looks up cities by these names (FR-SRCH-001).
       await tx`
         INSERT INTO city_names (city_id, name, kind)
