@@ -48,6 +48,7 @@ describe('GET /v1/me/cities/{cityId} (FR-CITY-004)', () => {
       lived: null,
       visited: true,
       planned: false,
+      wishlist: false,
       rating: { cityId: wuppertal, subjective: 8 },
       lists: [],
     });
@@ -76,6 +77,7 @@ describe('GET /v1/me/cities/{cityId} (FR-CITY-004)', () => {
       lived: null,
       visited: false,
       planned: true,
+      wishlist: false,
       rating: null,
       lists: [],
     });

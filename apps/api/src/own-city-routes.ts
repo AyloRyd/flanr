@@ -19,7 +19,7 @@ const ownCityRoute = createRoute({
   path: '/v1/me/cities/{cityId}',
   summary: "The signed-in user's own data for a city (FR-CITY-004)",
   description:
-    'Visit counts, the lived-in mark, whether the city is visited or planned, the rating and the custom lists that contain it. The dated visits are listed by `GET /v1/visits?cityId=`.',
+    'Visit counts, the lived-in mark, whether the city is visited, planned or in the Wishlist, the rating and the custom lists that contain it. The dated visits are listed by `GET /v1/visits?cityId=`.',
   security: bearerSecurity,
   request: { params: cityParams },
   responses: {

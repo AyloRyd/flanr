@@ -29,7 +29,7 @@ export function createAccountStore(sql: Sql, removeAuthAccount: AuthAccountRemov
         console.error(error);
         return 'provider_failed';
       }
-      // Visits, lived-in and planned cities, ratings and lists go with the user through
+      // Visits, lived-in, planned and Wishlist cities, ratings and lists go with the user through
       // their foreign keys.
       await sql`DELETE FROM users WHERE id = ${userId}`;
       return 'removed';

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { plannedCitySchema } from './default-lists.ts';
+import { plannedCitySchema, wishlistCitySchema } from './default-lists.ts';
 import { listEntrySchema, listSchema } from './list.ts';
 import { livedCitySchema } from './lived-city.ts';
 import { cityRatingSchema } from './rating.ts';
@@ -25,6 +25,7 @@ export const dataExportSchema = z.object({
   visits: z.array(visitSchema),
   livedCities: z.array(livedCitySchema),
   plannedCities: z.array(plannedCitySchema),
+  wishlistCities: z.array(wishlistCitySchema),
   ratings: z.array(cityRatingSchema),
   lists: z.array(listSchema.extend({ entries: z.array(listEntrySchema) })),
   /** The cities that the IDs above refer to. */
