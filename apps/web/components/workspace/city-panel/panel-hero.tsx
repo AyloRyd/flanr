@@ -83,10 +83,8 @@ export function PanelHero({
             unavailable={own?.data.visited ?? false}
             buttonClassName="size-10 rounded-none"
           />
-          {/* A short thin line between the two grey parts, on the same grey. */}
-          <span aria-hidden className="flex h-10 items-center bg-secondary">
-            <span className="h-4 w-px bg-foreground/50" />
-          </span>
+          {/* A thin line between the two grey parts, as high as they are. */}
+          <span aria-hidden className="h-10 w-px bg-foreground/50" />
           <DefaultListButton
             list="wishlist"
             cityId={city.id}
