@@ -51,28 +51,10 @@ export async function openLeftPanel(page: Page): Promise<void> {
 }
 
 /**
- * Chooses an item of Clerk's account menu. Clerk renders the menu again while it settles, so an
- * item can leave the page under the click; the menu is then opened and the item clicked again.
+ * Waits for the sign-in form, which is on the landing page (§6.1, FR-AUTH-002). The first visit
+ * compiles the page on the development server, hence the long timeout.
  */
-export async function chooseFromAccountMenu(page: Page, item: string): Promise<void> {
-  // A signed-in user on the landing page is sent to the map once Clerk has refreshed the page.
-  if (new URL(page.url()).pathname === '/') await page.waitForURL(/\/map$/);
-  // The map of a phone has an account screen instead (§6.1).
-  if (page.url().includes('/map') && isNarrow(page)) {
-    await page.getByRole('button', { name: en.workspace.account.open }).click();
-    await page.getByRole('link', { name: item }).click();
-    return;
-  }
-  // On the map the account menu opens from the account at the bottom of the left panel (§6.1).
-  const onMap = page.url().includes('/map');
-  if (onMap) await openLeftPanel(page);
-  const menuButton = onMap
-    ? page.getByRole('button', { name: en.workspace.account.menu })
-    : page.getByRole('button', { name: /open user menu/i });
-  // Exactly, so that no other button with "Settings" in its name is taken for it.
-  const entry = page.getByRole('button', { name: item, exact: true });
-  await expect(async () => {
-    if (!(await entry.isVisible())) await menuButton.click();
-    await entry.click({ timeout: 2_000 });
-  }).toPass({ timeout: 15_000 });
+export async function expectSignInForm(page: Page): Promise<void> {
+  await expect(page).toHaveURL((url) => url.pathname === '/', { timeout: 15_000 });
+  await expect(page.getByLabel(/email address/i)).toBeVisible({ timeout: 15_000 });
 }

@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import en from '../messages/en.json' with { type: 'json' };
 import { e2eCities } from './database';
 import { fetchApiAsUser, signInTestUser } from './users';
-import { expect, test } from './test';
+import { expect, expectSignInForm, test } from './test';
 
 const form = en.city.visitForm;
 const city = e2eCities.visits;
@@ -35,7 +35,7 @@ test('a guest who logs a visit is sent to sign in (FR-AUTH-002)', async ({ page 
 
   await logVisitButton(page).click();
 
-  await expect(page).toHaveURL(/\/sign-in/, { timeout: 15_000 });
+  await expectSignInForm(page);
 });
 
 test.describe('signed in', () => {

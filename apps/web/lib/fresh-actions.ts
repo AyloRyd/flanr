@@ -1,6 +1,4 @@
 import * as cityActions from '@/app/(site)/cities/[cityId]/actions';
-import * as onboardingActions from '@/app/(site)/onboarding/actions';
-import * as settingsActions from '@/app/(site)/settings/actions';
 import * as listActions from '@/lib/list-actions';
 import * as mapActions from '@/lib/map-actions';
 
@@ -33,15 +31,8 @@ export const setLived = freshly(cityActions.setLived);
 export const removeLived = freshly(cityActions.removeLived);
 export const loadVisits = freshly(cityActions.loadVisits);
 export const createList = freshly(listActions.createList);
-export const createListAndOpen = freshly(listActions.createListAndOpen);
-export const updateList = freshly(listActions.updateList);
-export const deleteList = freshly(listActions.deleteList);
 export const addToList = freshly(listActions.addToList);
 export const removeFromList = freshly(listActions.removeFromList);
-export const updateEntry = freshly(listActions.updateEntry);
 export const loadMyLists = freshly(listActions.loadMyLists);
-export const updateProfile = freshly(settingsActions.updateProfile);
-export const deleteAccount = freshly(settingsActions.deleteAccount);
-export const findCities = freshly(onboardingActions.findCities);
-export const savePastVisits = freshly(onboardingActions.savePastVisits);
 export const loadCityPreview = freshly(mapActions.loadCityPreview);
+export const findCities = freshly(mapActions.findCities);

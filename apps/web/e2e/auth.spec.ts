@@ -1,7 +1,7 @@
 import { clerk, setupClerkTestingToken } from '@clerk/testing/playwright';
 import en from '../messages/en.json' with { type: 'json' };
 import { signInTestUser } from './users';
-import { expect, isNarrow, openLeftPanel, test } from './test';
+import { expect, expectSignInForm, isNarrow, openLeftPanel, test } from './test';
 
 const signInButton = (page: import('@playwright/test').Page) =>
   page.getByRole('button', { name: en.auth.signIn });
@@ -16,18 +16,18 @@ test('a guest sees the sign-in button and reaches the sign-in form (FR-AUTH-001)
 
   await signInButton(page).click();
 
-  // The first visit of the sign-in page compiles it on the development server.
-  await expect(page).toHaveURL(/\/sign-in/, { timeout: 15_000 });
-  await expect(page.getByRole('heading', { name: /sign in/i })).toBeVisible();
-  await expect(page.getByLabel(/email address/i)).toBeVisible();
+  await expectSignInForm(page);
 });
 
-test('the sign-up page shows the sign-up form', async ({ page }) => {
+test('the landing page holds the sign-in form, which also signs up (FR-AUTH-002, §6.1)', async ({
+  page,
+}) => {
   await setupClerkTestingToken({ page });
-  await page.goto('/sign-up');
+  await page.goto('/');
 
-  await expect(page).toHaveTitle(`${en.auth.signUpTitle} | ${en.app.name}`);
-  await expect(page.getByLabel(/email address/i)).toBeVisible();
+  await expectSignInForm(page);
+  // One form signs in or up: an unknown email address goes on to creating the account.
+  await expect(page.getByRole('heading', { name: /continue to/i })).toBeVisible();
 });
 
 test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async ({
@@ -46,8 +46,8 @@ test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async
     // The screen also has "Manage account", where the email address is changed (FR-AUTH-008).
     await expect(screen.getByRole('button', { name: en.workspace.account.manage })).toBeVisible();
     await screen.getByRole('button', { name: en.workspace.account.signOut }).click();
-    await page.getByRole('button', { name: en.workspace.account.open }).click();
-    await expect(signInButton(page)).toBeVisible();
+    // Signing out leads to the landing page with its sign-in form.
+    await expectSignInForm(page);
     return;
   }
 
@@ -65,8 +65,12 @@ test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async
   // The account at the bottom of the left panel has its own button to sign out.
   await page.getByRole('button', { name: en.workspace.account.signOut }).click();
 
-  // A guest has one over the map and one in the open left panel.
-  await expect(signInButton(page).first()).toBeVisible();
-  await page.reload();
-  await expect(signInButton(page)).toBeVisible();
+  // Signing out leads to the landing page with its sign-in form.
+  await expectSignInForm(page);
+  // On the map a guest signs in from the left panel only (§6.1).
+  await page.goto('/map');
+  await openLeftPanel(page);
+  await expect(
+    page.getByRole('button', { name: new RegExp(`^${en.workspace.signIn}`) }),
+  ).toBeVisible();
 });

@@ -2,7 +2,6 @@
 
 import type { CitySearchResult } from '@flanr/shared';
 import { Search } from 'lucide-react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
 import { findCities } from '@/lib/fresh-actions';
@@ -15,7 +14,7 @@ interface MapSearchProps {
 
 /**
  * The search bar of the map (§6.1): cities found as the user types, which open on
- * the map (FR-SRCH-001, FR-SRCH-002), and a link to all results on the search page.
+ * the map (FR-SRCH-001, FR-SRCH-002).
  */
 export function MapSearch({ onSelectCity, className }: MapSearchProps) {
   const t = useTranslations('workspace.search');
@@ -118,12 +117,6 @@ export function MapSearch({ onSelectCity, className }: MapSearchProps) {
               })}
             </ul>
           )}
-          <Link
-            href={`/search?q=${encodeURIComponent(text)}`}
-            className="block shrink-0 border-t px-4 py-2.5 text-sm font-medium text-primary"
-          >
-            {t('all')}
-          </Link>
         </div>
       )}
     </div>

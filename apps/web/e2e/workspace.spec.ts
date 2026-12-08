@@ -4,7 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import en from '../messages/en.json' with { type: 'json' };
 import { e2eCities } from './database';
 import type { ClerkTestUser } from './fresh-user';
-import { expect, isNarrow, test } from './test';
+import { expect, expectSignInForm, isNarrow, test } from './test';
 import { callApiAsUser, fetchApiAsUser } from './users';
 
 // The map workspace (FR-MAP-008, SRS §6.1). As in map.spec.ts, the tests run without a Mapbox
@@ -71,13 +71,8 @@ async function openNavList(page: Page, name: string) {
     .click();
 }
 
-test('a guest goes from the landing page to the map and opens a city (FR-MAP-008, FR-MAP-004)', async ({
-  page,
-}) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.home.title);
-  await page.getByRole('link', { name: en.home.explore }).click();
-  await expect(page).toHaveURL(/\/map$/);
+test('a guest opens the map and a city (FR-MAP-008, FR-MAP-004)', async ({ page }) => {
+  await page.goto('/map');
   // No personal data for a guest: the left panel offers to sign in.
   await openNavigation(page);
   await expect(leftPanel(page)).toContainText(workspace.guest);
@@ -91,7 +86,7 @@ test('a guest goes from the landing page to the map and opens a city (FR-MAP-008
   // Logging a visit sends a guest to sign in (FR-AUTH-002).
   await clerk.loaded({ page });
   await panel.getByRole('button', { name: en.city.logVisit }).click();
-  await expect(page).toHaveURL(/\/sign-in/, { timeout: 15_000 });
+  await expectSignInForm(page);
 });
 
 test('the search bar above the map opens a found city (FR-SRCH-001, FR-MAP-004, §6.1)', async ({

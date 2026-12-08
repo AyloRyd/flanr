@@ -13,7 +13,6 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { FloatingSignIn } from '@/components/account-menu';
 import { AccountButton, AccountScreen } from '@/components/workspace/account-screen';
 import { NorthButton } from '@/components/map/north-button';
 import { ZoomButtons } from '@/components/map/zoom-buttons';
@@ -242,8 +241,6 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
             panelOpen && 'sm:right-[27.75rem]',
           )}
         >
-          {/* Only for guests, so that it leaves no gap above the map buttons. */}
-          <FloatingSignIn className="hidden sm:flex" />
           {/* Which cities the map shows, then how the map itself looks, for whatever it shows. */}
           <CityControls data={data} prefs={prefs} onChange={changePrefs} />
           <MapLookControls prefs={prefs} onChange={changePrefs} />

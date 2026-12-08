@@ -1,12 +1,11 @@
 import en from '../messages/en.json' with { type: 'json' };
 import { expect, test } from './test';
 
-test('home page shows the app name and the lead text', async ({ page }) => {
+test('the landing page has the site header with the app name (§6.1)', async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveTitle(en.app.name);
   await expect(page.getByRole('link', { name: en.app.name })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.home.title);
 });
 
 test('the theme can be switched to dark and back to light', async ({ page }) => {

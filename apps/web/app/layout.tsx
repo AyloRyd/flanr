@@ -39,10 +39,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           // Hands the session of the request to client components while they render on the
           // server, so the header shows the right account state without a jump.
           dynamic
-          signInUrl="/sign-in"
-          signUpUrl="/sign-up"
-          // After signing up without a page to return to, offer adding past visits (FR-VIS-007).
-          signUpFallbackRedirectUrl="/onboarding"
+          // The sign-in form, which also signs up, is on the landing page (SRS §6.1).
+          signInUrl="/"
+          signUpUrl="/"
+          signInFallbackRedirectUrl="/map"
+          signUpFallbackRedirectUrl="/map"
           appearance={clerkAppearance}
         >
           <NextIntlClientProvider>

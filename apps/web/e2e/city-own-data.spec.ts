@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import en from '../messages/en.json' with { type: 'json' };
 import { e2eCities } from './database';
 import { callApiAsUser, signInTestUser } from './users';
-import { expect, test } from './test';
+import { expect, expectSignInForm, test } from './test';
 
 const planButton = (page: Page) => page.getByRole('button', { name: en.city.plan });
 const plannedButton = (page: Page) => page.getByRole('button', { name: en.city.planned });
@@ -16,20 +16,20 @@ test('a guest who saves a city is sent to sign in and comes back (FR-AUTH-002)',
   await page.goto(`/cities/${e2eCities.worringen}`);
   await clerk.loaded({ page });
 
-  await planButton(page).click();
-
   // Clerk sends the user back to the city page after signing in. It keeps the address as
-  // redirect_url, at first in the fragment of the sign-in URL (/sign-in#/?redirect_url=…), which
-  // it sometimes drops once its form has loaded. The links of its form keep it, so the test
-  // reads it from there.
-  await expect(page).toHaveURL(/\/sign-in/, { timeout: 15_000 });
-  const clerkLink = page.locator('a[href*="redirect_url="]').first();
-  await expect(clerkLink).toBeAttached({ timeout: 15_000 });
-  const href = new URL((await clerkLink.getAttribute('href')) ?? '', page.url());
-  const fragment = href.hash.replace(/^#\/?\??/, '');
-  const returnUrl =
-    href.searchParams.get('redirect_url') ?? new URLSearchParams(fragment).get('redirect_url');
+  // redirect_url in the fragment of the sign-in URL (/#/?redirect_url=…), which it sometimes
+  // drops once its form has loaded, so the test reads it from the address Clerk arrives at.
+  let returnUrl: string | null = null;
+  const arrived = page.waitForURL((url) => {
+    const fragment = new URLSearchParams(url.hash.replace(/^#\/?\??/, ''));
+    returnUrl = fragment.get('redirect_url');
+    return url.pathname === '/' && returnUrl !== null;
+  });
+  await planButton(page).click();
+  await arrived;
+
   expect(returnUrl).toMatch(new RegExp(`/cities/${e2eCities.worringen}$`));
+  await expectSignInForm(page);
 });
 
 test.describe('signed in', () => {
