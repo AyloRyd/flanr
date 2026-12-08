@@ -53,7 +53,7 @@ export function PanelOwn({ cityName, own, criteria }: PanelOwnProps) {
               state: data.rating ? (
                 <RatingValue
                   value={data.rating.subjective}
-                  className="min-w-10 rounded-sm py-0.5"
+                  className="min-w-10 rounded-md py-0.5"
                 />
               ) : (
                 t('tiles.rate')

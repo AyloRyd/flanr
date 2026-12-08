@@ -56,7 +56,7 @@ export function PanelHero({
                 </li>
               )}
               {city.municipality && (
-                <li className="rounded-sm bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                <li className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                   {t('partOf', { municipality: city.municipality.name })}
                 </li>
               )}
