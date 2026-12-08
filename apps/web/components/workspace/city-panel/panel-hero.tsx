@@ -65,7 +65,7 @@ export function PanelHero({
 
       <div className="flex flex-wrap items-center gap-2">
         {/* One segmented button: shared outer corners, each part in its own colour. */}
-        <div className="flex items-start">
+        <div className="flex items-start gap-px">
           <LogVisitButton
             cityId={city.id}
             cityName={city.name}
@@ -81,7 +81,8 @@ export function PanelHero({
             listed={own?.data.planned ?? false}
             iconOnly
             unavailable={own?.data.visited ?? false}
-            buttonClassName="-ml-px size-10 rounded-none"
+            tone="filled"
+            buttonClassName="size-10 rounded-none"
           />
           <DefaultListButton
             list="wishlist"
@@ -90,7 +91,8 @@ export function PanelHero({
             listed={own?.data.wishlist ?? false}
             iconOnly
             unavailable={own?.data.visited ?? false}
-            buttonClassName="-ml-px size-10 rounded-l-none rounded-r-xl"
+            tone="filled"
+            buttonClassName="size-10 rounded-l-none rounded-r-xl"
           />
         </div>
         <div className="ml-auto">

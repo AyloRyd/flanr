@@ -6,6 +6,7 @@ import { useOptimistic, useState, useTransition } from 'react';
 import type { UnvisitedList } from '@/app/(site)/cities/[cityId]/actions';
 import { StrikeLine } from '@/components/city/strike-line';
 import { SignInPrompt } from '@/components/sign-in-prompt';
+import { useOptionalWorkspace } from '@/components/workspace/workspace-context';
 import { Button } from '@/components/ui/button';
 import { setListed } from '@/lib/fresh-actions';
 import { cn } from '@/lib/utils';
@@ -25,6 +26,12 @@ interface DefaultListButtonProps {
    * the Planned list nor the Wishlist (BR-004). Its tooltip says why.
    */
   unavailable?: boolean;
+  /**
+   * outline: a border, and a grey fill once listed, as on the city page. filled: no border, grey
+   * until listed and then in the colour of the text, so the two states stand far apart, as in
+   * the segmented actions of the city panel.
+   */
+  tone?: 'outline' | 'filled';
   /** For the button itself, such as its corners when it is part of a group. */
   buttonClassName?: string;
 }
@@ -65,6 +72,7 @@ export function DefaultListButton({
   listed,
   iconOnly = false,
   unavailable = false,
+  tone = 'outline',
   buttonClassName,
 }: DefaultListButtonProps) {
   const t = useTranslations('city');
@@ -73,6 +81,7 @@ export function DefaultListButton({
   const [pending, startTransition] = useTransition();
   const [promptOpen, setPromptOpen] = useState(false);
   const [problem, setProblem] = useState<'visited' | 'failed' | null>(null);
+  const workspace = useOptionalWorkspace();
 
   function toggle() {
     if (!signedIn) {
@@ -81,6 +90,8 @@ export function DefaultListButton({
     }
     const next = !shownListed;
     setProblem(null);
+    // A city just added shows on the map at once, also when its list was hidden there.
+    if (next) workspace?.showOnMap(list);
     startTransition(async () => {
       setShownListed(next);
       const result = await setListed(list, cityId, next);
@@ -98,9 +109,15 @@ export function DefaultListButton({
       title={unavailable ? t(look.unavailable) : undefined}
     >
       <Button
-        variant={shownListed ? 'secondary' : 'outline'}
+        variant={tone === 'filled' || shownListed ? 'secondary' : 'outline'}
         size={iconOnly ? 'icon-lg' : 'lg'}
-        className={cn('relative rounded-xl', buttonClassName)}
+        className={cn(
+          'relative rounded-xl',
+          tone === 'filled' &&
+            shownListed &&
+            'bg-foreground text-background hover:bg-foreground/85 dark:hover:bg-foreground/85',
+          buttonClassName,
+        )}
         onClick={toggle}
         disabled={pending || unavailable}
         aria-pressed={shownListed}

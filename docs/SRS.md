@@ -57,7 +57,7 @@
 | 0.41 | 2026-12-07 | A. Malyshkin | The map settings are two buttons: the cities on the map, and the map's look, which stays the same whatever the map shows (§6.1) |
 | 0.42 | 2026-12-07 | A. Malyshkin | Flags and coats of arms of cities from Wikidata with their files on Wikimedia Commons, with placeholders where there is none or no right to show it (FR-CITY-012). Which Commons licences Flanr shows, and how (BR-018) |
 | 0.43 | 2026-12-08 | A. Malyshkin | A new city panel: the coat of arms, the flag and the community rating beside the name, the facts as tiles, the user's own city with tiles for their rating, lived-in mark and lists, the links as chips, and the sources of the flag and coat of arms at the bottom (§6.1) |
-| 0.44 | 2026-12-08 | A. Malyshkin | A third default list, the Wishlist, for cities the user dreams of rather than plans: a city is in at most one of Visited, Planned and Wishlist, and moves between Planned and the Wishlist in one action (BR-004, FR-LIST-001, FR-LIST-011). Wishlist cities are on the map with a heart, shown with the eye beside the Wishlist (FR-MAP-006, §6.1) |
+| 0.44 | 2026-12-08 | A. Malyshkin | A third default list, the Wishlist, for cities the user dreams of rather than plans: a city is in at most one of Visited, Planned and Wishlist, and moves between Planned and the Wishlist in one action (BR-004, FR-LIST-001, FR-LIST-011). Wishlist cities are on the map with a heart, shown with the eye beside the Wishlist; adding a city to a hidden list on the map shows the list (FR-MAP-006, §6.1) |
 
 ---
 
@@ -936,6 +936,7 @@ Each mode MUST have a legend. The user MAY choose to show the value of the mode 
 **Acceptance criteria.**
 1. Given a user with planned cities, when they enable planned cities on the map, then these are shown with a distinct marker style.
 2. Given a user with cities in the Wishlist, when they enable the Wishlist on the map, then these are shown with a heart in their markers.
+3. Given the Planned list or the Wishlist hidden on the map, when the user adds a city to it on the map, then the list is shown on the map, so that the city just added can be seen.
 
 #### FR-MAP-007 — Map on other users' profiles
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Social features

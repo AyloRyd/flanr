@@ -138,7 +138,14 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
       return next;
     });
   }, []);
-  const workspace = useMemo<Workspace>(() => ({ selection, select }), [selection, select]);
+  const workspace = useMemo<Workspace>(
+    () => ({
+      selection,
+      select,
+      showOnMap: (list) => changePrefs({ [list]: true }),
+    }),
+    [selection, select, changePrefs],
+  );
 
   const account = useAccountScreen();
 
