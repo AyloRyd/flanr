@@ -56,6 +56,7 @@ export function CityHeader({ city, own, compact = false, extra }: CityHeaderProp
             cityId={city.id}
             cityName={city.name}
             registeredOn={own?.registeredOn ?? null}
+            lived={own?.data.lived != null}
           />
           {/* A visited city is in the Visited list and can be neither planned nor in the
               Wishlist (FR-LIST-002, FR-LIST-011, BR-004). */}

@@ -4,7 +4,7 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.45 |
+| Version | 0.46 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
 | Date | 2026-12-07 |
@@ -59,6 +59,7 @@
 | 0.43 | 2026-12-08 | A. Malyshkin | A new city panel: the coat of arms, the flag and the community rating beside the name, the facts as tiles, the user's own city with tiles for their rating, lived-in mark and lists, the links as chips, and the sources of the flag and coat of arms at the bottom (§6.1) |
 | 0.44 | 2026-12-08 | A. Malyshkin | A third default list, the Wishlist, for cities the user dreams of rather than plans: a city is in at most one of Visited, Planned and Wishlist, and moves between Planned and the Wishlist in one action (BR-004, FR-LIST-001, FR-LIST-011). Wishlist cities are on the map with a heart, shown with the eye beside the Wishlist; adding a city to a hidden list on the map shows the list (FR-MAP-006, §6.1) |
 | 0.45 | 2026-12-08 | A. Malyshkin | Mapbox's own satellite imagery replaces Sentinel-2 cloudless (§6.3, NFR-LIC-001). A guest who tries something that needs an account goes straight to the sign-in page, without a dialog (FR-AUTH-002) |
+| 0.46 | 2026-12-08 | A. Malyshkin | A lived-in city takes no new visits; the city page does not offer logging one (BR-016, FR-VIS-001) |
 
 ---
 
@@ -314,7 +315,7 @@ Importing external location history MUST NOT create, change or delete visits.
 Core functionality, including logging visits, rating cities, lists, the map and basic statistics, MUST always be free and MUST NOT be limited, for example by the number of visited cities.
 
 #### BR-016 — Lived-in cities
-A user can mark any number of cities as lived-in cities: at most one as the current city and any number as past cities. The user decides what counts as having lived somewhere. A lived-in city counts as a visited city but does not require visits. The user can still log visits to it. The current lived-in city is the user's home location (FR-PROF-003). A lived-in city can have an optional period (from, to) with the same precision rules as visit dates (BR-003). The period is shown with the city but is not part of time-based statistics, which count dated visits only.
+A user can mark any number of cities as lived-in cities: at most one as the current city and any number as past cities. The user decides what counts as having lived somewhere. A lived-in city counts as a visited city and takes no new visits: the city page does not offer logging a visit to it. Visits the user logged before keep their place and can still be changed or deleted. The current lived-in city is the user's home location (FR-PROF-003). A lived-in city can have an optional period (from, to) with the same precision rules as visit dates (BR-003). The period is shown with the city but is not part of time-based statistics, which count dated visits only.
 
 Having lived in a city stands above any number of visits to it. Lived-in cities are part of the travel record, so a public profile shows them like visits (FR-PROF-004); it does not tell which of them is the current one. That is the home location, which the user decides to show or not (FR-PROF-003).
 
@@ -567,8 +568,9 @@ Flanr shows a file from Wikimedia Commons only under one of these licences: publ
 
 **Acceptance criteria.**
 1. Given a user on a city page, when they log a visit with a date, then the visit is saved and the number of visits to the city increases by one.
+2. Given a user on the page of a city they lived in, then logging a visit is not offered (BR-016).
 
-**Related.** BR-004.
+**Related.** BR-004, BR-016.
 
 #### FR-VIS-002 — Date precision
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Visits and dates

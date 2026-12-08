@@ -20,15 +20,21 @@ interface LogVisitButtonProps {
   cityName: string;
   /** The day the signed-in user registered, as YYYY-MM-DD; null for a guest (FR-AUTH-002). */
   registeredOn: string | null;
+  /** The user lived in the city: having lived there stands above any visit (BR-016). */
+  lived?: boolean;
   /** For the button itself, such as its corners when it is part of a group. */
   buttonClassName?: string;
 }
 
-/** Opens the visit form (FR-VIS-001), or sends a guest to sign in first (FR-AUTH-002). */
+/**
+ * Opens the visit form (FR-VIS-001), or sends a guest to sign in first (FR-AUTH-002). It is
+ * inactive for a city the user lived in (BR-016).
+ */
 export function LogVisitButton({
   cityId,
   cityName,
   registeredOn,
+  lived = false,
   buttonClassName,
 }: LogVisitButtonProps) {
   const t = useTranslations('city');
@@ -47,7 +53,12 @@ export function LogVisitButton({
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <Button size="lg" className={cn('rounded-xl', buttonClassName)} onClick={openForm}>
+      <Button
+        size="lg"
+        className={cn('rounded-xl', buttonClassName)}
+        onClick={openForm}
+        disabled={lived}
+      >
         <CalendarPlus aria-hidden />
         {t('logVisit')}
       </Button>
