@@ -35,8 +35,8 @@ export function drawMarker(marker: MarkerImage): ImageData {
 
   context.fillStyle = ink;
   if (marker.symbol === 'house') drawHouse(context, centre, radius * 0.95, color);
-  else if (marker.symbol === 'clock') drawClock(context, centre, radius * 0.62, ink);
-  else if (marker.symbol === 'heart') drawHeart(context, centre, radius * 0.6);
+  else if (marker.symbol === 'bookmark') drawBookmark(context, centre, radius * 0.5, ink);
+  else if (marker.symbol === 'heart') drawHeart(context, centre, radius * 0.55, ink);
   else if (marker.value) drawValue(context, marker.value, centre, radius);
 
   return context.getImageData(0, 0, size, size);
@@ -90,23 +90,44 @@ function drawHouse(
   context.fillRect(centre - door, bottom - half * 0.55, door * 2, half * 0.55);
 }
 
-/** A clock face of the given radius, centred, with its hands at ten past ten. */
-function drawClock(context: CanvasRenderingContext2D, centre: number, radius: number, ink: string) {
+/** How icons inside markers are drawn: as outlines, as the icons of the interface. */
+function outline(context: CanvasRenderingContext2D, ink: string, size: number) {
   context.strokeStyle = ink;
-  context.lineWidth = radius * 0.28;
+  context.lineWidth = size * 0.3;
   context.lineCap = 'round';
-  context.beginPath();
-  context.arc(centre, centre, radius, 0, Math.PI * 2);
-  context.stroke();
-  context.beginPath();
-  context.moveTo(centre, centre - radius * 0.6);
-  context.lineTo(centre, centre);
-  context.lineTo(centre + radius * 0.45, centre + radius * 0.2);
+  context.lineJoin = 'round';
   context.stroke();
 }
 
-/** A filled heart of about the given half width, centred, in the current fill colour. */
-function drawHeart(context: CanvasRenderingContext2D, centre: number, size: number) {
+/**
+ * The outline of a bookmark of about the given half height, centred: the default icon of the
+ * Planned list until lists get icons of their own.
+ */
+function drawBookmark(
+  context: CanvasRenderingContext2D,
+  centre: number,
+  size: number,
+  ink: string,
+) {
+  const half = size * 0.62;
+  const top = centre - size;
+  const bottom = centre + size;
+  const corner = half * 0.35;
+  context.beginPath();
+  context.moveTo(centre - half, bottom);
+  context.lineTo(centre - half, top + corner);
+  context.quadraticCurveTo(centre - half, top, centre - half + corner, top);
+  context.lineTo(centre + half - corner, top);
+  context.quadraticCurveTo(centre + half, top, centre + half, top + corner);
+  context.lineTo(centre + half, bottom);
+  // The notch at the bottom.
+  context.lineTo(centre, bottom - size * 0.55);
+  context.closePath();
+  outline(context, ink, size);
+}
+
+/** The outline of a heart of about the given half width, centred. */
+function drawHeart(context: CanvasRenderingContext2D, centre: number, size: number, ink: string) {
   const top = centre - size * 0.45;
   const bottom = centre + size * 0.85;
   context.beginPath();
@@ -128,7 +149,7 @@ function drawHeart(context: CanvasRenderingContext2D, centre: number, size: numb
     bottom,
   );
   context.closePath();
-  context.fill();
+  outline(context, ink, size);
 }
 
 /** Adds the images that the markers need and the map does not have yet. */

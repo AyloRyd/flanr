@@ -191,7 +191,7 @@ export function addVisitedLayer(map: MapboxMap, data: MarkerCollection): void {
 export type ShownUnvisited = Record<UnvisitedList, boolean>;
 
 /**
- * The cities of the Planned list and the Wishlist as white markers with a black ring and a clock
+ * The cities of the Planned list and the Wishlist as white markers with a black ring and a bookmark
  * or a heart, below the visited ones (FR-MAP-006). The two lists share a layer, so that they
  * share the room, the names and the clicks of their markers; a filter shows each on its own.
  */

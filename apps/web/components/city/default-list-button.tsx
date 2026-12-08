@@ -1,6 +1,6 @@
 'use client';
 
-import { Bookmark, BookmarkCheck, Heart, type LucideIcon } from 'lucide-react';
+import { Bookmark, Heart, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
 import type { UnvisitedList } from '@/app/(site)/cities/[cityId]/actions';
@@ -26,12 +26,6 @@ interface DefaultListButtonProps {
    * the Planned list nor the Wishlist (BR-004). Its tooltip says why.
    */
   unavailable?: boolean;
-  /**
-   * outline: a border, and a grey fill once listed, as on the city page. filled: no border, grey
-   * until listed and then in the colour of the text, so the two states stand far apart, as in
-   * the segmented actions of the city panel.
-   */
-  tone?: 'outline' | 'filled';
   /** For the button itself, such as its corners when it is part of a group. */
   buttonClassName?: string;
 }
@@ -46,7 +40,6 @@ const looks = {
     visited: 'planVisited',
     unavailable: 'planUnavailable',
     icon: Bookmark,
-    listedIcon: BookmarkCheck,
   },
   wishlist: {
     add: 'wish',
@@ -56,7 +49,6 @@ const looks = {
     visited: 'wishVisited',
     unavailable: 'wishUnavailable',
     icon: Heart,
-    listedIcon: Heart,
   },
 } as const satisfies Record<UnvisitedList, Record<string, string | LucideIcon>>;
 
@@ -72,7 +64,6 @@ export function DefaultListButton({
   listed,
   iconOnly = false,
   unavailable = false,
-  tone = 'outline',
   buttonClassName,
 }: DefaultListButtonProps) {
   const t = useTranslations('city');
@@ -99,7 +90,7 @@ export function DefaultListButton({
     });
   }
 
-  const Icon = shownListed ? look.listedIcon : look.icon;
+  const Icon = look.icon;
   const label = shownListed ? t(look.listedLabel) : t(look.add);
 
   return (
@@ -109,15 +100,10 @@ export function DefaultListButton({
       title={unavailable ? t(look.unavailable) : undefined}
     >
       <Button
-        variant={tone === 'filled' || shownListed ? 'secondary' : 'outline'}
+        variant="secondary"
         size={iconOnly ? 'icon-lg' : 'lg'}
-        className={cn(
-          'relative rounded-xl',
-          tone === 'filled' &&
-            shownListed &&
-            'bg-foreground text-background hover:bg-foreground/85 dark:hover:bg-foreground/85',
-          buttonClassName,
-        )}
+        // No border at all: even a transparent one shows the page around the fill as a frame.
+        className={cn('relative rounded-xl border-0 bg-clip-border', buttonClassName)}
         onClick={toggle}
         disabled={pending || unavailable}
         aria-pressed={shownListed}
@@ -126,8 +112,8 @@ export function DefaultListButton({
           unavailable ? undefined : shownListed ? t(look.remove) : iconOnly ? label : undefined
         }
       >
-        {/* A heart in the Wishlist is filled, as the bookmark of a planned city has a tick. */}
-        <Icon aria-hidden className={cn(list === 'wishlist' && shownListed && 'fill-current')} />
+        {/* The icon is filled while the city is in the list, and an outline while it is not. */}
+        <Icon aria-hidden className={cn(shownListed && 'fill-current')} />
         {!iconOnly && label}
         {unavailable && <StrikeLine />}
       </Button>
