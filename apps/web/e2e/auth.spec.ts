@@ -67,6 +67,10 @@ test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async
 
   // Signing out leads to the landing page with its sign-in form.
   await expectSignInForm(page);
+  // On the map a guest signs in from the left panel only (§6.1).
   await page.goto('/map');
-  await expect(signInButton(page)).toBeVisible();
+  await openLeftPanel(page);
+  await expect(
+    page.getByRole('button', { name: new RegExp(`^${en.workspace.signIn}`) }),
+  ).toBeVisible();
 });
