@@ -6,6 +6,7 @@ import { PanelHero } from '@/components/workspace/city-panel/panel-hero';
 import { PanelLinks } from '@/components/workspace/city-panel/panel-links';
 import { PanelOwn } from '@/components/workspace/city-panel/panel-own';
 import { PanelSources } from '@/components/workspace/city-panel/panel-sources';
+import { WholeOrBelow } from '@/components/workspace/city-panel/whole-or-below';
 import { MapSelection } from '@/components/workspace/map-selection';
 import { PanelSheet, SheetBar } from '@/components/workspace/panel-sheet';
 import type { OwnData } from '@/lib/city-page';
@@ -62,7 +63,10 @@ export function CityPanel({ city, rating, own }: CityPanelProps) {
           />
         )}
         <PanelLinks city={city} />
-        <PanelSources city={city} />
+        {/* The small print shows whole or only on scrolling, never cut by the panel's edge. */}
+        <WholeOrBelow>
+          <PanelSources city={city} />
+        </WholeOrBelow>
       </div>
     </PanelSheet>
   );

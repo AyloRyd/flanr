@@ -12,6 +12,8 @@ interface PlanButtonProps {
   /** False for a guest, who is asked to sign in instead (FR-AUTH-002). */
   signedIn: boolean;
   planned: boolean;
+  /** Only the icon, with the label as its name and tooltip, as in the city panel. */
+  iconOnly?: boolean;
 }
 
 /**
@@ -19,7 +21,7 @@ interface PlanButtonProps {
  * which is in the Visited list (BR-004). The button shows the new state at once and goes back if
  * the API refuses.
  */
-export function PlanButton({ cityId, signedIn, planned }: PlanButtonProps) {
+export function PlanButton({ cityId, signedIn, planned, iconOnly = false }: PlanButtonProps) {
   const t = useTranslations('city');
   const [shownPlanned, setShownPlanned] = useOptimistic(planned);
   const [pending, startTransition] = useTransition();
@@ -44,15 +46,16 @@ export function PlanButton({ cityId, signedIn, planned }: PlanButtonProps) {
     <div className="flex flex-col items-start gap-2">
       <Button
         variant={shownPlanned ? 'secondary' : 'outline'}
-        size="lg"
+        size={iconOnly ? 'icon-lg' : 'lg'}
         className="rounded-xl"
         onClick={toggle}
         disabled={pending}
         aria-pressed={shownPlanned}
-        title={shownPlanned ? t('unplan') : undefined}
+        aria-label={iconOnly ? (shownPlanned ? t('planned') : t('plan')) : undefined}
+        title={shownPlanned ? t('unplan') : iconOnly ? t('plan') : undefined}
       >
         {shownPlanned ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
-        {shownPlanned ? t('planned') : t('plan')}
+        {!iconOnly && (shownPlanned ? t('planned') : t('plan'))}
       </Button>
       {problem && (
         <p role="alert" className="text-sm text-destructive">

@@ -7,7 +7,7 @@ import { RatingValue } from '@/components/city/rating-value';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 /**
- * The community rating beside the city's name, large, with the number of ratings. A click
+ * The community rating in the row of the actions, with the number of ratings. A click
  * opens the averages of the criteria (FR-CITY-003, FR-RATE-005), folded away as §6.1 asks.
  */
 export function PanelCommunityRating({ rating }: { rating: CommunityRating }) {
@@ -15,12 +15,13 @@ export function PanelCommunityRating({ rating }: { rating: CommunityRating }) {
 
   if (rating.average === null) {
     return (
-      <div className="flex shrink-0 flex-col items-center gap-1 text-center">
-        <span className="inline-flex min-w-12 items-center justify-center rounded-lg border border-dashed px-2 py-1 text-2xl font-bold text-muted-foreground">
+      <div className="flex h-9 items-center gap-2.5 rounded-xl border border-dashed py-1 pr-3 pl-1">
+        <span className="inline-flex h-7 min-w-9 items-center justify-center rounded-lg text-lg font-bold text-muted-foreground">
           –
         </span>
-        <span className="max-w-20 text-xs leading-tight text-muted-foreground">
-          {t('noRatingsShort')}
+        <span className="flex flex-col text-left leading-tight">
+          <span className="text-xs text-muted-foreground">{t('communityRating')}</span>
+          <span className="text-xs">{t('noRatingsShort')}</span>
         </span>
       </div>
     );
@@ -29,17 +30,18 @@ export function PanelCommunityRating({ rating }: { rating: CommunityRating }) {
   return (
     <Popover>
       <PopoverTrigger
-        className="group flex shrink-0 flex-col items-center gap-1 rounded-xl p-1 text-center hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="group flex h-9 items-center gap-2.5 rounded-xl border py-1 pr-2 pl-1 transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         aria-label={t('communityRatingOpen', { count: rating.count })}
       >
-        <RatingValue value={rating.average} className="text-2xl" />
-        <span className="flex items-center gap-0.5 text-xs text-muted-foreground">
-          {t('ratingCount', { count: rating.count })}
-          <ChevronDown
-            aria-hidden
-            className="size-3.5 transition-transform group-data-[state=open]:rotate-180"
-          />
+        <RatingValue value={rating.average} className="h-7 min-w-9 py-0 text-base" />
+        <span className="flex flex-col text-left leading-tight">
+          <span className="text-xs text-muted-foreground">{t('communityRating')}</span>
+          <span className="text-xs font-medium">{t('ratingCount', { count: rating.count })}</span>
         </span>
+        <ChevronDown
+          aria-hidden
+          className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
+        />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 p-4">
         <h2 className="text-sm font-semibold">{t('communityRating')}</h2>

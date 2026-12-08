@@ -268,7 +268,9 @@
       "visits": "Visits"
     },
     "factUnknown": "No data yet",
-    "yearBce": "{year} BCE"
+    "yearBce": "{year} BCE",
+    "dates": "Dates",
+    "dateUnknown": "no data"
   },
   "search": {
     "title": "Search",

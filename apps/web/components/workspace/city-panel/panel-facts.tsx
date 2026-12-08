@@ -11,10 +11,17 @@ interface Fact {
   note?: string;
 }
 
+interface CityDate {
+  key: string;
+  label: string;
+  year: number | null;
+}
+
 /**
- * The four facts of the city as tiles, apart from everything that people in Flanr add to it:
- * population, area, elevation and the year of founding. The tiles are always there, so that the
- * block keeps its shape; a fact that is not known says so in its tile (FR-CITY-001, FR-CITY-002).
+ * The facts of the city, apart from everything that people in Flanr add to it: population, area,
+ * density and elevation as tiles, then the founding year and the first written record as a row
+ * of their own. All are always there, so that the block keeps its shape; a fact that is not known
+ * says so in its place (FR-CITY-001, FR-CITY-002).
  */
 export function PanelFacts({ city }: { city: CityDetails }) {
   const t = useTranslations('city');
@@ -37,9 +44,14 @@ export function PanelFacts({ city }: { city: CityDetails }) {
       key: 'area',
       label: t('area'),
       value: city.areaKm2 === null ? null : t('areaValue', { area: number(city.areaKm2) }),
-      ...(city.population !== null && city.areaKm2
-        ? { note: t('densityValue', { density: number(city.population / city.areaKm2) }) }
-        : {}),
+    },
+    {
+      key: 'density',
+      label: t('density'),
+      value:
+        city.population !== null && city.areaKm2
+          ? t('densityValue', { density: number(city.population / city.areaKm2) })
+          : null,
     },
     {
       key: 'elevation',
@@ -49,11 +61,10 @@ export function PanelFacts({ city }: { city: CityDetails }) {
           ? null
           : t('elevationValue', { elevation: number(city.elevationM) }),
     },
-    {
-      key: 'founded',
-      label: t('foundedShort'),
-      value: city.founded === null ? null : foundedYear(city.founded, t),
-    },
+  ];
+  const dates: CityDate[] = [
+    { key: 'founded', label: t('foundedShort'), year: city.founded },
+    { key: 'firstMentioned', label: t('firstMentioned'), year: city.firstMentioned },
   ];
 
   return (
@@ -63,24 +74,40 @@ export function PanelFacts({ city }: { city: CityDetails }) {
           <div
             key={fact.key}
             className={cn(
-              'flex flex-col rounded-xl px-3 py-2.5',
+              'flex flex-col rounded-xl px-3 py-2',
               fact.value === null ? 'border border-dashed' : 'bg-secondary/60',
             )}
           >
             <dt className="text-xs text-muted-foreground">{fact.label}</dt>
             {fact.value === null ? (
-              <>
-                <dd className="text-xl font-semibold text-muted-foreground/60" aria-hidden>
-                  –
-                </dd>
-                <dd className="text-xs text-muted-foreground">{t('factUnknown')}</dd>
-              </>
+              <dd className="text-sm text-muted-foreground">{t('factUnknown')}</dd>
             ) : (
               <>
-                <dd className="text-xl font-semibold tabular-nums">{fact.value}</dd>
+                <dd className="text-lg font-semibold tabular-nums">{fact.value}</dd>
                 {fact.note && <dd className="text-xs text-muted-foreground">{fact.note}</dd>}
               </>
             )}
+          </div>
+        ))}
+      </dl>
+      <dl aria-label={t('dates')} className="grid grid-cols-2 gap-2">
+        {dates.map((date) => (
+          <div
+            key={date.key}
+            className={cn(
+              'flex items-baseline justify-between gap-2 rounded-lg border px-3 py-1.5',
+              date.year === null && 'border-dashed',
+            )}
+          >
+            <dt className="text-xs text-muted-foreground">{date.label}</dt>
+            <dd
+              className={cn(
+                'text-sm tabular-nums',
+                date.year === null ? 'text-muted-foreground' : 'font-semibold',
+              )}
+            >
+              {date.year === null ? t('dateUnknown') : yearText(date.year, t)}
+            </dd>
           </div>
         ))}
       </dl>
@@ -89,6 +116,6 @@ export function PanelFacts({ city }: { city: CityDetails }) {
 }
 
 /** A year, with BCE for the years before the common era, which Wikidata stores as negative. */
-function foundedYear(year: number, t: ReturnType<typeof useTranslations<'city'>>): string {
+function yearText(year: number, t: ReturnType<typeof useTranslations<'city'>>): string {
   return year < 0 ? t('yearBce', { year: String(-year) }) : String(year);
 }

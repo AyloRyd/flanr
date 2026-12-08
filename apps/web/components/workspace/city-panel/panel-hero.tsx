@@ -45,7 +45,6 @@ export function PanelHero({
             </p>
           )}
         </div>
-        <PanelCommunityRating rating={rating} />
       </div>
 
       {(city.municipality || capital) && (
@@ -63,7 +62,7 @@ export function PanelHero({
         </ul>
       )}
 
-      <div className="flex flex-wrap items-start gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <LogVisitButton
           cityId={city.id}
           cityName={city.name}
@@ -75,8 +74,12 @@ export function PanelHero({
             cityId={city.id}
             signedIn={own !== null}
             planned={own?.data.planned ?? false}
+            iconOnly
           />
         )}
+        <div className="ml-auto">
+          <PanelCommunityRating rating={rating} />
+        </div>
       </div>
     </header>
   );
@@ -123,9 +126,9 @@ function FlagChip({ emblem }: { emblem: CityEmblem }) {
         role="img"
         aria-label={caption}
         title={caption}
-        className="flex h-6 w-9 shrink-0 items-center justify-center rounded border border-dashed text-muted-foreground"
+        className="flex h-8 w-12 shrink-0 items-center justify-center rounded border border-dashed text-muted-foreground"
       >
-        <Flag aria-hidden className="size-3.5" strokeWidth={1.5} />
+        <Flag aria-hidden className="size-4" strokeWidth={1.5} />
       </span>
     );
   }
@@ -134,7 +137,7 @@ function FlagChip({ emblem }: { emblem: CityEmblem }) {
     <img
       src={emblem.imageUrl}
       alt={t('alt.flag')}
-      className="h-6 w-auto max-w-12 shrink-0 rounded-sm object-contain shadow-[0_0_0_1px_var(--border)]"
+      className="h-8 w-auto max-w-16 shrink-0 rounded object-contain shadow-[0_0_0_1px_var(--border)]"
     />
   );
 }
