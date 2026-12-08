@@ -242,13 +242,6 @@
       "save": "Save visit",
       "cancel": "Cancel"
     },
-    "signInPrompt": {
-      "planTitle": "Sign in to save cities",
-      "visitTitle": "Sign in to log visits",
-      "text": "With an account you can plan cities, log your visits and rate the places you have been to. You will come back to this page.",
-      "signIn": "Sign in",
-      "signUp": "Create an account"
-    },
     "mapService": {
       "openstreetmap": "OpenStreetMap",
       "google-maps": "Google Maps",
@@ -442,7 +435,7 @@
     "toggleLeftPanel": "Menu",
     "leftPanel": "Menu",
     "closeLeftPanel": "Close the menu",
-    "guest": "Sign in to see the cities you have been to and your plans.",
+    "guest": "Your cities, visits and plans",
     "signIn": "Sign in",
     "cityControls": "Cities on the map",
     "lookControls": "Map look",

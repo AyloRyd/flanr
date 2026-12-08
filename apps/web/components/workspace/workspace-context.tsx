@@ -1,6 +1,6 @@
 'use client';
 
-import type { SettlementType } from '@flanr/shared';
+import type { MultiPolygon, SettlementType } from '@flanr/shared';
 import { createContext, useContext } from 'react';
 import type { Bounds } from '@/lib/map/layers';
 
@@ -11,6 +11,8 @@ export interface Selection {
   settlementType: SettlementType | null;
   /** The box around the city's boundary, when the city panel has loaded it. */
   bounds: Bounds | null;
+  /** The city's boundary, when the city panel has loaded it and the city has one. */
+  boundary?: MultiPolygon | null;
 }
 
 export interface Workspace {

@@ -86,6 +86,46 @@ export function scaledStops(value: unknown, scale: Record<number, number>): unkn
   return scaled;
 }
 
+/** The option of Flanr's Standard style that hides what covers the satellite imagery. */
+export const imageryOption = 'flanrImagery';
+
+/** Kinds of layer that are drawn as areas or detail, which would cover the imagery. */
+const areaTypes = new Set(['fill', 'fill-extrusion']);
+
+/** Lines and signs of the street detail that Mapbox's Standard Satellite style leaves out. */
+const streetDetail =
+  /building|indoor|hd-|case|shadow|oneway|crosswalk|turning|gate-fence|construction/;
+
+/**
+ * The Standard style with an option that hides, over the satellite imagery, the buildings, the
+ * areas of roads and the street detail above the imagery, as Mapbox's Standard Satellite style
+ * does; roads, boundaries and labels stay (FR-MAP-001). The option, unlike another style, lets
+ * the map switch in place.
+ */
+export function withImageryOption(standard: StyleSpecification): StyleSpecification {
+  const bottom = standard.layers.findIndex(
+    (layer) => layer.type === 'slot' && layer.id === 'bottom',
+  );
+  if (bottom < 0) return standard;
+  const imagery: unknown = ['config', imageryOption];
+  return {
+    ...standard,
+    schema: { ...standard.schema, [imageryOption]: { default: false, type: 'boolean' } },
+    layers: standard.layers.map((layer, index) => {
+      const covers = index > bottom && (areaTypes.has(layer.type) || streetDetail.test(layer.id));
+      if (!covers || !('filter' in layer || canFilter(layer))) return layer;
+      const filter =
+        'filter' in layer && layer.filter ? ['all', ['!', imagery], layer.filter] : ['!', imagery];
+      return { ...layer, filter } as LayerSpecification;
+    }),
+  } as StyleSpecification;
+}
+
+/** Layers that take a filter: those drawn from a source, apart from models and clips. */
+function canFilter(layer: LayerSpecification): boolean {
+  return ['fill', 'fill-extrusion', 'line', 'symbol', 'circle'].includes(layer.type);
+}
+
 /** The space around the globe, darker than Mapbox's blue so that the stars stand out. */
 const spaceColor = 'hsl(222, 45%, 3%)';
 
@@ -105,19 +145,6 @@ export function withDarkerSpace(standard: StyleSpecification): StyleSpecificatio
   } as StyleSpecification;
 }
 
-/**
- * Free satellite imagery until the Mapbox account has its own (FR-MAP-001): Sentinel-2
- * cloudless 2016 by EOX, under CC BY 4.0. The later years are licensed for non-commercial use
- * only. The imagery has a resolution of 10 m, so it gets blurry from about zoom 14 on.
- */
-const satellite = {
-  sourceId: 'flanr-satellite',
-  tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],
-  maxzoom: 14,
-  attribution:
-    '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016)',
-};
-
 /** The configuration of the Standard style for a base style and theme. */
 /** The lights of Mapbox's Standard style, from the morning to the night. */
 export const mapLights = ['dawn', 'day', 'dusk', 'night'] as const;
@@ -136,28 +163,32 @@ export interface MapLook {
 export function basemapConfig(name: BaseStyleName, look: MapLook) {
   const imagery = name === 'satellite';
   return {
-    // The imagery is a photo taken by day.
+    // The imagery is a photo taken by day, in its own colours; the settings show both inactive.
     lightPreset: imagery ? 'day' : look.light,
-    theme: look.palette,
-    // Buildings in 3D would hide the imagery.
+    theme: imagery ? 'default' : look.palette,
+    // Buildings in 3D would hide the imagery, and so would the areas drawn over it.
     show3dObjects: !imagery,
+    [imageryOption]: imagery,
   };
 }
 
-export const satelliteSourceId = satellite.sourceId;
+/** Mapbox's satellite imagery (FR-MAP-001), under the roads and labels of the Standard style. */
+export const satelliteSourceId = 'flanr-satellite';
 
+/**
+ * Mapbox Satellite as a raster tileset: sharp down to single streets, and credited by Mapbox's
+ * own attribution, which the tileset carries.
+ */
 export const satelliteSource: SourceSpecification = {
   type: 'raster',
-  tiles: satellite.tiles,
+  url: 'mapbox://mapbox.satellite',
   tileSize: 256,
-  maxzoom: satellite.maxzoom,
-  attribution: satellite.attribution,
 };
 
 export const satelliteLayer: LayerSpecification = {
-  id: satellite.sourceId,
+  id: satelliteSourceId,
   type: 'raster',
-  source: satellite.sourceId,
+  source: satelliteSourceId,
   // Above the land and water of the Standard style, below its roads and labels.
   slot: 'bottom',
   paint: { 'raster-emissive-strength': 1 },

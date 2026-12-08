@@ -10,18 +10,13 @@ const plannedButton = (page: Page) => page.getByRole('button', { name: en.city.p
 const wishButton = (page: Page) => page.getByRole('button', { name: en.city.wish });
 const wishedButton = (page: Page) => page.getByRole('button', { name: en.city.wished });
 
-test('a guest who saves a city is asked to sign in and comes back (FR-AUTH-002)', async ({
+test('a guest who saves a city is sent to sign in and comes back (FR-AUTH-002)', async ({
   page,
 }) => {
   await page.goto(`/cities/${e2eCities.worringen}`);
   await clerk.loaded({ page });
 
   await planButton(page).click();
-
-  const dialog = page.getByRole('dialog', { name: en.city.signInPrompt.planTitle });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button', { name: en.city.signInPrompt.signUp })).toBeVisible();
-  await dialog.getByRole('button', { name: en.city.signInPrompt.signIn }).click();
 
   // Clerk sends the user back to the city page after signing in. It keeps the address as
   // redirect_url, at first in the fragment of the sign-in URL (/sign-in#/?redirect_url=…), which

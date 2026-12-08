@@ -33,6 +33,7 @@ import {
   CustomLists,
   NewListButton,
 } from '@/components/workspace/sidebar/custom-lists';
+import { useSignIn } from '@/components/use-sign-in';
 import { NavCount, NavItem, NavSection } from '@/components/workspace/sidebar/nav-item';
 import { cn } from '@/lib/utils';
 
@@ -57,8 +58,6 @@ export interface SidebarNavProps {
   onSelectCity: (city: MapCity) => void;
   /** A city of a custom list, which carries no position. */
   onSelectListCity: (city: CitySummary) => void;
-  /** Shown to a guest in place of the lists. */
-  guestPrompt: ReactNode;
 }
 
 /**
@@ -105,6 +104,9 @@ function Home({
   onOpen: (view: View) => void;
 }) {
   const t = useTranslations('workspace.nav');
+  const signIn = useSignIn();
+  // A guest has no lists: what needs an account sends them to sign in (FR-AUTH-002).
+  const open = (view: View) => (data ? onOpen(view) : signIn());
   // The eye sits inside the row: the row lights up as a whole, and the eye again under the pointer.
   const listRow = (list: MapList, icon: LucideIcon) => (
     <div className="flex items-center rounded-lg pr-0.5 transition-colors hover:bg-muted has-[button:focus-visible]:bg-muted">
@@ -113,7 +115,7 @@ function Home({
           icon={icon}
           label={t(list)}
           value={data && <NavCount count={data[list].length} />}
-          onClick={() => onOpen({ kind: list })}
+          onClick={() => open({ kind: list })}
           className="hover:bg-transparent focus-visible:bg-transparent"
         />
       </div>
@@ -141,14 +143,18 @@ function Home({
       </NavSection>
 
       <NavSection title={t('explore')}>
-        <NavItem icon={ListChecks} label={t('lists')} onClick={() => onOpen({ kind: 'lists' })} />
+        <NavItem icon={ListChecks} label={t('lists')} onClick={() => open({ kind: 'lists' })} />
         <NavItem icon={Earth} label={t('countries')} soon />
         <NavItem icon={History} label={t('recent')} soon />
         <NavItem icon={HandHeart} label={t('contributions')} soon />
       </NavSection>
 
       <NavSection title={t('preferences')}>
-        <NavItem icon={Settings} label={t('settings')} href="/settings" />
+        {data ? (
+          <NavItem icon={Settings} label={t('settings')} href="/settings" />
+        ) : (
+          <NavItem icon={Settings} label={t('settings')} onClick={signIn} />
+        )}
         <NavItem icon={Languages} label={t('language')} soon />
         <ThemeRow />
       </NavSection>
@@ -240,18 +246,12 @@ function DefaultListView({
   kind,
   onBack,
   onSelectCity,
-  guestPrompt,
 }: SidebarNavProps & { kind: MapList; onBack: () => void }) {
   const t = useTranslations('workspace');
   const title = t(`nav.${kind}`);
 
-  if (!data) {
-    return (
-      <SubView title={title} onBack={onBack}>
-        {guestPrompt}
-      </SubView>
-    );
-  }
+  // Only a signed-in user opens a list; a guest is sent to sign in.
+  if (!data) return null;
   return (
     <SubView title={title} count={data[kind].length} onBack={onBack}>
       {kind === 'visited' ? (

@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
 import type { UnvisitedList } from '@/app/(site)/cities/[cityId]/actions';
 import { StrikeLine } from '@/components/city/strike-line';
-import { SignInPrompt } from '@/components/sign-in-prompt';
 import { useOptionalWorkspace } from '@/components/workspace/workspace-context';
 import { Button } from '@/components/ui/button';
+import { useSignIn } from '@/components/use-sign-in';
 import { setListed } from '@/lib/fresh-actions';
 import { cn } from '@/lib/utils';
 
@@ -15,7 +15,7 @@ interface DefaultListButtonProps {
   /** The Planned list or the Wishlist. */
   list: UnvisitedList;
   cityId: number;
-  /** False for a guest, who is asked to sign in instead (FR-AUTH-002). */
+  /** False for a guest, who is sent to sign in instead (FR-AUTH-002). */
   signedIn: boolean;
   /** Whether the city is in this list now. */
   listed: boolean;
@@ -70,13 +70,13 @@ export function DefaultListButton({
   const look = looks[list];
   const [shownListed, setShownListed] = useOptimistic(listed);
   const [pending, startTransition] = useTransition();
-  const [promptOpen, setPromptOpen] = useState(false);
+  const signIn = useSignIn();
   const [problem, setProblem] = useState<'visited' | 'failed' | null>(null);
   const workspace = useOptionalWorkspace();
 
   function toggle() {
     if (!signedIn) {
-      setPromptOpen(true);
+      signIn();
       return;
     }
     const next = !shownListed;
@@ -122,11 +122,6 @@ export function DefaultListButton({
           {problem === 'visited' ? t(look.visited) : t(look.failed)}
         </p>
       )}
-      <SignInPrompt
-        title={t('signInPrompt.planTitle')}
-        open={promptOpen}
-        onOpenChange={setPromptOpen}
-      />
     </div>
   );
 }

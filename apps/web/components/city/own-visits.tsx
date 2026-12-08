@@ -98,6 +98,10 @@ export function OwnVisits({ cityId, data, visits, registeredOn }: OwnVisitsProps
 
   const deletingDate = deleting?.date ? date(deleting.date) : '';
 
+  // A lived-in city counts above any number of visits (BR-016): "No visits yet" says nothing
+  // there. Visits the user logged all the same stay, so that they can be changed.
+  if (data.lived !== null && data.visitCount === 0) return null;
+
   return (
     <div className="mt-4">
       <p className="font-medium">{t('visits', { count: data.visitCount })}</p>

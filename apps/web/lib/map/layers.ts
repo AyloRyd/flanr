@@ -197,3 +197,40 @@ export function cityShape(city: {
     view: { bounds, maxZoom: 13 },
   };
 }
+
+/** Twice the area of a ring, positive when it runs counter-clockwise. */
+function signedArea(ring: readonly (readonly number[])[]): number {
+  let sum = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [x1 = 0, y1 = 0] = ring[j] ?? [];
+    const [x2 = 0, y2 = 0] = ring[i] ?? [];
+    sum += (x1 - x2) * (y1 + y2);
+  }
+  return sum;
+}
+
+function windCounterClockwise(ring: number[][], counterClockwise: boolean): number[][] {
+  return signedArea(ring) > 0 === counterClockwise ? ring : [...ring].reverse();
+}
+
+/** The whole world, as far north and south as the Mercator map goes. */
+const worldRing = [
+  [-180, -85],
+  [180, -85],
+  [180, 85],
+  [-180, 85],
+  [-180, -85],
+];
+
+/**
+ * The world with the city cut out of it, for the haze around a selected city (FR-MAP-004).
+ * The outer edge of each part of the city is a hole; the holes inside the city are left out,
+ * so that the whole city stays clear. Holes run against the outer ring, as the map needs to
+ * tell them apart.
+ */
+export function hazeAround(boundary: GeoJSON.MultiPolygon): GeoJSON.Polygon {
+  const holes = boundary.coordinates.flatMap(([outer]) =>
+    outer ? [windCounterClockwise(outer, false)] : [],
+  );
+  return { type: 'Polygon', coordinates: [worldRing, ...holes] };
+}

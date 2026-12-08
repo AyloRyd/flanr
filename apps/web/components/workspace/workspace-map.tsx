@@ -13,6 +13,7 @@ import { useCitySummary } from '@/components/map/use-city-summary';
 import {
   addCityLabels,
   addCityTiles,
+  addHazeLayer,
   addUnvisitedLayer,
   addSelectionLayer,
   addVisitedLayer,
@@ -188,6 +189,7 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   );
   const selectedPosition = selection?.position ?? null;
   const selectedId = selection?.cityId ?? null;
+  const selectedBoundary = selection?.boundary ?? null;
 
   /**
    * The boundaries the map shows now: the selected one and the outlined ones. Kept apart from
@@ -208,6 +210,7 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     prefs,
     selectedPosition,
     selectedId,
+    selectedBoundary,
   });
   useEffect(() => {
     current.current = {
@@ -219,11 +222,13 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
       prefs,
       selectedPosition,
       selectedId,
+      selectedBoundary,
     };
   });
   const onStyleLoad = useCallback((target: MapboxMap) => {
     const now = current.current;
     addCityTiles(target);
+    addHazeLayer(target, now.selectedBoundary);
     showCityMarkers(target, now.prefs.cityMarkers);
     addUnvisitedLayer(target, now.unvisited, now.shownUnvisited);
     addVisitedLayer(target, now.visited);
@@ -259,6 +264,10 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     selectBoundary(map, selectedId, highlighted.current.selected);
     highlighted.current.selected = selectedId;
   }, [map, selectedId, selectedPosition]);
+
+  useEffect(() => {
+    if (map?.getSource(layerIds.haze)) addHazeLayer(map, selectedBoundary);
+  }, [map, selectedBoundary]);
 
   useEffect(() => {
     if (!map?.getSource(layerIds.selection)) return;

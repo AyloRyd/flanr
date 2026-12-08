@@ -56,6 +56,18 @@ test('a city without visits marked as home is visited and can be rated (FR-VIS-0
   await expect(ownData(page).getByRole('button', { name: en.city.rate })).toBeVisible();
 });
 
+test('a lived-in city takes no new visits (BR-016)', async ({ page }) => {
+  await page.goto(`/cities/${cities[0]}`);
+  const logVisit = page.getByRole('button', { name: en.city.logVisit });
+  await expect(logVisit).toBeEnabled();
+
+  expect(
+    await callApiAsUser(page, 'PUT', `/v1/lived-cities/${cities[0]}`, { isCurrent: true }),
+  ).toBe(200);
+  await page.reload();
+  await expect(logVisit).toBeDisabled();
+});
+
 test('a new home makes the previous one a past lived-in city (FR-VIS-010)', async ({ page }) => {
   for (const city of cities) {
     expect(await callApiAsUser(page, 'PUT', `/v1/lived-cities/${city}`, { isCurrent: true })).toBe(

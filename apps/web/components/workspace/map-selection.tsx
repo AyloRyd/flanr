@@ -1,6 +1,6 @@
 'use client';
 
-import type { SettlementType } from '@flanr/shared';
+import type { MultiPolygon, SettlementType } from '@flanr/shared';
 import { useEffect } from 'react';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 import type { Bounds } from '@/lib/map/layers';
@@ -11,6 +11,7 @@ interface MapSelectionProps {
     position: [number, number];
     settlementType: SettlementType;
     bounds: Bounds | null;
+    boundary: MultiPolygon | null;
   } | null;
 }
 
@@ -24,6 +25,9 @@ export function MapSelection({ city }: MapSelectionProps) {
   const [longitude, latitude] = city?.position ?? [0, 0];
   const type = city?.settlementType ?? null;
   const bounds = city?.bounds ? JSON.stringify(city.bounds) : null;
+  // A new object after a refresh of the page selects the same city again, which the map
+  // does not move for.
+  const boundary = city?.boundary ?? null;
 
   useEffect(() => {
     if (id === null || type === null) {
@@ -35,8 +39,9 @@ export function MapSelection({ city }: MapSelectionProps) {
       position: [longitude, latitude],
       settlementType: type,
       bounds: bounds ? (JSON.parse(bounds) as Bounds) : null,
+      boundary,
     });
-  }, [select, id, longitude, latitude, type, bounds]);
+  }, [select, id, longitude, latitude, type, bounds, boundary]);
 
   return null;
 }

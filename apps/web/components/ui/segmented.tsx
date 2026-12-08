@@ -13,6 +13,8 @@ interface SegmentedProps<T extends string> {
   optionLabel: (option: T) => string;
   /** An icon before the name of an option. */
   optionIcon?: ((option: T) => LucideIcon) | undefined;
+  /** Shown but inactive, with no option to choose. */
+  disabled?: boolean | undefined;
   className?: string | undefined;
 }
 
@@ -24,25 +26,32 @@ export function Segmented<T extends string>({
   onChange,
   optionLabel,
   optionIcon,
+  disabled = false,
   className,
 }: SegmentedProps<T>) {
   return (
     <div
       role="group"
       aria-label={label}
-      className={cn('grid grid-flow-col rounded-lg bg-muted p-0.5 text-xs font-medium', className)}
+      aria-disabled={disabled || undefined}
+      className={cn(
+        'grid grid-flow-col rounded-lg bg-muted p-0.5 text-xs font-medium',
+        disabled && 'opacity-50',
+        className,
+      )}
     >
       {options.map((option) => (
         <button
           key={option}
           type="button"
           aria-pressed={value === option}
+          disabled={disabled}
           onClick={() => onChange(option)}
           className={cn(
             'inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5',
             value === option
               ? 'bg-background text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground',
+              : 'text-muted-foreground enabled:hover:text-foreground',
           )}
         >
           {optionIcon && <Icon icon={optionIcon(option)} />}

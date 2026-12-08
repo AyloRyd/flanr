@@ -175,12 +175,15 @@ export function CityControls({ data, prefs, onChange, className }: MapControlsPr
 }
 
 /**
- * How the map itself looks, for whatever it shows: the base style (FR-MAP-001), the projection
- * (FR-MAP-002) and the map's own light and colours, apart from the interface's theme (§6.1).
+ * How the map itself looks, for whatever it shows: the projection (FR-MAP-002), then the base
+ * style (FR-MAP-001) and the map's own light and colours, apart from the interface's theme (§6.1),
+ * which go together: satellite imagery has light and colours of its own.
  */
 export function MapLookControls({ prefs, onChange, className }: Omit<MapControlsProps, 'data'>) {
   const t = useTranslations('map');
   const tw = useTranslations('workspace');
+  // The imagery is a photo taken by day in its own colours: light and colours change nothing.
+  const imagery = prefs.baseStyle === 'satellite';
 
   return (
     <MapPopover
@@ -189,12 +192,7 @@ export function MapLookControls({ prefs, onChange, className }: Omit<MapControls
       className={className}
     >
       <div className="flex flex-col gap-2 p-3">
-        <p className="text-xs font-medium text-muted-foreground">{t('style.label')}</p>
-        <BaseStyleSwitch
-          value={prefs.baseStyle}
-          onChange={(baseStyle) => onChange({ baseStyle })}
-        />
-        <p className="mt-1 text-xs font-medium text-muted-foreground">{t('projection.label')}</p>
+        <p className="text-xs font-medium text-muted-foreground">{t('projection.label')}</p>
         <Segmented
           label={t('projection.label')}
           options={projectionNames}
@@ -202,6 +200,11 @@ export function MapLookControls({ prefs, onChange, className }: Omit<MapControls
           onChange={(projection) => onChange({ projection })}
           optionLabel={(projection) => t(`projection.${projection}`)}
           optionIcon={(projection) => projectionIcons[projection]}
+        />
+        <p className="mt-1 text-xs font-medium text-muted-foreground">{t('style.label')}</p>
+        <BaseStyleSwitch
+          value={prefs.baseStyle}
+          onChange={(baseStyle) => onChange({ baseStyle })}
         />
         <div className="relative mt-1 flex items-center gap-1">
           <p className="text-xs font-medium text-muted-foreground">{t('light.label')}</p>
@@ -215,10 +218,12 @@ export function MapLookControls({ prefs, onChange, className }: Omit<MapControls
         <Segmented
           label={t('light.label')}
           options={mapLights}
-          value={prefs.mapLight}
+          // What the imagery shows; the user's choice comes back with the standard style.
+          value={imagery ? 'day' : prefs.mapLight}
           onChange={(mapLight) => onChange({ mapLight })}
           optionLabel={(light) => t(`light.${light}`)}
           optionIcon={(light) => lightIcons[light]}
+          disabled={imagery}
           className="px-0.5 [&>button]:px-1.5"
         />
         <div className="relative mt-1 flex items-center gap-1">
@@ -232,9 +237,10 @@ export function MapLookControls({ prefs, onChange, className }: Omit<MapControls
         <Segmented
           label={t('palette.label')}
           options={mapPalettes}
-          value={prefs.mapPalette}
+          value={imagery ? 'default' : prefs.mapPalette}
           onChange={(mapPalette) => onChange({ mapPalette })}
           optionLabel={(palette) => t(`palette.${palette}`)}
+          disabled={imagery}
         />
       </div>
     </MapPopover>

@@ -18,6 +18,7 @@ import {
   satelliteSourceId,
   withCalmerLowZoom,
   withDarkerSpace,
+  withImageryOption,
   withoutSettlementLabels,
   type BaseStyleName,
   type ProjectionName,
@@ -136,7 +137,7 @@ export function BaseMap({
     void Promise.all([import('mapbox-gl'), loadStandardStyle()]).then(([module, standard]) => {
       if (removed) return;
       const mapboxgl = module.default;
-      const darker = standard && withCalmerLowZoom(withDarkerSpace(standard));
+      const darker = standard && withImageryOption(withCalmerLowZoom(withDarkerSpace(standard)));
       const basemap =
         darker && created.current.ownCityNames ? withoutSettlementLabels(darker) : darker;
       const { initialView: view, cooperativeGestures: cooperative, attribution } = created.current;
@@ -182,6 +183,12 @@ export function BaseMap({
       );
       map.on('style.load', () => {
         latest.current.onStyleLoad(map);
+      });
+      // Mapbox's imagery now and then answers one tile with a server error, which costs a
+      // square of imagery, not the map. Only other errors go to the console, which Next.js shows.
+      map.on('error', (event) => {
+        if ('sourceId' in event && event.sourceId === satelliteSourceId) return;
+        console.error(event.error);
       });
       mapRef.current = map;
       const { light: shownLight, palette: shownPalette } = latest.current.look;

@@ -1,6 +1,6 @@
 'use client';
 
-import { SignInButton, useClerk, useUser } from '@clerk/nextjs';
+import { useClerk, useUser } from '@clerk/nextjs';
 import { ArrowUpRight, LogOut, X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -8,6 +8,7 @@ import { useCallback, useRef, useState } from 'react';
 import { AccountMenuPanel } from '@/components/account-menu';
 import { LogoMark } from '@/components/brand/logo-mark';
 import { Button } from '@/components/ui/button';
+import { GuestCard } from '@/components/workspace/guest-card';
 import { SidebarNav, type SidebarNavProps } from '@/components/workspace/sidebar/sidebar-nav';
 import { cn } from '@/lib/utils';
 
@@ -21,7 +22,7 @@ export function Sidebar({
   className,
   onClose,
   ...nav
-}: Omit<SidebarNavProps, 'guestPrompt'> & {
+}: SidebarNavProps & {
   /** Closes the panel, as the button before the search bar does. */
   onClose: () => void;
   className?: string;
@@ -50,7 +51,7 @@ export function Sidebar({
         </Button>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-2">
-        <SidebarNav {...nav} guestPrompt={<GuestPrompt />} />
+        <SidebarNav {...nav} />
       </div>
       <footer className="flex flex-col gap-2 border-t p-2">
         <AccountCard />
@@ -82,7 +83,7 @@ function AccountCard() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-  if (!user) return <GuestPrompt />;
+  if (!user) return <GuestCard />;
   const email = user.primaryEmailAddress?.emailAddress;
   return (
     <div
@@ -122,18 +123,6 @@ function AccountCard() {
         <LogOut />
       </Button>
       {menuOpen && <AccountMenuPanel anchor={card} onClose={closeMenu} />}
-    </div>
-  );
-}
-
-function GuestPrompt() {
-  const t = useTranslations('workspace');
-  return (
-    <div className="flex flex-col items-start gap-3 rounded-xl border bg-linear-to-br from-primary/12 via-background to-background p-3 text-sm">
-      <p>{t('guest')}</p>
-      <SignInButton mode="redirect">
-        <Button size="sm">{t('signIn')}</Button>
-      </SignInButton>
     </div>
   );
 }

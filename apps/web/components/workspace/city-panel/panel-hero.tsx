@@ -72,6 +72,7 @@ export function PanelHero({
             cityId={city.id}
             cityName={city.name}
             registeredOn={own?.registeredOn ?? null}
+            lived={own?.data.lived != null}
             buttonClassName="h-10 rounded-r-none bg-clip-border px-2"
           />
           {/* A visited city can be neither planned nor in the Wishlist; the buttons stay,
