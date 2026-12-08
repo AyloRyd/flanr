@@ -23,7 +23,10 @@ jobs:
           java-version: '17'
 
       - name: Install the Android platform and build tools
-        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+        # The runner has the SDK at $ANDROID_HOME, but its sdkmanager is not on PATH.
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;android-34" "build-tools;34.0.0"
 
       # The key of the installed app, so that a release installs over the previous one. The
       # secrets hold the keystore that apps/android/build.sh made locally, in base64, and its
