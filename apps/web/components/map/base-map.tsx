@@ -174,14 +174,12 @@ export function BaseMap({
       if ('center' in view && view.padding) {
         map.jumpTo({ center: view.center, zoom: view.zoom, padding: view.padding });
       }
-      // Bottom controls stack upwards, so the one added first is at the very bottom: the folded
-      // attribution under the zoom buttons. Folded is how Mapbox's terms and OpenStreetMap's
-      // guidelines allow it: it opens on wide maps and folds once the map is moved (NFR-LIC-001).
+      // Folded into a button under the zoom buttons of the workspace, as Mapbox's terms allow
+      // (NFR-LIC-001).
       map.addControl(
         new mapboxgl.AttributionControl({ compact: true, customAttribution: attribution }),
         'bottom-right',
       );
-      map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
       map.on('style.load', () => {
         latest.current.onStyleLoad(map);
       });

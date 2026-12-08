@@ -483,6 +483,9 @@
       "notShown": "The calendar needs a period in which every visit has a day. {count, plural, =0 {Log a visit with its day to start it.} other {Your # visits have no day or a less exact date for now.}}"
     },
     "north": "Turn the map north up",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
     "search": {
       "label": "Search cities",
       "results": "Cities found",
