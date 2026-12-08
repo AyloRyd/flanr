@@ -18,8 +18,8 @@ interface CityDate {
 }
 
 /**
- * The facts of the city, apart from everything that people in Flanr add to it: population, area,
- * density and elevation as tiles, then the founding year and the first written record as a row
+ * The facts of the city, apart from everything that people in Flanr add to it: population and
+ * density, then area and elevation, as tiles, then the founding year and the first written record as a row
  * of their own. All are always there, so that the block keeps its shape; a fact that is not known
  * says so in its place (FR-CITY-001, FR-CITY-002).
  */
@@ -41,17 +41,17 @@ export function PanelFacts({ city }: { city: CityDetails }) {
         : {}),
     },
     {
-      key: 'area',
-      label: t('area'),
-      value: city.areaKm2 === null ? null : t('areaValue', { area: number(city.areaKm2) }),
-    },
-    {
       key: 'density',
       label: t('density'),
       value:
         city.population !== null && city.areaKm2
           ? t('densityValue', { density: number(city.population / city.areaKm2) })
           : null,
+    },
+    {
+      key: 'area',
+      label: t('area'),
+      value: city.areaKm2 === null ? null : t('areaValue', { area: number(city.areaKm2) }),
     },
     {
       key: 'elevation',
