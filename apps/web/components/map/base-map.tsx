@@ -157,7 +157,8 @@ export function BaseMap({
           // The newest style and theme: the stored ones may have come while the map loaded.
           style: mapStyle(latest.current.style, latest.current.look, basemap),
           projection: latest.current.projection,
-          customAttribution: attribution,
+          // Added below as a folded button, on wide maps too.
+          attributionControl: false,
           cooperativeGestures: cooperative,
           // Smooth edges on boundaries and other lines, at some cost on weak devices.
           antialias: true,
@@ -173,7 +174,12 @@ export function BaseMap({
       if ('center' in view && view.padding) {
         map.jumpTo({ center: view.center, zoom: view.zoom, padding: view.padding });
       }
-      map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
+      // Folded into a button under the zoom buttons of the workspace, as Mapbox's terms allow
+      // (NFR-LIC-001).
+      map.addControl(
+        new mapboxgl.AttributionControl({ compact: true, customAttribution: attribution }),
+        'bottom-right',
+      );
       map.on('style.load', () => {
         latest.current.onStyleLoad(map);
       });

@@ -1,12 +1,12 @@
 import type { CityDetails, CommunityRating } from '@flanr/shared';
 import { useTranslations } from 'next-intl';
-import { CityFacts } from '@/components/city/city-facts';
-import { CityEmblems } from '@/components/city/city-emblems';
-import { CityHeader } from '@/components/city/city-header';
-import { CityLinks } from '@/components/city/city-links';
 import { CityShare } from '@/components/city/city-share';
-import { CommunityRatingCard } from '@/components/city/community-rating-card';
-import { OwnCityCard } from '@/components/city/own-city-card';
+import { PanelFacts } from '@/components/workspace/city-panel/panel-facts';
+import { PanelHero } from '@/components/workspace/city-panel/panel-hero';
+import { PanelLinks } from '@/components/workspace/city-panel/panel-links';
+import { PanelOwn } from '@/components/workspace/city-panel/panel-own';
+import { PanelSources } from '@/components/workspace/city-panel/panel-sources';
+import { WholeOrBelow } from '@/components/workspace/city-panel/whole-or-below';
 import { MapSelection } from '@/components/workspace/map-selection';
 import { PanelSheet, SheetBar } from '@/components/workspace/panel-sheet';
 import type { OwnData } from '@/lib/city-page';
@@ -22,6 +22,9 @@ interface CityPanelProps {
  * The city panel at the side of the map (FR-MAP-004): what the city page shows, with the
  * actions, and a way to expand it to the full city page. It opens from the bottom on phones,
  * where it is a sheet that can also be dragged up to fill the screen.
+ *
+ * From the top: the city with its coat of arms, flag and community rating and the actions, its
+ * facts, the user's own city, the links, and the sources of the flag and the coat of arms.
  */
 export function CityPanel({ city, rating, own }: CityPanelProps) {
   const t = useTranslations('workspace.panel');
@@ -50,21 +53,22 @@ export function CityPanel({ city, rating, own }: CityPanelProps) {
         labels={{ expand: t('expand'), close: t('close'), back: t('backToMap') }}
       />
       <div className="flex flex-col gap-5 px-5 pb-5">
-        <CityHeader city={city} own={own} compact />
-        <CommunityRatingCard rating={rating} collapsibleCriteria />
+        <PanelHero city={city} rating={rating} own={own} />
+        <PanelFacts city={city} />
         {own && (
-          <OwnCityCard
+          <PanelOwn
             cityName={city.name}
-            data={own.data}
+            own={own}
             criteria={rating.criteria.map(({ key, name }) => ({ key, name }))}
-            visits={own.visits}
-            registeredOn={own.registeredOn}
-            username={own.username}
           />
         )}
-        <CityFacts city={city} />
-        <CityEmblems city={city} />
-        <CityLinks city={city} />
+        <PanelLinks city={city} />
+        {/* The small print shows whole or only on scrolling, never cut by the panel's edge. */}
+        {(city.flag.status !== 'none' || city.coatOfArms.status !== 'none') && (
+          <WholeOrBelow>
+            <PanelSources city={city} />
+          </WholeOrBelow>
+        )}
       </div>
     </PanelSheet>
   );

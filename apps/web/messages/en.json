@@ -88,7 +88,8 @@
         "coatOfArms": "Flanr has no rights to show this coat of arms."
       },
       "onCommons": "Wikimedia Commons",
-      "insignia": "An official symbol: its use may be restricted by law."
+      "insignia": "An official symbol: its use may be restricted by law.",
+      "sources": "Flag and coat of arms"
     },
     "share": {
       "open": "Copy links",
@@ -107,7 +108,6 @@
       "edit": "Change the visit of {date}",
       "delete": "Delete the visit of {date}",
       "editTitle": "Change the visit",
-      "changeUndated": "Change",
       "changeUndatedLabel": "Change the number of visits without a date",
       "deleteTitle": "Delete this visit?",
       "deleteText": "The visit of {date} will be deleted.",
@@ -249,7 +249,28 @@
       "google-maps": "Google Maps",
       "apple-maps": "Apple Maps"
     },
-    "firstMentioned": "First mentioned"
+    "firstMentioned": "First mentioned",
+    "notRatedShort": "Not yet",
+    "foundedShort": "Founded",
+    "noRatingsShort": "No ratings yet",
+    "communityRatingOpen": "Community rating from {count, plural, one {# rating} other {# ratings}}: show the criteria",
+    "tiles": {
+      "rating": "Your rating",
+      "rate": "Rate it",
+      "lived": "Lived here",
+      "livedNo": "Not marked",
+      "livesHere": "You live here",
+      "livedHere": "You lived here",
+      "livedAlways": "Yes",
+      "lists": "Your lists",
+      "listsNone": "Add to a list",
+      "listsCount": "{count, plural, one {In # list} other {In # lists}}",
+      "visits": "Visits"
+    },
+    "factUnknown": "No data yet",
+    "yearBce": "{year} BCE",
+    "planUnavailable": "You have been here, so the city is in your Visited list and cannot be planned",
+    "wishlistSoon": "Save to Wishlist (soon)"
   },
   "search": {
     "title": "Search",
@@ -462,6 +483,9 @@
       "notShown": "The calendar needs a period in which every visit has a day. {count, plural, =0 {Log a visit with its day to start it.} other {Your # visits have no day or a less exact date for now.}}"
     },
     "north": "Turn the map north up",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
     "search": {
       "label": "Search cities",
       "results": "Cities found",

@@ -16,6 +16,7 @@ import {
 import { FloatingSignIn } from '@/components/account-menu';
 import { AccountButton, AccountScreen } from '@/components/workspace/account-screen';
 import { NorthButton } from '@/components/map/north-button';
+import { ZoomButtons } from '@/components/map/zoom-buttons';
 import { Button } from '@/components/ui/button';
 import { CityControls, MapLookControls } from '@/components/workspace/map-controls';
 import { MapSearch } from '@/components/workspace/map-search';
@@ -177,7 +178,12 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
 
   return (
     <WorkspaceContext.Provider value={workspace}>
-      <main id="main" className="relative h-svh w-full overflow-hidden">
+      <main
+        id="main"
+        // Moves the map's folded attribution beside the open city panel, as the zoom buttons.
+        data-city-panel={panelOpen || undefined}
+        className="relative h-svh w-full overflow-hidden"
+      >
         <h1 className="sr-only">{t('title')}</h1>
         <WorkspaceMap data={data} prefs={prefs} onMap={setMap} className="absolute inset-0" />
 
@@ -235,6 +241,18 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
           <CityControls data={data} prefs={prefs} onChange={changePrefs} />
           <MapLookControls prefs={prefs} onChange={changePrefs} />
           <NorthButton map={map} />
+        </div>
+
+        {/* At the bottom right above the map's folded attribution, centred under the buttons at the
+            top right: 8 px narrower than they are, so 4 px further from the edge. */}
+        <div
+          {...mapOverlay}
+          className={cn(
+            'absolute right-4 bottom-[2.625rem] z-20',
+            panelOpen && 'sm:right-[calc(27.75rem+4px)]',
+          )}
+        >
+          <ZoomButtons map={map} />
         </div>
 
         {children}

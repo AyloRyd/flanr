@@ -20,6 +20,7 @@ import { useTranslations } from 'next-intl';
 import { ToggleGroup } from 'radix-ui';
 import { useMemo, type ReactNode } from 'react';
 import { BaseStyleSwitch } from '@/components/map/base-map';
+import { mapButtonClass } from '@/components/map/map-button';
 import { MapLegend } from '@/components/map/map-legend';
 import { Button } from '@/components/ui/button';
 import { InfoTip } from '@/components/ui/info-tip';
@@ -260,12 +261,7 @@ function MapPopover({
           size="icon"
           aria-label={label}
           title={label}
-          // Opaque in both themes: the outline button is see-through in the dark one. A little larger
-          // on wide screens, its corners rounded rather than round.
-          className={cn(
-            'size-10 rounded-xl sm:size-11 bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:aria-expanded:bg-muted dark:border-border',
-            className,
-          )}
+          className={cn(mapButtonClass, className)}
         >
           {icon}
         </Button>

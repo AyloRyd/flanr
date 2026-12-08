@@ -3,6 +3,7 @@
 import type { Map as MapboxMap } from 'mapbox-gl';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { mapButtonClass } from '@/components/map/map-button';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -37,11 +38,7 @@ export function NorthButton({ map, className }: NorthButtonProps) {
       title={t('north')}
       disabled={!map}
       onClick={() => map?.easeTo({ bearing: 0, pitch: 0 })}
-      // Opaque in both themes, as the map settings button above it.
-      className={cn(
-        'size-10 rounded-xl sm:size-11 bg-background shadow-md dark:bg-background dark:hover:bg-muted dark:border-border',
-        className,
-      )}
+      className={cn(mapButtonClass, className)}
     >
       <svg
         viewBox="0 0 24 24"
