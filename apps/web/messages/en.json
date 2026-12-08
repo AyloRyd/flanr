@@ -270,7 +270,9 @@
     "factUnknown": "No data yet",
     "yearBce": "{year} BCE",
     "dates": "Dates",
-    "dateUnknown": "no data"
+    "dateUnknown": "no data",
+    "planUnavailable": "You have been here, so the city is in your Visited list and cannot be planned",
+    "wishlistSoon": "Save to Wishlist (soon)"
   },
   "search": {
     "title": "Search",

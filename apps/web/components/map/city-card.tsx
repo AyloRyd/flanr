@@ -1,10 +1,9 @@
 'use client';
 
 import type { CapitalStatus, SettlementType } from '@flanr/shared';
-import { Crown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { CapitalBadge } from '@/components/city/capital-badge';
 import { useCapitalLabel } from '@/components/city/use-capital-label';
-import { cn } from '@/lib/utils';
 
 /** Where a city lies: its country and first-level region. */
 export interface CardPlace {
@@ -50,19 +49,8 @@ export function CityCard({ city }: { city: CardCity }) {
         {[t(`settlementType.${city.settlementType}`), where].filter(Boolean).join(' · ')}
       </p>
       <p className="text-base font-semibold">{city.name}</p>
-      {capital && (
-        <p
-          className={cn(
-            'mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium',
-            // A country's capital stands out; a region's is quieter.
-            city.capitalStatus === 'national'
-              ? 'bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200'
-              : 'bg-muted text-muted-foreground',
-          )}
-        >
-          <Crown aria-hidden className="size-3" />
-          {capital}
-        </p>
+      {capital && city.capitalStatus !== 'none' && (
+        <CapitalBadge status={city.capitalStatus} label={capital} className="mt-1" />
       )}
     </div>
   );

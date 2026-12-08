@@ -15,8 +15,8 @@ export function PanelCommunityRating({ rating }: { rating: CommunityRating }) {
 
   if (rating.average === null) {
     return (
-      <div className="flex h-9 items-center gap-2.5 rounded-xl border border-dashed py-1 pr-3 pl-1">
-        <span className="inline-flex h-7 min-w-9 items-center justify-center rounded-lg text-lg font-bold text-muted-foreground">
+      <div className="flex h-10 items-center gap-1.5 rounded-xl border border-dashed py-1 pr-2.5 pl-1">
+        <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg text-lg font-bold text-muted-foreground">
           –
         </span>
         <span className="flex flex-col text-left leading-tight">
@@ -30,17 +30,17 @@ export function PanelCommunityRating({ rating }: { rating: CommunityRating }) {
   return (
     <Popover>
       <PopoverTrigger
-        className="group flex h-9 items-center gap-2.5 rounded-xl border py-1 pr-2 pl-1 transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="group flex h-10 items-center gap-1.5 rounded-xl border py-1 pr-1 pl-1 transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         aria-label={t('communityRatingOpen', { count: rating.count })}
       >
-        <RatingValue value={rating.average} className="h-7 min-w-9 py-0 text-base" />
+        <RatingValue value={rating.average} className="h-8 min-w-8 py-0 text-base" />
         <span className="flex flex-col text-left leading-tight">
           <span className="text-xs text-muted-foreground">{t('communityRating')}</span>
           <span className="text-xs font-medium">{t('ratingCount', { count: rating.count })}</span>
         </span>
         <ChevronDown
           aria-hidden
-          className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
+          className="size-3.5 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
         />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 p-4">

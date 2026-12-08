@@ -3,11 +3,11 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 /**
- * Keeps a block from showing cut in half at the bottom edge of the panel: where it would cross
- * the edge, space above it moves it just below the edge, so that it shows whole or only on
- * scrolling. A block that fits whole, or lies below the edge anyway, stays where it is. The space
- * follows the panel's height, which changes when a phone's sheet is dragged up, and the height of
- * the content above the block.
+ * For the last block of the panel: when the panel scrolls and the block starts above its bottom
+ * edge, space above the block moves it just below the edge, so that it shows only on scrolling
+ * and never cut. The padding under the block counts as part of it. When the panel does not scroll,
+ * everything fits and the block stays where it is. The space follows the panel's height, which
+ * changes when a phone's sheet is dragged up, and the height of the content above the block.
  */
 export function WholeOrBelow({ children }: { children: ReactNode }) {
   const block = useRef<HTMLDivElement>(null);
@@ -23,10 +23,11 @@ export function WholeOrBelow({ children }: { children: ReactNode }) {
         element.getBoundingClientRect().top -
         scroller.getBoundingClientRect().top +
         scroller.scrollTop;
-      const bottom = top + element.offsetHeight;
       const edge = scroller.clientHeight;
-      const cut = top < edge && bottom > edge;
-      element.style.paddingTop = cut ? `${edge - top}px` : '0px';
+      // The block is last, so the panel scrolls exactly when the block or the padding under it
+      // crosses the edge.
+      const scrolls = scroller.scrollHeight > edge + 1;
+      element.style.paddingTop = scrolls && top < edge ? `${edge - top}px` : '0px';
     };
 
     place();

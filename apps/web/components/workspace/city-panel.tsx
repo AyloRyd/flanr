@@ -64,9 +64,11 @@ export function CityPanel({ city, rating, own }: CityPanelProps) {
         )}
         <PanelLinks city={city} />
         {/* The small print shows whole or only on scrolling, never cut by the panel's edge. */}
-        <WholeOrBelow>
-          <PanelSources city={city} />
-        </WholeOrBelow>
+        {(city.flag.status !== 'none' || city.coatOfArms.status !== 'none') && (
+          <WholeOrBelow>
+            <PanelSources city={city} />
+          </WholeOrBelow>
+        )}
       </div>
     </PanelSheet>
   );

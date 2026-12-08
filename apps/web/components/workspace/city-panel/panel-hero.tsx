@@ -1,14 +1,18 @@
 import type { CityDetails, CityEmblem, CommunityRating } from '@flanr/shared';
-import { Flag, Shield } from 'lucide-react';
+import { Flag, Heart, Shield } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { CapitalBadge } from '@/components/city/capital-badge';
 import { LogVisitButton } from '@/components/city/log-visit-button';
 import { PlanButton } from '@/components/city/plan-button';
+import { StrikeLine } from '@/components/city/strike-line';
 import { useCapitalLabel } from '@/components/city/use-capital-label';
+import { Button } from '@/components/ui/button';
 import type { OwnData } from '@/lib/city-page';
 import { PanelCommunityRating } from './panel-community-rating';
 
 /**
- * The top of the city panel: the coat of arms beside the name and place, the flag, the community
+ * The top of the city panel: the coat of arms beside the name and place, the flag, what the city
+ * is the capital or a part of under the name, the community
  * rating, what the city is the capital or a part of, and the actions to log a visit and to plan
  * it (FR-CITY-001, FR-CITY-003, FR-CITY-012, FR-MAP-004).
  */
@@ -44,39 +48,43 @@ export function PanelHero({
               {city.nameEn}
             </p>
           )}
+          {(city.municipality || capital) && (
+            <ul className="mt-1 flex flex-wrap gap-1.5">
+              {capital && city.capitalStatus !== 'none' && (
+                <li>
+                  <CapitalBadge status={city.capitalStatus} label={capital} />
+                </li>
+              )}
+              {city.municipality && (
+                <li className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                  {t('partOf', { municipality: city.municipality.name })}
+                </li>
+              )}
+            </ul>
+          )}
         </div>
       </div>
 
-      {(city.municipality || capital) && (
-        <ul className="flex flex-wrap gap-2 text-sm">
-          {capital && (
-            <li className="rounded-full bg-amber-500/15 px-3 py-1 text-amber-900 dark:text-amber-200">
-              {capital}
-            </li>
-          )}
-          {city.municipality && (
-            <li className="rounded-full bg-secondary px-3 py-1">
-              {t('partOf', { municipality: city.municipality.name })}
-            </li>
-          )}
-        </ul>
-      )}
-
       <div className="flex flex-wrap items-center gap-2">
-        <LogVisitButton
-          cityId={city.id}
-          cityName={city.name}
-          registeredOn={own?.registeredOn ?? null}
-        />
-        {/* A visited city is in the Visited list and cannot be planned (FR-LIST-002, BR-004). */}
-        {!own?.data.visited && (
+        {/* One segmented button: shared outer corners, each part in its own colour. */}
+        <div className="flex items-start">
+          <LogVisitButton
+            cityId={city.id}
+            cityName={city.name}
+            registeredOn={own?.registeredOn ?? null}
+            buttonClassName="h-10 rounded-r-none px-2"
+          />
+          {/* A visited city cannot be planned; the button stays, inactive (FR-LIST-002, BR-004). */}
           <PlanButton
             cityId={city.id}
             signedIn={own !== null}
             planned={own?.data.planned ?? false}
             iconOnly
+            unavailable={own?.data.visited ?? false}
+            buttonClassName="-ml-px size-10 rounded-none"
           />
-        )}
+          <WishlistSoon />
+        </div>
         <div className="ml-auto">
           <PanelCommunityRating rating={rating} />
         </div>
@@ -139,5 +147,26 @@ function FlagChip({ emblem }: { emblem: CityEmblem }) {
       alt={t('alt.flag')}
       className="h-8 w-auto max-w-16 shrink-0 rounded object-contain shadow-[0_0_0_1px_var(--border)]"
     />
+  );
+}
+
+/** The Wishlist, which is coming: shown, inactive, with a tooltip that says so. */
+function WishlistSoon() {
+  const t = useTranslations('city');
+
+  return (
+    // An inactive button shows no tooltip of its own, so the wrapper carries it.
+    <span title={t('wishlistSoon')} className="inline-flex">
+      <Button
+        variant="outline"
+        size="icon-lg"
+        disabled
+        aria-label={t('wishlistSoon')}
+        className="relative -ml-px size-10 rounded-l-none rounded-r-xl"
+      >
+        <Heart aria-hidden />
+        <StrikeLine />
+      </Button>
+    </span>
   );
 }

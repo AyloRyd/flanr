@@ -5,11 +5,13 @@ type EmblemKind = 'flag' | 'coatOfArms';
 
 /**
  * The small print under the panel: where the flag and the coat of arms come from, with the
- * author and licence their licence asks for, or why there is no picture (FR-CITY-012, BR-018,
- * NFR-LIC-003).
+ * author and licence their licence asks for, or that Flanr has no right to show them
+ * (FR-CITY-012, BR-018, NFR-LIC-003). A flag or coat of arms the source does not have has no
+ * line, and with neither there is no small print at all.
  */
 export function PanelSources({ city }: { city: CityDetails }) {
   const t = useTranslations('city.emblems');
+  if (city.flag.status === 'none' && city.coatOfArms.status === 'none') return null;
 
   return (
     <footer className="flex flex-col gap-1.5 border-t pt-4 text-xs text-muted-foreground">
@@ -29,13 +31,7 @@ function EmblemSource({ kind, emblem }: { kind: EmblemKind; emblem: CityEmblem }
     </a>
   );
 
-  if (emblem.status === 'none') {
-    return (
-      <p>
-        {label} {t(`none.${kind}`)}
-      </p>
-    );
-  }
+  if (emblem.status === 'none') return null;
   if (emblem.status === 'notLicensed') {
     return (
       <p>
