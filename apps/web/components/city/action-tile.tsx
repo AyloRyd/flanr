@@ -13,14 +13,15 @@ type ActionTileProps = TileLook & Omit<ComponentProps<'button'>, 'children' | 'v
 
 /**
  * A large button that shows a piece of the user's own data and opens what changes it, for the
- * row of the user's rating, lived-in mark and lists in the city panel (FR-CITY-004).
+ * row of the user's rating, lived-in mark and lists in the city panel (FR-CITY-004). It has no
+ * frame of its own: the row frames its tiles together, as one block.
  */
 export function ActionTile({ icon, label, state, className, ...props }: ActionTileProps) {
   return (
     <button
       type="button"
       className={cn(
-        'flex h-full w-full min-w-0 flex-col items-start gap-1.5 rounded-xl border bg-background p-3 text-left transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50',
+        'flex h-full w-full min-w-0 flex-col items-start gap-1.5 bg-background p-3 text-left transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none disabled:opacity-50',
         className,
       )}
       {...props}

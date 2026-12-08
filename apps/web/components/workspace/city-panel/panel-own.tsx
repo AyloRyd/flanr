@@ -34,7 +34,12 @@ export function PanelOwn({ cityName, own, criteria }: PanelOwnProps) {
 
   return (
     <PanelSection title={t('yours')}>
-      <div className={cn('grid gap-2', data.visited ? 'grid-cols-3' : 'grid-cols-2')}>
+      <div
+        className={cn(
+          'grid divide-x overflow-hidden rounded-xl border',
+          data.visited ? 'grid-cols-3' : 'grid-cols-2',
+        )}
+      >
         {/* Only a visited or lived-in city can be rated (FR-RATE-001, BR-005). */}
         {data.visited && (
           <RateButton
