@@ -96,7 +96,6 @@ function useAccountScreen() {
       window.history.pushState(window.history.state, '');
       setOpen(true);
     },
-    close: () => window.history.back(),
     /** Closes it for a page that takes its place in the history. */
     leave: () => setOpen(false),
   };
@@ -265,9 +264,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
           {children}
         </div>
 
-        {account.open && (
-          <AccountScreen {...navProps} onClose={account.close} onLeave={account.leave} />
-        )}
+        {account.open && <AccountScreen {...navProps} onLeave={account.leave} />}
       </main>
     </WorkspaceContext.Provider>
   );

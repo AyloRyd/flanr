@@ -1,7 +1,7 @@
 'use client';
 
 import { useClerk, useUser } from '@clerk/nextjs';
-import { ArrowLeft, CircleUserRound, LogOut, UserRoundCog } from 'lucide-react';
+import { CircleUserRound, LogOut, UserRoundCog } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -11,16 +11,16 @@ import { SidebarNav, type SidebarNavProps } from '@/components/workspace/sidebar
 import { cn } from '@/lib/utils';
 
 interface AccountScreenProps extends SidebarNavProps {
-  onClose: () => void;
   /** Closes the screen without going back, for a page that takes its place. */
   onLeave: () => void;
 }
 
 /**
  * The account screen of phones, over the whole map (§6.1): the account and the navigation of
- * the left panel of wide screens (FR-MAP-008).
+ * the left panel of wide screens (FR-MAP-008). It has no back button: the phone's own back
+ * gesture or button closes it, as a step in the browser's history.
  */
-export function AccountScreen({ onClose, onLeave, ...nav }: AccountScreenProps) {
+export function AccountScreen({ onLeave, ...nav }: AccountScreenProps) {
   const t = useTranslations('workspace.account');
   const { user } = useUser();
   const clerk = useClerk();
@@ -31,14 +31,7 @@ export function AccountScreen({ onClose, onLeave, ...nav }: AccountScreenProps) 
       // Over the whole screen, its content clear of the system bars of the Android app.
       className="absolute inset-0 z-50 flex flex-col overflow-y-auto bg-background pt-(--inset-top) pb-(--inset-bottom)"
     >
-      <div className="sticky top-(--inset-top) z-10 flex items-center gap-2 bg-background/95 p-2 backdrop-blur">
-        <Button variant="ghost" size="icon" aria-label={t('close')} onClick={onClose}>
-          <ArrowLeft />
-        </Button>
-        <h2 className="text-lg font-semibold">{t('label')}</h2>
-      </div>
-
-      <div className="flex flex-col gap-5 px-4 pb-6">
+      <div className="flex flex-col gap-5 px-4 pt-4 pb-6">
         {user ? (
           <div className="flex flex-col gap-1 rounded-xl border p-2">
             <div className="flex items-center gap-3 p-2">
