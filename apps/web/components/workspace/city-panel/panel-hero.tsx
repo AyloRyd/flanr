@@ -81,10 +81,8 @@ export function PanelHero({
             listed={own?.data.planned ?? false}
             iconOnly
             unavailable={own?.data.visited ?? false}
-            buttonClassName="size-10 rounded-none"
+            buttonClassName="-ml-px size-10 rounded-none"
           />
-          {/* A thin line between the two grey parts, as high as they are. */}
-          <span aria-hidden className="h-10 w-px bg-foreground/50" />
           <DefaultListButton
             list="wishlist"
             cityId={city.id}
@@ -92,7 +90,7 @@ export function PanelHero({
             listed={own?.data.wishlist ?? false}
             iconOnly
             unavailable={own?.data.visited ?? false}
-            buttonClassName="size-10 rounded-l-none rounded-r-xl"
+            buttonClassName="-ml-px size-10 rounded-l-none rounded-r-xl"
           />
         </div>
         <div className="ml-auto">

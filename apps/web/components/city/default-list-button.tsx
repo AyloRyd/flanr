@@ -100,10 +100,10 @@ export function DefaultListButton({
       title={unavailable ? t(look.unavailable) : undefined}
     >
       <Button
-        variant="secondary"
+        // The button looks the same in both states; only its icon fills while the city is listed.
+        variant="outline"
         size={iconOnly ? 'icon-lg' : 'lg'}
-        // No border at all: even a transparent one shows the page around the fill as a frame.
-        className={cn('relative rounded-xl border-0 bg-clip-border', buttonClassName)}
+        className={cn('relative rounded-xl', buttonClassName)}
         onClick={toggle}
         disabled={pending || unavailable}
         aria-pressed={shownListed}
