@@ -25,6 +25,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -193,13 +194,16 @@ public class MainActivity extends Activity {
             webView.destroy();
             webView = null;
         }
-        int padding = dp(24);
+        // The frame keeps clear of the system bars, which the window draws under: fitting them
+        // replaces a view's own padding, so the form inside it has its padding apart.
+        FrameLayout frame = new FrameLayout(this);
+        frame.setFitsSystemWindows(true);
         LinearLayout layout = new LinearLayout(this);
-        // Its padding grows by the system bars, which the window draws under.
-        layout.setFitsSystemWindows(true);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER_VERTICAL);
-        layout.setPadding(padding, padding, padding, padding);
+        layout.setPadding(dp(32), dp(24), dp(32), dp(24));
+        frame.addView(layout, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         TextView title = new TextView(this);
         title.setText(R.string.setup_title);
@@ -242,9 +246,12 @@ public class MainActivity extends Activity {
             submit.run();
             return true;
         });
-        layout.addView(open);
+        LinearLayout.LayoutParams openParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        openParams.topMargin = dp(16);
+        layout.addView(open, openParams);
 
-        setContentView(layout);
+        setContentView(frame);
     }
 
     /** An http(s) address with a host and a trailing slash, or null. HTTPS when none is given. */
