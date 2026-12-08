@@ -2,9 +2,13 @@ package me.flanr.app;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.text.InputType;
 import android.util.Log;
 import android.util.TypedValue;
@@ -32,6 +36,10 @@ import android.widget.TextView;
  * On a phone it opens the dev server's address. A local build has it built in from .env; the
  * APK of a GitHub release has none, since the repository is public, so the app asks for it once
  * and remembers it. When the address cannot be opened, the app asks again.
+ *
+ * The page runs under the status and navigation bars, and gets their heights as the CSS
+ * variables --android-inset-*, which the web client keeps its bars and buttons clear of. A newer
+ * release on GitHub is offered on start (Updates).
  */
 public class MainActivity extends Activity {
     private static final String EMULATOR_URL = "http://localhost:3000/";
@@ -39,15 +47,77 @@ public class MainActivity extends Activity {
     private static final String SERVER_URL = "server_url";
 
     private WebView webView;
+    /** The system bars' heights as CSS, set on every page; empty until Android reports them. */
+    private String insetsScript = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        drawUnderSystemBars();
         String address = serverAddress();
         if (address == null) {
             showSetup(null);
         } else {
             showWeb(address, savedInstanceState);
+        }
+        Updates.offer(this);
+    }
+
+    /** Transparent status and navigation bars, with the app's content under them. */
+    private void drawUnderSystemBars() {
+        Window window = getWindow();
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 28) {
+            window.getAttributes().layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.setStatusBarContrastEnforced(false);
+            window.setNavigationBarContrastEnforced(false);
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false);
+        } else {
+            window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+    }
+
+    /** Hands the heights of the system bars (and a display cutout) to the page, in CSS pixels. */
+    private WindowInsets passInsets(View view, WindowInsets insets) {
+        int top;
+        int right;
+        int bottom;
+        int left;
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.graphics.Insets bars = insets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            top = bars.top;
+            right = bars.right;
+            bottom = bars.bottom;
+            left = bars.left;
+        } else {
+            top = insets.getSystemWindowInsetTop();
+            right = insets.getSystemWindowInsetRight();
+            bottom = insets.getSystemWindowInsetBottom();
+            left = insets.getSystemWindowInsetLeft();
+        }
+        float density = getResources().getDisplayMetrics().density;
+        insetsScript = "(function(s){"
+                + "s.setProperty('--android-inset-top','" + Math.round(top / density) + "px');"
+                + "s.setProperty('--android-inset-right','" + Math.round(right / density) + "px');"
+                + "s.setProperty('--android-inset-bottom','" + Math.round(bottom / density) + "px');"
+                + "s.setProperty('--android-inset-left','" + Math.round(left / density) + "px');"
+                + "})(document.documentElement.style)";
+        applyInsets();
+        return insets;
+    }
+
+    private void applyInsets() {
+        if (webView != null && !insetsScript.isEmpty()) {
+            webView.evaluateJavascript(insetsScript, null);
         }
     }
 
@@ -67,6 +137,7 @@ public class MainActivity extends Activity {
     private void showWeb(String address, Bundle savedInstanceState) {
         webView = new WebView(this);
         setContentView(webView);
+        webView.setOnApplyWindowInsetsListener(this::passInsets);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -75,12 +146,25 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
         // Every link stays in the app, as in a browser tab.
         webView.setWebViewClient(new WebViewClient() {
+            // Every new page gets the insets as soon as it shows, and again once it has loaded.
+            @Override
+            public void onPageCommitVisible(WebView view, String url) {
+                applyInsets();
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                applyInsets();
+            }
+
             @Override
             public void onReceivedError(
                     WebView view, WebResourceRequest request, WebResourceError error) {
                 // A phone that cannot reach the address gets the chance to enter another one.
                 if (request.isForMainFrame() && !isEmulator()) {
-                    showSetup(getString(R.string.setup_failed, address));
+                    // Not inside the WebView's own callback, which showSetup destroys it in.
+                    getWindow().getDecorView().post(
+                            () -> showSetup(getString(R.string.setup_failed, address)));
                 }
             }
         });
@@ -111,6 +195,8 @@ public class MainActivity extends Activity {
         }
         int padding = dp(24);
         LinearLayout layout = new LinearLayout(this);
+        // Its padding grows by the system bars, which the window draws under.
+        layout.setFitsSystemWindows(true);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER_VERTICAL);
         layout.setPadding(padding, padding, padding, padding);

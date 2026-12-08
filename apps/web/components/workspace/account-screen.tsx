@@ -28,9 +28,10 @@ export function AccountScreen({ onClose, onLeave, ...nav }: AccountScreenProps) 
   return (
     <section
       aria-label={t('label')}
-      className="absolute inset-0 z-50 flex flex-col overflow-y-auto bg-background"
+      // Over the whole screen, its content clear of the system bars of the Android app.
+      className="absolute inset-0 z-50 flex flex-col overflow-y-auto bg-background pt-(--inset-top) pb-(--inset-bottom)"
     >
-      <div className="sticky top-0 z-10 flex items-center gap-2 bg-background/95 p-2 backdrop-blur">
+      <div className="sticky top-(--inset-top) z-10 flex items-center gap-2 bg-background/95 p-2 backdrop-blur">
         <Button variant="ghost" size="icon" aria-label={t('close')} onClick={onClose}>
           <ArrowLeft />
         </Button>
