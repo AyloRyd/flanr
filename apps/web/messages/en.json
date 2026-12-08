@@ -266,7 +266,9 @@
       "listsNone": "Add to a list",
       "listsCount": "{count, plural, one {In # list} other {In # lists}}",
       "visits": "Visits"
-    }
+    },
+    "factUnknown": "No data yet",
+    "yearBce": "{year} BCE"
   },
   "search": {
     "title": "Search",
