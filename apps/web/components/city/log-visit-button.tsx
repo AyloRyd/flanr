@@ -34,7 +34,7 @@ export function LogVisitButton({ cityId, cityName, registeredOn }: LogVisitButto
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <Button size="lg" className="rounded-full" onClick={openForm}>
+      <Button size="lg" className="rounded-xl" onClick={openForm}>
         <CalendarPlus aria-hidden />
         {t('logVisit')}
       </Button>

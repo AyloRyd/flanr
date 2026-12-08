@@ -108,7 +108,6 @@
       "edit": "Change the visit of {date}",
       "delete": "Delete the visit of {date}",
       "editTitle": "Change the visit",
-      "changeUndated": "Change",
       "changeUndatedLabel": "Change the number of visits without a date",
       "deleteTitle": "Delete this visit?",
       "deleteText": "The visit of {date} will be deleted.",
@@ -252,7 +251,22 @@
     },
     "firstMentioned": "First mentioned",
     "notRatedShort": "Not yet",
-    "foundedShort": "Founded"
+    "foundedShort": "Founded",
+    "noRatingsShort": "No ratings yet",
+    "communityRatingOpen": "Community rating from {count, plural, one {# rating} other {# ratings}}: show the criteria",
+    "tiles": {
+      "rating": "Your rating",
+      "rate": "Rate it",
+      "lived": "Lived here",
+      "livedNo": "Not marked",
+      "livesHere": "You live here",
+      "livedHere": "You lived here",
+      "livedAlways": "Yes",
+      "lists": "Your lists",
+      "listsNone": "Add to a list",
+      "listsCount": "{count, plural, one {In # list} other {In # lists}}",
+      "visits": "Visits"
+    }
   },
   "search": {
     "title": "Search",

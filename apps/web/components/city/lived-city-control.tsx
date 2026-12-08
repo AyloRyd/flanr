@@ -12,6 +12,7 @@ import { useId, useState, useTransition, type FormEvent } from 'react';
 import type { LivedProblem } from '@/app/(site)/cities/[cityId]/actions';
 import { removeLived, setLived } from '@/lib/fresh-actions';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { ActionTile, type TileLook } from '@/components/city/action-tile';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -31,6 +32,8 @@ interface LivedCityControlProps {
   cityId: number;
   cityName: string;
   data: OwnCityData;
+  /** Shown as a large tile instead of a small button, as in the city panel. */
+  tile?: TileLook;
 }
 
 /**
@@ -38,7 +41,7 @@ interface LivedCityControlProps {
  * mark (FR-VIS-010, BR-016). Removing it from a rated city without visits takes the rating
  * with it, after a warning (BR-005).
  */
-export function LivedCityControl({ cityId, cityName, data }: LivedCityControlProps) {
+export function LivedCityControl({ cityId, cityName, data, tile }: LivedCityControlProps) {
   const t = useTranslations('city.lived');
   const [open, setOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -63,10 +66,14 @@ export function LivedCityControl({ cityId, cityName, data }: LivedCityControlPro
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <Home aria-hidden />
-        {data.lived ? t('change') : t('mark')}
-      </Button>
+      {tile ? (
+        <ActionTile {...tile} onClick={() => setOpen(true)} />
+      ) : (
+        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+          <Home aria-hidden />
+          {data.lived ? t('change') : t('mark')}
+        </Button>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

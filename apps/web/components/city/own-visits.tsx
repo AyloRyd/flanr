@@ -101,14 +101,14 @@ export function OwnVisits({ cityId, data, visits, registeredOn }: OwnVisitsProps
   return (
     <div className="mt-4">
       <p className="font-medium">{t('visits', { count: data.visitCount })}</p>
-      {datedVisits.length > 0 && (
-        <ul className="mt-2 space-y-1 text-muted-foreground">
+      {(datedVisits.length > 0 || data.undatedVisitCount > 0) && (
+        <ul className="mt-2 divide-y rounded-xl border text-sm">
           {datedVisits.map((visit) => {
             const shown = visit.date ? date(visit.date) : '';
             return (
-              <li key={visit.id} className="flex items-center justify-between gap-2">
+              <li key={visit.id} className="flex items-center justify-between gap-2 py-1 pr-1 pl-3">
                 <span>{shown}</span>
-                <span className="flex">
+                <span className="flex text-muted-foreground">
                   <Button
                     variant="ghost"
                     size="icon-sm"
@@ -130,7 +130,7 @@ export function OwnVisits({ cityId, data, visits, registeredOn }: OwnVisitsProps
             );
           })}
           {moreDated > 0 && (
-            <li>
+            <li className="px-3 py-2">
               <Button
                 variant="link"
                 size="sm"
@@ -147,21 +147,24 @@ export function OwnVisits({ cityId, data, visits, registeredOn }: OwnVisitsProps
               )}
             </li>
           )}
+          {data.undatedVisitCount > 0 && (
+            <li className="flex items-center justify-between gap-2 py-1 pr-1 pl-3">
+              <span className="text-muted-foreground">
+                {t('undatedVisits', { count: data.undatedVisitCount })}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="text-muted-foreground"
+                aria-label={t('ownVisits.changeUndatedLabel')}
+                title={t('ownVisits.changeUndatedLabel')}
+                onClick={() => setUndatedOpen(true)}
+              >
+                <Pencil aria-hidden />
+              </Button>
+            </li>
+          )}
         </ul>
-      )}
-      {data.undatedVisitCount > 0 && (
-        <div className="mt-1 flex items-center justify-between gap-2 text-muted-foreground">
-          <span>{t('undatedVisits', { count: data.undatedVisitCount })}</span>
-          <Button
-            variant="link"
-            size="sm"
-            className="h-auto p-0"
-            aria-label={t('ownVisits.changeUndatedLabel')}
-            onClick={() => setUndatedOpen(true)}
-          >
-            {t('ownVisits.changeUndated')}
-          </Button>
-        </div>
       )}
       <p role="status" className="mt-2 text-sm text-muted-foreground empty:hidden">
         {status && t(`ownVisits.status.${status}`)}

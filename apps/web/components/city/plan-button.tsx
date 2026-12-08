@@ -45,7 +45,7 @@ export function PlanButton({ cityId, signedIn, planned }: PlanButtonProps) {
       <Button
         variant={shownPlanned ? 'secondary' : 'outline'}
         size="lg"
-        className="rounded-full"
+        className="rounded-xl"
         onClick={toggle}
         disabled={pending}
         aria-pressed={shownPlanned}

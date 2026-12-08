@@ -5,6 +5,7 @@ import { ListPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
+import { ActionTile, type TileLook } from '@/components/city/action-tile';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
@@ -22,13 +23,15 @@ interface AddToListButtonProps {
   cityName: string;
   /** The lists that contain the city now. */
   listIds: number[];
+  /** Shown as a large tile instead of a small button, as in the city panel. */
+  tile?: TileLook;
 }
 
 /**
  * Puts the city into the user's custom lists or takes it out, and creates a new list for it
  * (FR-LIST-003, FR-LIST-004). Any city can be in a custom list, visited or not.
  */
-export function AddToListButton({ cityId, cityName, listIds }: AddToListButtonProps) {
+export function AddToListButton({ cityId, cityName, listIds, tile }: AddToListButtonProps) {
   const t = useTranslations('lists.add');
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -96,10 +99,14 @@ export function AddToListButton({ cityId, cityName, listIds }: AddToListButtonPr
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={openDialog}>
-        <ListPlus aria-hidden />
-        {t('button')}
-      </Button>
+      {tile ? (
+        <ActionTile {...tile} onClick={openDialog} />
+      ) : (
+        <Button variant="outline" size="sm" onClick={openDialog}>
+          <ListPlus aria-hidden />
+          {t('button')}
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>

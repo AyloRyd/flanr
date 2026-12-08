@@ -1,17 +1,26 @@
-import type { CityDetails, CityEmblem } from '@flanr/shared';
+import type { CityDetails, CityEmblem, CommunityRating } from '@flanr/shared';
 import { Flag, Shield } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { LogVisitButton } from '@/components/city/log-visit-button';
 import { PlanButton } from '@/components/city/plan-button';
 import { useCapitalLabel } from '@/components/city/use-capital-label';
 import type { OwnData } from '@/lib/city-page';
+import { PanelCommunityRating } from './panel-community-rating';
 
 /**
- * The top of the city panel: the coat of arms beside the name and place, the flag, what the city
- * is the capital or a part of, and the actions to log a visit and to plan it (FR-CITY-001,
- * FR-CITY-012, FR-MAP-004).
+ * The top of the city panel: the coat of arms beside the name and place, the flag, the community
+ * rating, what the city is the capital or a part of, and the actions to log a visit and to plan
+ * it (FR-CITY-001, FR-CITY-003, FR-CITY-012, FR-MAP-004).
  */
-export function PanelHero({ city, own }: { city: CityDetails; own: OwnData | null }) {
+export function PanelHero({
+  city,
+  rating,
+  own,
+}: {
+  city: CityDetails;
+  rating: CommunityRating;
+  own: OwnData | null;
+}) {
   const t = useTranslations('city');
   const place = [city.region?.name, city.country.name].filter(Boolean).join(', ');
   const capital = useCapitalLabel(city.capitalStatus, city.country.name, city.region?.name ?? null);
@@ -36,6 +45,7 @@ export function PanelHero({ city, own }: { city: CityDetails; own: OwnData | nul
             </p>
           )}
         </div>
+        <PanelCommunityRating rating={rating} />
       </div>
 
       {(city.municipality || capital) && (
