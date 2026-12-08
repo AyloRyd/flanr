@@ -204,6 +204,7 @@ export function PanelSheet({ label, className, children }: PanelSheetProps) {
       <aside
         ref={sheet}
         aria-label={label}
+        data-expanded={expanded || undefined}
         className={cn('flex flex-col overflow-hidden', className)}
       >
         <div ref={content} className="min-h-0 flex-1 overflow-y-auto">

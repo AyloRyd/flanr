@@ -2,6 +2,7 @@
 
 import { Show, SignInButton, UserButton, useUser } from '@clerk/nextjs';
 import { useTranslations } from 'next-intl';
+import { usePathname } from 'next/navigation';
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
@@ -37,6 +38,8 @@ export function AccountMenu() {
 
 function SignIn() {
   const t = useTranslations('auth');
+  // The landing page is the sign-in form itself.
+  if (usePathname() === '/') return null;
   return (
     // Clerk returns the user to the page they were on after signing in.
     <SignInButton mode="redirect">
