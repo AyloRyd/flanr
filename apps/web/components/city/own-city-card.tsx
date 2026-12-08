@@ -1,12 +1,10 @@
 import type { Criterion, OwnCityData, Visit } from '@flanr/shared';
-import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { AddToListButton } from '@/components/city/add-to-list-button';
 import { LivedCityControl } from '@/components/city/lived-city-control';
 import { OwnVisits } from '@/components/city/own-visits';
 import { RateButton } from '@/components/city/rate-button';
 import { RatingValue } from '@/components/city/rating-value';
-import { profilePath } from '@/lib/profile';
 import { formatVisitDateForDisplay } from '@/lib/visit-date';
 
 interface OwnCityCardProps {
@@ -18,18 +16,10 @@ interface OwnCityCardProps {
   visits: Visit[];
   /** The day the user registered, as YYYY-MM-DD. */
   registeredOn: string;
-  username: string;
 }
 
 /** The signed-in user's own data for the city (FR-CITY-004). Only the user sees it. */
-export function OwnCityCard({
-  cityName,
-  data,
-  criteria,
-  visits,
-  registeredOn,
-  username,
-}: OwnCityCardProps) {
+export function OwnCityCard({ cityName, data, criteria, visits, registeredOn }: OwnCityCardProps) {
   const t = useTranslations('city');
   const format = useFormatter();
   const date = (value: string) => formatVisitDateForDisplay(format, value);
@@ -78,12 +68,10 @@ export function OwnCityCard({
           <ul className="mt-1 flex flex-wrap gap-2">
             {data.lists.map((list) => (
               <li key={list.id}>
-                <Link
-                  href={profilePath(username, `/lists/${list.id}`)}
-                  className="inline-block rounded-full bg-secondary px-3 py-1 text-sm hover:underline"
-                >
+                {/* A list page of its own comes back later; until then the list is named only. */}
+                <span className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm">
                   {list.title}
-                </Link>
+                </span>
               </li>
             ))}
           </ul>

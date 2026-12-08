@@ -1,6 +1,5 @@
 import type { Criterion } from '@flanr/shared';
 import { Home, ListPlus, Star } from 'lucide-react';
-import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { AddToListButton } from '@/components/city/add-to-list-button';
 import { LivedCityControl } from '@/components/city/lived-city-control';
@@ -9,7 +8,6 @@ import { OwnVisits } from '@/components/city/own-visits';
 import { RateButton } from '@/components/city/rate-button';
 import { RatingValue } from '@/components/city/rating-value';
 import type { OwnData } from '@/lib/city-page';
-import { profilePath } from '@/lib/profile';
 import { formatVisitDateForDisplay } from '@/lib/visit-date';
 import { cn } from '@/lib/utils';
 import { PanelSection } from './panel-section';
@@ -92,12 +90,10 @@ export function PanelOwn({ cityName, own, criteria }: PanelOwnProps) {
         <ul className="flex flex-wrap gap-2">
           {data.lists.map((list) => (
             <li key={list.id}>
-              <Link
-                href={profilePath(own.username, `/lists/${list.id}`)}
-                className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm hover:underline"
-              >
+              {/* A list page of its own comes back later; until then the list is named only. */}
+              <span className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm">
                 {list.title}
-              </Link>
+              </span>
             </li>
           ))}
         </ul>

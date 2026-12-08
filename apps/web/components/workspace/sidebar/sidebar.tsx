@@ -117,7 +117,7 @@ function AccountCard() {
         variant="ghost"
         size="icon"
         aria-label={t('account.signOut')}
-        onClick={() => void clerk.signOut({ redirectUrl: '/map' })}
+        onClick={() => void clerk.signOut({ redirectUrl: '/' })}
         className="shrink-0 text-muted-foreground"
       >
         <LogOut />

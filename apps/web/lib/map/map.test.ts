@@ -1,14 +1,7 @@
 import { ratingColor, type VisitedMapCity } from '@flanr/shared';
 import { describe, expect, it } from 'vitest';
 import en from '../../messages/en.json' with { type: 'json' };
-import {
-  boundaryZoom,
-  boundsOf,
-  hazeAround,
-  ownMapData,
-  unvisitedLayer,
-  visitedLayer,
-} from './layers.ts';
+import { boundaryZoom, boundsOf, hazeAround, unvisitedLayer, visitedLayer } from './layers.ts';
 import {
   legendFor,
   mapModes,
@@ -20,7 +13,6 @@ import {
   wishlistStyle,
   textColorOn,
 } from './markers.ts';
-import { mapViewQuery, readMapView } from './view-state.ts';
 
 const city = (cityId: number, own: Partial<VisitedMapCity> = {}): VisitedMapCity => ({
   cityId,
@@ -224,18 +216,6 @@ describe('map layers', () => {
     expect(wishlistStyle).toEqual({ ...plannedStyle, symbol: 'heart' });
   });
 
-  it('gives the preview the user’s own data of a city (FR-MAP-004)', () => {
-    expect(ownMapData(map, 1)).toEqual({
-      kind: 'visited',
-      visitCount: 2,
-      livedIn: false,
-      rating: 8,
-    });
-    expect(ownMapData(map, 3)).toEqual({ kind: 'planned' });
-    expect(ownMapData(map, 5)).toEqual({ kind: 'wishlist' });
-    expect(ownMapData(map, 4)).toEqual({ kind: 'none' });
-  });
-
   it('zooms in to where the tiles have the boundary of the selected city', () => {
     expect(boundaryZoom('city')).toBe(9);
     expect(boundaryZoom('village')).toBe(11);
@@ -254,35 +234,6 @@ describe('map layers', () => {
       [13.4, 52.5],
     ]);
     expect(boundsOf([])).toBeNull();
-  });
-});
-
-describe('map view in the URL', () => {
-  it('reads the mode, the planned cities, the Wishlist and the selected city', () => {
-    expect(readMapView({ mode: 'rating', planned: '1', wishlist: '1', city: '42' })).toEqual({
-      mode: 'rating',
-      planned: true,
-      wishlist: true,
-      cityId: 42,
-    });
-  });
-
-  it('falls back to the defaults for values it does not understand', () => {
-    expect(readMapView({ mode: 'heat', planned: 'yes', city: '-3' })).toEqual({
-      mode: 'visits',
-      planned: false,
-      wishlist: false,
-      cityId: null,
-    });
-  });
-
-  it('writes only what differs from the default', () => {
-    expect(mapViewQuery({ mode: 'visits', planned: false, wishlist: false, cityId: null })).toBe(
-      '',
-    );
-    expect(mapViewQuery({ mode: 'population', planned: true, wishlist: true, cityId: 7 })).toBe(
-      '?mode=population&planned=1&wishlist=1&city=7',
-    );
   });
 });
 

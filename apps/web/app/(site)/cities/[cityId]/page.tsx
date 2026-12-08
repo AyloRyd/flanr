@@ -76,7 +76,6 @@ export default async function CityPage({ params }: CityPageProps) {
               criteria={rating.criteria.map(({ key, name }) => ({ key, name }))}
               visits={own.visits}
               registeredOn={own.registeredOn}
-              username={own.username}
             />
           )}
           <CityEmblems city={city} />

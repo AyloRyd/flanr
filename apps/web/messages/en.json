@@ -4,15 +4,10 @@
     "tagline": "Track and rate the cities you visit."
   },
   "nav": {
-    "skipToContent": "Skip to content",
-    "search": "Search"
+    "skipToContent": "Skip to content"
   },
   "auth": {
-    "signIn": "Sign in",
-    "signInTitle": "Sign in",
-    "signUpTitle": "Create an account",
-    "profile": "Your profile",
-    "settings": "Settings"
+    "signIn": "Sign in"
   },
   "theme": {
     "label": "Theme",
@@ -270,88 +265,6 @@
     "planUnavailable": "You have been here, so the city is in your Visited list and cannot be planned",
     "wishUnavailable": "You have been here, so the city is in your Visited list and cannot be in your Wishlist"
   },
-  "search": {
-    "title": "Search",
-    "listsTitle": "Search lists",
-    "kind": "What to search",
-    "cities": "Cities",
-    "lists": "Lists",
-    "cityLabel": "City name in any language",
-    "listLabel": "Words from the title or description of a list",
-    "submit": "Search",
-    "results": "Results",
-    "noCities": "No city matches this search.",
-    "noLists": "No public list matches this search.",
-    "listHint": "Enter words from the title or description of a list.",
-    "more": "More results",
-    "alsoKnownAs": "also known as {name}",
-    "population": "{population} inhabitants",
-    "listBy": "by {name} (@{username}) · {count, plural, one {# city} other {# cities}}",
-    "problem": {
-      "invalid": "Some of the filters are not valid. Please check them.",
-      "population_range": "The largest population cannot be below the smallest.",
-      "relevance_needs_query": "Sorting by relevance needs a search text."
-    },
-    "filters": {
-      "title": "Filters and sorting",
-      "sort": "Sort by",
-      "sortDefault": "Default",
-      "sortBy": {
-        "relevance": "Relevance",
-        "rating": "Community rating",
-        "ratings": "Number of ratings",
-        "population": "Population",
-        "name": "Name"
-      },
-      "order": "Order",
-      "orderDefault": "Default",
-      "orderDesc": "Highest or Z first",
-      "orderAsc": "Lowest or A first",
-      "country": "Country",
-      "anyCountry": "Any country",
-      "region": "Region",
-      "anyRegion": "Any region",
-      "chooseCountryFirst": "Choose a country first",
-      "regionLevel1": "Regions",
-      "regionLevel2": "Districts",
-      "settlementType": "Settlement type",
-      "settlementTypes": {
-        "city": "City",
-        "town": "Town",
-        "village": "Village",
-        "hamlet": "Hamlet"
-      },
-      "populationMin": "Population from",
-      "populationMax": "Population to",
-      "minRating": "Community rating from",
-      "anyRating": "Any rating",
-      "minRatings": "Ratings at least",
-      "minRatingsHint": "A rating from very few people says little. When you sort or filter by community rating, cities need at least 10 ratings unless you set another number.",
-      "apply": "Apply",
-      "clear": "Clear filters"
-    }
-  },
-  "profile": {
-    "parts": "Parts of the profile",
-    "visited": "Visited",
-    "map": "Map",
-    "planned": "Planned",
-    "wishlist": "Wishlist",
-    "lists": "Lists",
-    "livesIn": "Lives in",
-    "privateNote": "This profile is private. Only its public lists are shown.",
-    "privateOwnerNote": "Your profile is private: others see only your name, picture, bio and public lists.",
-    "noVisited": "No visited cities yet.",
-    "noVisitedOwn": "No visited cities yet. <onboarding>Add the cities you have been to</onboarding>, or <search>find a city</search> and log a visit.",
-    "noPlanned": "No planned cities yet.",
-    "noPlannedOwn": "No planned cities yet. Save a city to Planned on its page.",
-    "noWishlist": "No cities in the Wishlist yet.",
-    "noWishlistOwn": "No cities in the Wishlist yet. Add a city with the heart on its page.",
-    "livedIn": "Lived here",
-    "visitCount": "{count, plural, one {# visit} other {# visits}}",
-    "ratingOf": "Rating of {name}",
-    "more": "More"
-  },
   "map": {
     "label": "Map of visited cities",
     "cityLabel": "Map of {name}",
@@ -392,8 +305,6 @@
       "rating": "Rating",
       "population": "Population"
     },
-    "showPlanned": "Show planned cities",
-    "showWishlist": "Show the Wishlist",
     "legend": {
       "title": "Legend",
       "lived": "Lived here",
@@ -412,22 +323,6 @@
       "population5k": "5,000 to 9,999 people",
       "population0": "Fewer than 5,000 people",
       "populationUnknown": "Population unknown"
-    },
-    "preview": {
-      "label": "Selected city",
-      "close": "Close the preview",
-      "loading": "Loading…",
-      "notFound": "This city could not be found.",
-      "noRatings": "No ratings yet",
-      "yours": "You",
-      "theirs": "{name}",
-      "livedIn": "Lived here",
-      "visits": "{count, plural, one {# visit} other {# visits}}",
-      "rating": "Rating",
-      "planned": "Planned",
-      "wishlist": "In the Wishlist",
-      "notVisited": "Not visited",
-      "open": "Open the city page"
     }
   },
   "workspace": {
@@ -494,8 +389,7 @@
     "search": {
       "label": "Search cities",
       "results": "Cities found",
-      "none": "No city matches this search.",
-      "all": "All results"
+      "none": "No city matches this search."
     },
     "account": {
       "open": "Your account",
@@ -535,27 +429,9 @@
     }
   },
   "lists": {
-    "heading": "Lists",
     "new": "New list",
     "newTitle": "A new list",
     "create": "Create list",
-    "none": "No public lists.",
-    "noneOwn": "No lists yet. Create one, or add a city to a new list from its page.",
-    "privateBadge": "Private",
-    "publicBadge": "Public",
-    "cityCount": "{count, plural, one {# city} other {# cities}}",
-    "backTo": "Lists of {name}",
-    "by": "by {name} (@{username})",
-    "entries": "Cities of the list",
-    "empty": "This list has no cities yet.",
-    "emptyOwn": "This list has no cities yet. Add cities from their pages.",
-    "edit": "Edit list",
-    "editTitle": "Edit the list",
-    "save": "Save",
-    "delete": "Delete list",
-    "deleteTitle": "Delete this list?",
-    "deleteText": "The list \"{title}\" and its notes will be deleted. The cities stay as they are.",
-    "deleteFailed": "The list could not be deleted. Please try again.",
     "form": {
       "title": "Title",
       "description": "Description (optional)",
@@ -569,17 +445,6 @@
         "failed": "The list could not be saved. Please try again."
       },
       "cancel": "Cancel"
-    },
-    "entry": {
-      "moveUp": "Move {city} up",
-      "moveDown": "Move {city} down",
-      "editNote": "Note for {city}",
-      "remove": "Remove {city} from the list",
-      "noteTitle": "Note for {city}",
-      "note": "Note (optional)",
-      "saveNote": "Save note",
-      "cancel": "Cancel",
-      "failed": "This could not be changed. Please try again."
     },
     "add": {
       "button": "Add to a list",
@@ -604,86 +469,5 @@
   },
   "confirm": {
     "cancel": "Cancel"
-  },
-  "settings": {
-    "title": "Settings",
-    "viewProfile": "View your profile",
-    "profileTitle": "Profile",
-    "privacyTitle": "Privacy",
-    "accountTitle": "Account",
-    "profile": {
-      "username": "Username",
-      "usernameHint": "Part of your profile address. 3 to 30 Latin letters, digits and underscores. The old address stops working when you change it.",
-      "displayName": "Display name",
-      "bio": "Bio (optional)",
-      "avatarNote": "Your picture is the one of your account; change it under Account.",
-      "save": "Save profile",
-      "saved": "Profile saved.",
-      "problem": {
-        "username_length": "A username has 3 to 30 characters.",
-        "username_characters": "A username has only Latin letters, digits and underscores.",
-        "username_reserved": "This username cannot be chosen.",
-        "username_taken": "This username is taken.",
-        "display_name_required": "Enter a display name.",
-        "invalid": "Some of the fields are not valid. Please check them.",
-        "failed": "The profile could not be saved. Please try again."
-      }
-    },
-    "privacy": {
-      "visibility": "Who can see your profile",
-      "public": "Public",
-      "publicNote": "Everyone sees your visited and planned cities, your ratings and your public lists.",
-      "private": "Private",
-      "privateNote": "Others see only your name, picture, bio and public lists. Your ratings still count towards community ratings, without your name.",
-      "homeVisible": "Show where I live on my profile",
-      "homeCity": "Your home is {city}. You change it on a city page.",
-      "noHomeCity": "You have not set where you live. You do it on the page of your city.",
-      "save": "Save privacy",
-      "saved": "Privacy saved.",
-      "failed": "The privacy settings could not be saved. Please try again."
-    },
-    "account": {
-      "signInText": "Your email address, password and sign-in methods are managed with your account.",
-      "manage": "Manage account",
-      "exportTitle": "Your data",
-      "exportText": "Download everything Flanr stores about you as a JSON file.",
-      "export": "Download my data",
-      "deleteTitle": "Delete account",
-      "deleteText": "Deletes your account, visits, ratings and lists for good. This cannot be undone.",
-      "delete": "Delete account",
-      "confirmTitle": "Delete your account?",
-      "confirmText": "Your account and everything in it will be deleted for good, and you will be signed out. You can download your data first.",
-      "typeUsername": "Type your username, {username}, to confirm",
-      "confirmDelete": "Delete my account",
-      "failed": "The account could not be deleted. Please try again."
-    }
-  },
-  "onboarding": {
-    "title": "Where have you been?",
-    "lead": "Add the cities you visited before joining Flanr. The number of visits and a date are up to you; you can change everything later.",
-    "searchLabel": "Find a city",
-    "searchPlaceholder": "City name in any language",
-    "found": "Cities found",
-    "add": "Add {city}",
-    "addShort": "Add",
-    "picked": "Cities to add",
-    "count": "Visits",
-    "countOf": "Visits to {city}",
-    "date": "Date of one visit",
-    "dateOf": "Date of one visit to {city}",
-    "datePlaceholder": "Optional",
-    "dateHint": "A date can be a year, a month or a day: 2018, 2018-05 or 2018-05-10. The other visits are saved without a date.",
-    "remove": "Remove {city}",
-    "beforeRegistration": "The visits without a date were before I joined Flanr on {date}",
-    "problem": {
-      "none_picked": "Add at least one city, or skip this step.",
-      "invalid_count": "Enter a number of visits from 1 to 1000 for each city.",
-      "invalid_date": "Enter dates as 2018, 2018-05 or 2018-05-10.",
-      "date_in_future": "A visit cannot be in the future.",
-      "confirm": "Confirm that the visits without a date were before you joined Flanr, or give each city a date.",
-      "failed": "These cities could not be saved: {cities}. Please try again."
-    },
-    "skip": "Skip for now",
-    "save": "{count, plural, =0 {Save} one {Save # city} other {Save # cities}}"
   }
 }

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import en from '../messages/en.json' with { type: 'json' };
 import { e2eCities } from './database';
 import { callApiAsUser, signInTestUser } from './users';
-import { expect, test } from './test';
+import { expect, expectSignInForm, test } from './test';
 
 const planButton = (page: Page) => page.getByRole('button', { name: en.city.plan });
 const plannedButton = (page: Page) => page.getByRole('button', { name: en.city.planned });
@@ -19,10 +19,10 @@ test('a guest who saves a city is sent to sign in and comes back (FR-AUTH-002)',
   await planButton(page).click();
 
   // Clerk sends the user back to the city page after signing in. It keeps the address as
-  // redirect_url, at first in the fragment of the sign-in URL (/sign-in#/?redirect_url=…), which
+  // redirect_url, at first in the fragment of the sign-in URL (/#/?redirect_url=…), which
   // it sometimes drops once its form has loaded. The links of its form keep it, so the test
   // reads it from there.
-  await expect(page).toHaveURL(/\/sign-in/, { timeout: 15_000 });
+  await expectSignInForm(page);
   const clerkLink = page.locator('a[href*="redirect_url="]').first();
   await expect(clerkLink).toBeAttached({ timeout: 15_000 });
   const href = new URL((await clerkLink.getAttribute('href')) ?? '', page.url());

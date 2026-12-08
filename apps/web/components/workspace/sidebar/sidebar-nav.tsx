@@ -150,11 +150,7 @@ function Home({
       </NavSection>
 
       <NavSection title={t('preferences')}>
-        {data ? (
-          <NavItem icon={Settings} label={t('settings')} href="/settings" />
-        ) : (
-          <NavItem icon={Settings} label={t('settings')} onClick={signIn} />
-        )}
+        <NavItem icon={Settings} label={t('settings')} soon />
         <NavItem icon={Languages} label={t('language')} soon />
         <ThemeRow />
       </NavSection>

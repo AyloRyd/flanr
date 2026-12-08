@@ -113,24 +113,6 @@ export function unvisitedLayer(
   return { type: 'FeatureCollection', features };
 }
 
-/** The user's data for one city of the map, for the preview (FR-MAP-004). */
-export type OwnMapData =
-  | { kind: 'visited'; visitCount: number; livedIn: boolean; rating: number | null }
-  | { kind: 'planned' }
-  | { kind: 'wishlist' }
-  | { kind: 'none' };
-
-export function ownMapData(map: UserMap, cityId: number): OwnMapData {
-  const visited = map.visited.find((city) => city.cityId === cityId);
-  if (visited) {
-    const { visitCount, livedIn, rating } = visited;
-    return { kind: 'visited', visitCount, livedIn, rating };
-  }
-  if (map.planned.some((city) => city.cityId === cityId)) return { kind: 'planned' };
-  if (map.wishlist.some((city) => city.cityId === cityId)) return { kind: 'wishlist' };
-  return { kind: 'none' };
-}
-
 /** Below this zoom even the boundary of a large city is too small to see. */
 const minSelectionZoom = 9;
 

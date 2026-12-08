@@ -1,8 +1,7 @@
 'use client';
 
 import { useClerk, useUser } from '@clerk/nextjs';
-import { ArrowLeft, CircleUserRound, LogOut, UserRound, UserRoundCog } from 'lucide-react';
-import Link from 'next/link';
+import { ArrowLeft, CircleUserRound, LogOut, UserRoundCog } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -23,7 +22,6 @@ interface AccountScreenProps extends SidebarNavProps {
  */
 export function AccountScreen({ onClose, onLeave, ...nav }: AccountScreenProps) {
   const t = useTranslations('workspace.account');
-  const tAuth = useTranslations('auth');
   const { user } = useUser();
   const clerk = useClerk();
 
@@ -55,18 +53,15 @@ export function AccountScreen({ onClose, onLeave, ...nav }: AccountScreenProps) 
                 )}
               </div>
             </div>
-            <AccountLink icon={<UserRound />} href="/me">
-              {tAuth('profile')}
-            </AccountLink>
             <AccountLink icon={<UserRoundCog />} onClick={() => clerk.openUserProfile()}>
               {t('manage')}
             </AccountLink>
             <AccountLink
               icon={<LogOut />}
               onClick={() => {
-                // Back to the map as a guest.
+                // To the landing page with its sign-in form.
                 onLeave();
-                void clerk.signOut({ redirectUrl: '/map' });
+                void clerk.signOut({ redirectUrl: '/' });
               }}
             >
               {t('signOut')}
@@ -86,21 +81,17 @@ export function AccountScreen({ onClose, onLeave, ...nav }: AccountScreenProps) 
 interface AccountLinkProps {
   icon: ReactNode;
   children: ReactNode;
-  href?: string;
-  onClick?: () => void;
+  onClick: () => void;
 }
 
-/** A line of the account card: a link to a page, or a button. */
-function AccountLink({ icon, children, href, onClick }: AccountLinkProps) {
-  const className =
-    'flex items-center gap-4 rounded-lg px-3 py-2.5 text-left hover:bg-muted [&_svg]:size-5 [&_svg]:text-muted-foreground';
-  return href ? (
-    <Link href={href} className={className}>
-      {icon}
-      {children}
-    </Link>
-  ) : (
-    <button type="button" onClick={onClick} className={className}>
+/** A line of the account card. */
+function AccountLink({ icon, children, onClick }: AccountLinkProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center gap-4 rounded-lg px-3 py-2.5 text-left hover:bg-muted [&_svg]:size-5 [&_svg]:text-muted-foreground"
+    >
       {icon}
       {children}
     </button>

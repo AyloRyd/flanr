@@ -1,7 +1,6 @@
 'use client';
 
 import { Show, SignInButton, UserButton, useUser } from '@clerk/nextjs';
-import { Settings, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -130,33 +129,17 @@ export function AccountMenuPanel({ anchor, onClose }: AccountMenuPanelProps) {
 }
 
 /**
- * Clerk's button with its menu, which has Flanr's profile and settings among its items. With
- * `standalone`, only the menu, which calls it when it closes itself.
+ * Clerk's button with its menu. Flanr's profile and settings join the menu again when their
+ * pages come back. With `standalone`, only the menu, which calls it when it closes itself.
  */
 function UserMenu({ standalone }: { standalone?: (opened: boolean) => void }) {
-  const t = useTranslations('auth');
   const { user } = useUser();
   const email = user?.primaryEmailAddress?.emailAddress;
   const elements = email ? { userPreviewSecondaryIdentifier: showText(email) } : {};
-  const items = (
-    <UserButton.MenuItems>
-      <UserButton.Link
-        label={t('profile')}
-        labelIcon={<UserRound className="size-4" />}
-        href="/me"
-      />
-      <UserButton.Link
-        label={t('settings')}
-        labelIcon={<Settings className="size-4" />}
-        href="/settings"
-      />
-    </UserButton.MenuItems>
-  );
 
-  if (!standalone) return <UserButton appearance={{ elements }}>{items}</UserButton>;
+  if (!standalone) return <UserButton appearance={{ elements }} />;
   return (
     <UserButton __experimental_asProvider appearance={{ elements }}>
-      {items}
       <UserButton.__experimental_Outlet __experimental_asStandalone={standalone} />
     </UserButton>
   );
