@@ -184,6 +184,12 @@ export function BaseMap({
       map.on('style.load', () => {
         latest.current.onStyleLoad(map);
       });
+      // Mapbox's imagery now and then answers one tile with a server error, which costs a
+      // square of imagery, not the map. Only other errors go to the console, which Next.js shows.
+      map.on('error', (event) => {
+        if ('sourceId' in event && event.sourceId === satelliteSourceId) return;
+        console.error(event.error);
+      });
       mapRef.current = map;
       const { light: shownLight, palette: shownPalette } = latest.current.look;
       shown.current = `${latest.current.style}-${shownLight}-${shownPalette}`;
