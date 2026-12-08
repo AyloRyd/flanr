@@ -8,7 +8,7 @@ import {
 } from '@/components/map/marker-images';
 import { basemapId } from '@/lib/map/base-styles';
 import { zoomStops } from '@/lib/map/marker-scale';
-import type { MarkerCollection, UnvisitedList } from '@/lib/map/layers';
+import { hazeAround, type MarkerCollection, type UnvisitedList } from '@/lib/map/layers';
 
 /**
  * Flanr's own layers on top of the base map (FR-MAP-003): the city tiles of the API, the
@@ -30,6 +30,7 @@ export const layerIds = {
   /** The cities of the Planned list and the Wishlist, in one layer filtered by list. */
   unvisited: 'flanr-unvisited',
   selection: 'flanr-selection',
+  haze: 'flanr-haze',
 } as const;
 
 const highlight = '#111827';
@@ -264,6 +265,33 @@ export function addSelectionLayer(map: MapboxMap, position: [number, number] | n
       'circle-emissive-strength': emissive,
     },
   });
+}
+
+/**
+ * A white haze over everything around the selected city's boundary (FR-MAP-004). It lies under
+ * Flanr's own layers, so that the markers of other cities stay clear, and fades out as the map
+ * zooms out, until about two neighbouring cities fit on the screen.
+ */
+export function addHazeLayer(map: MapboxMap, boundary: GeoJSON.MultiPolygon | null): void {
+  setSourceData(map, layerIds.haze, {
+    type: 'FeatureCollection',
+    features: boundary ? [{ type: 'Feature', geometry: hazeAround(boundary), properties: {} }] : [],
+  });
+  if (map.getLayer(layerIds.haze)) return;
+  const below = map.getLayer(layerIds.boundaryFill) ? layerIds.boundaryFill : undefined;
+  map.addLayer(
+    {
+      id: layerIds.haze,
+      type: 'fill',
+      source: layerIds.haze,
+      paint: {
+        'fill-color': '#ffffff',
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9.5, 0, 11, 0.55],
+        'fill-emissive-strength': emissive,
+      },
+    },
+    below,
+  );
 }
 
 /** Highlights the boundary of one city in the tiles, or none (FR-MAP-004). */

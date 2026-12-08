@@ -1,7 +1,14 @@
 import { ratingColor, type VisitedMapCity } from '@flanr/shared';
 import { describe, expect, it } from 'vitest';
 import en from '../../messages/en.json' with { type: 'json' };
-import { boundaryZoom, boundsOf, ownMapData, unvisitedLayer, visitedLayer } from './layers.ts';
+import {
+  boundaryZoom,
+  boundsOf,
+  hazeAround,
+  ownMapData,
+  unvisitedLayer,
+  visitedLayer,
+} from './layers.ts';
 import {
   legendFor,
   mapModes,
@@ -375,5 +382,41 @@ describe('small markers (FR-MAP-005)', () => {
 
     expect(planned?.properties.radius).toBe(visited?.properties.radius);
     expect(planned?.properties.color).toBe(plannedStyle.color);
+  });
+});
+
+describe('hazeAround', () => {
+  const square = (west: number, south: number, size: number) => [
+    [west, south],
+    [west, south + size],
+    [west + size, south + size],
+    [west + size, south],
+    [west, south],
+  ];
+
+  it('cuts the outer edge of every part of the city out of the world (FR-MAP-004)', () => {
+    const haze = hazeAround({
+      type: 'MultiPolygon',
+      coordinates: [[square(7, 51, 0.2), square(7.05, 51.05, 0.05)], [square(8, 50, 0.1)]],
+    });
+    expect(haze.coordinates).toHaveLength(3);
+    expect(haze.coordinates[0]).toEqual([
+      [-180, -85],
+      [180, -85],
+      [180, 85],
+      [-180, 85],
+      [-180, -85],
+    ]);
+  });
+
+  it('winds the holes clockwise against the counter-clockwise world', () => {
+    const clockwise = square(7, 51, 0.2);
+    const counterClockwise = [...clockwise].reverse();
+    const haze = hazeAround({
+      type: 'MultiPolygon',
+      coordinates: [[clockwise], [counterClockwise]],
+    });
+    expect(haze.coordinates[1]).toEqual(clockwise);
+    expect(haze.coordinates[2]).toEqual(clockwise);
   });
 });

@@ -44,6 +44,7 @@ export function CityPanel({ city, rating, own }: CityPanelProps) {
           position: [city.centre.longitude, city.centre.latitude],
           settlementType: city.settlementType,
           bounds: 'bounds' in view ? view.bounds : null,
+          boundary: city.boundary,
         }}
       />
       <SheetBar
