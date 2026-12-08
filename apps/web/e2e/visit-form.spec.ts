@@ -29,13 +29,13 @@ async function visitsToCity(page: Page): Promise<Visit[]> {
 // The tests only add visits and look for the one they added, so that runs of the same test at
 // the same time do not change what another run expects.
 
-test('a guest who logs a visit is asked to sign in (FR-AUTH-002)', async ({ page }) => {
+test('a guest who logs a visit is sent to sign in (FR-AUTH-002)', async ({ page }) => {
   await page.goto(`/cities/${city}`);
   await clerk.loaded({ page });
 
   await logVisitButton(page).click();
 
-  await expect(page.getByRole('dialog', { name: en.city.signInPrompt.visitTitle })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in/, { timeout: 15_000 });
 });
 
 test.describe('signed in', () => {

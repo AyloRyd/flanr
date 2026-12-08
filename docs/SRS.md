@@ -58,7 +58,7 @@
 | 0.42 | 2026-12-07 | A. Malyshkin | Flags and coats of arms of cities from Wikidata with their files on Wikimedia Commons, with placeholders where there is none or no right to show it (FR-CITY-012). Which Commons licences Flanr shows, and how (BR-018) |
 | 0.43 | 2026-12-08 | A. Malyshkin | A new city panel: the coat of arms, the flag and the community rating beside the name, the facts as tiles, the user's own city with tiles for their rating, lived-in mark and lists, the links as chips, and the sources of the flag and coat of arms at the bottom (§6.1) |
 | 0.44 | 2026-12-08 | A. Malyshkin | A third default list, the Wishlist, for cities the user dreams of rather than plans: a city is in at most one of Visited, Planned and Wishlist, and moves between Planned and the Wishlist in one action (BR-004, FR-LIST-001, FR-LIST-011). Wishlist cities are on the map with a heart, shown with the eye beside the Wishlist; adding a city to a hidden list on the map shows the list (FR-MAP-006, §6.1) |
-| 0.45 | 2026-12-08 | A. Malyshkin | Mapbox's own satellite imagery replaces Sentinel-2 cloudless (§6.3, NFR-LIC-001) |
+| 0.45 | 2026-12-08 | A. Malyshkin | Mapbox's own satellite imagery replaces Sentinel-2 cloudless (§6.3, NFR-LIC-001). A guest who tries something that needs an account goes straight to the sign-in page, without a dialog (FR-AUTH-002) |
 
 ---
 
@@ -346,11 +346,11 @@ Flanr shows a file from Wikimedia Commons only under one of these licences: publ
 #### FR-AUTH-002 — Registration prompt on write actions
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Accounts and guests
 
-**Description.** When a guest triggers an action that creates or changes data, such as saving a city, logging a visit or rating a city, the system MUST offer them to sign up or sign in. After successful sign-in, the system SHOULD return the user to the page they were on.
+**Description.** When a guest triggers an action that needs an account, such as saving a city, logging a visit, rating a city or opening their lists or settings, the system MUST take them straight to the sign-in page, which also leads to signing up. After successful sign-in, the system SHOULD return the user to the page they were on.
 
 **Acceptance criteria.**
-1. Given a guest on a city page, when they press the button to save the city, then a sign-up or sign-in dialog is shown.
-2. Given a guest who signs in from that dialog, when sign-in succeeds, then they are returned to the same city page.
+1. Given a guest on a city page, when they press the button to save the city, then the sign-in page opens.
+2. Given a guest who signs in from there, when sign-in succeeds, then they are returned to the same city page.
 
 #### FR-AUTH-003 — Email and password
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Accounts and guests

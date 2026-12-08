@@ -4,8 +4,8 @@ import { CalendarPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { VisitForm } from '@/components/city/visit-form';
-import { SignInPrompt } from '@/components/sign-in-prompt';
 import { Button } from '@/components/ui/button';
+import { useSignIn } from '@/components/use-sign-in';
 import { cn } from '@/lib/utils';
 import {
   Dialog,
@@ -24,7 +24,7 @@ interface LogVisitButtonProps {
   buttonClassName?: string;
 }
 
-/** Opens the visit form (FR-VIS-001), or asks a guest to sign in first (FR-AUTH-002). */
+/** Opens the visit form (FR-VIS-001), or sends a guest to sign in first (FR-AUTH-002). */
 export function LogVisitButton({
   cityId,
   cityName,
@@ -34,8 +34,13 @@ export function LogVisitButton({
   const t = useTranslations('city');
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
+  const signIn = useSignIn();
 
   function openForm() {
+    if (registeredOn === null) {
+      signIn();
+      return;
+    }
     setSaved(false);
     setOpen(true);
   }
@@ -50,9 +55,7 @@ export function LogVisitButton({
         {saved && t('visitSaved')}
       </p>
 
-      {registeredOn === null ? (
-        <SignInPrompt title={t('signInPrompt.visitTitle')} open={open} onOpenChange={setOpen} />
-      ) : (
+      {registeredOn !== null && (
         <Dialog open={open} onOpenChange={setOpen}>
           {/* Wider than other dialogs, so that its four kinds of date fit in one row. */}
           <DialogContent className="sm:max-w-md">

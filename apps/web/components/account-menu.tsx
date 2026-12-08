@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { AvatarRing } from '@/components/workspace/guest-card';
 
 /**
  * Styles that show `text` in place of an element's own text. Clerk's menu shows the username
@@ -56,15 +56,20 @@ function SignIn({ floating = false }: { floating?: boolean }) {
   return (
     // Clerk returns the user to the page they were on after signing in.
     <SignInButton mode="redirect">
-      <Button
-        variant="outline"
-        className={cn(
-          'rounded-full',
-          floating && 'h-10 bg-background shadow-md dark:bg-background dark:hover:bg-muted',
-        )}
-      >
-        {t('signIn')}
-      </Button>
+      {floating ? (
+        // As the buttons over the map, with the empty avatar of the left panel's guest card.
+        <Button
+          variant="outline"
+          className="h-10 gap-2 rounded-xl bg-background bg-clip-border pr-3.5 pl-1.5 shadow-md sm:h-11 dark:border-border dark:bg-background dark:hover:bg-muted"
+        >
+          <AvatarRing size="sm" />
+          {t('signIn')}
+        </Button>
+      ) : (
+        <Button variant="outline" className="rounded-lg">
+          {t('signIn')}
+        </Button>
+      )}
     </SignInButton>
   );
 }

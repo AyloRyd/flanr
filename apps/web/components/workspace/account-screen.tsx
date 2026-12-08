@@ -1,16 +1,17 @@
 'use client';
 
-import { SignInButton, useClerk, useUser } from '@clerk/nextjs';
+import { useClerk, useUser } from '@clerk/nextjs';
 import { ArrowLeft, CircleUserRound, LogOut, UserRound, UserRoundCog } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { GuestCard } from '@/components/workspace/guest-card';
 import { SourceLink } from '@/components/workspace/sidebar/sidebar';
 import { SidebarNav, type SidebarNavProps } from '@/components/workspace/sidebar/sidebar-nav';
 import { cn } from '@/lib/utils';
 
-interface AccountScreenProps extends Omit<SidebarNavProps, 'guestPrompt'> {
+interface AccountScreenProps extends SidebarNavProps {
   onClose: () => void;
   /** Closes the screen without going back, for a page that takes its place. */
   onLeave: () => void;
@@ -22,15 +23,6 @@ interface AccountScreenProps extends Omit<SidebarNavProps, 'guestPrompt'> {
  */
 export function AccountScreen({ onClose, onLeave, ...nav }: AccountScreenProps) {
   const t = useTranslations('workspace.account');
-  const tWorkspace = useTranslations('workspace');
-  const guestPrompt = (
-    <div className="flex flex-col items-start gap-3 rounded-xl border p-3 text-sm">
-      <p>{tWorkspace('guest')}</p>
-      <SignInButton mode="redirect">
-        <Button size="sm">{tWorkspace('signIn')}</Button>
-      </SignInButton>
-    </div>
-  );
   const tAuth = useTranslations('auth');
   const { user } = useUser();
   const clerk = useClerk();
@@ -81,10 +73,10 @@ export function AccountScreen({ onClose, onLeave, ...nav }: AccountScreenProps) 
             </AccountLink>
           </div>
         ) : (
-          guestPrompt
+          <GuestCard />
         )}
 
-        <SidebarNav {...nav} guestPrompt={guestPrompt} />
+        <SidebarNav {...nav} />
         <SourceLink />
       </div>
     </section>

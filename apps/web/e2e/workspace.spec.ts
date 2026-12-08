@@ -88,9 +88,10 @@ test('a guest goes from the landing page to the map and opens a city (FR-MAP-008
   const panel = cityPanel(page, 'Köln');
   await expect(panel.getByRole('heading', { level: 1 })).toHaveText('Köln');
   await expect(panel).toContainText('7.83');
-  // Logging a visit asks a guest to sign in or sign up.
+  // Logging a visit sends a guest to sign in (FR-AUTH-002).
+  await clerk.loaded({ page });
   await panel.getByRole('button', { name: en.city.logVisit }).click();
-  await expect(page.getByRole('dialog', { name: en.city.signInPrompt.visitTitle })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in/, { timeout: 15_000 });
 });
 
 test('the search bar above the map opens a found city (FR-SRCH-001, FR-MAP-004, §6.1)', async ({
