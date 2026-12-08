@@ -37,11 +37,13 @@ If the spec is unclear, contradicts itself or is missing something, stop and ask
 
 The owner reviews all code. Write code that is easy to read and review: clear names, small functions, comments only where the reason is not obvious. Explain non-obvious decisions in the PR description.
 
-During the MVP the owner does not review every PR before it is merged. Run format, lint, typecheck and unit tests after every commit. Run the end-to-end tests (twice in a row) once before the PR, not after each change, and merge your own PR once its CI is green.
+During the MVP the owner does not review every PR before it is merged. Run format, lint, typecheck and unit tests after every commit. Merge your own PR once its CI is green.
 
 Small changes that touch no feature, such as a fix in the documents, the tooling or the tests, or undoing a mistake, may be committed straight to `main` without a PR during the MVP, after format, lint, typecheck and unit tests pass. Anything visible in the UI or on the map still goes through a PR.
 
-For a change the owner should see first (anything visible in the UI or on the map), do not run the end-to-end tests yet: they take minutes and stop the dev server. Start the dev server, let the owner try the change, and run them only after the owner says they have tested. Keep a "Decisions worth a look" section in the PR description: the owner reads that part.
+Do not run the full end-to-end suite on the owner's computer: it loads the laptop heavily. GitHub CI runs it on every pull request. To check a change with the end-to-end tests before it is ready, push the branch and open a draft PR, and read the results from its CI. Only when a local run is really needed, run single tests (one spec file or `--grep`), and still prefer the results from GitHub.
+
+For a change the owner should see first (anything visible in the UI or on the map), start the dev server and let the owner try the change before the PR is merged. Keep a "Decisions worth a look" section in the PR description: the owner reads that part.
 
 Every time you start the dev server (or report that it is running), remind the owner of the Tailscale link to it and the login to test the map with. Both live in the gitignored `.env` (`DEV_TAILSCALE_URL`, `DEV_TEST_LOGIN_EMAIL`, `DEV_TEST_LOGIN_PASSWORD`), never in the repository. If a value is empty, say so and ask the owner for it.
 
