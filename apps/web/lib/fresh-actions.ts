@@ -22,7 +22,7 @@ function freshly<A extends unknown[], R>(action: (...args: A) => Promise<R>) {
 }
 
 // The server actions that client components call, each after renewing the session.
-export const setPlanned = freshly(cityActions.setPlanned);
+export const setListed = freshly(cityActions.setListed);
 export const logVisit = freshly(cityActions.logVisit);
 export const updateVisit = freshly(cityActions.updateVisit);
 export const deleteVisit = freshly(cityActions.deleteVisit);

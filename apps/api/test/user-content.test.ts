@@ -5,7 +5,7 @@ import { createTestApi, insertCity, resetCriteria, resetData } from './api.ts';
 import { testDatabaseUrl } from './database.ts';
 
 const sql = createSql(testDatabaseUrl);
-const [wuppertal, aachen, bonn] = [1, 2, 3];
+const [wuppertal, aachen, bonn, koeln] = [1, 2, 3, 4];
 
 const { clientFor } = createTestApi(sql);
 const ada = clientFor('ada-token');
@@ -18,6 +18,7 @@ const set = (body: Settings) => ada.PATCH('/v1/me', { body });
 
 const visitedOf = (client = guest) => client.GET('/v1/users/{username}/visited-cities', user);
 const plannedOf = (client = guest) => client.GET('/v1/users/{username}/planned-cities', user);
+const wishlistOf = (client = guest) => client.GET('/v1/users/{username}/wishlist-cities', user);
 const ratingsOf = (client = guest) => client.GET('/v1/users/{username}/ratings', user);
 const listsOf = (client = guest) => client.GET('/v1/users/{username}/lists', user);
 const listOf = (listId: number, client = guest) =>
@@ -39,7 +40,10 @@ async function createList(title: string, visibility: 'public' | 'private' = 'pub
   return data;
 }
 
-/** Ada has visited and rated Wuppertal, lives in Bonn without visits, and plans Aachen. */
+/**
+ * Ada has visited and rated Wuppertal, lives in Bonn without visits, plans Aachen and has Köln in
+ * her Wishlist.
+ */
 beforeEach(async () => {
   await resetData(sql);
   await resetCriteria(sql);
@@ -47,6 +51,7 @@ beforeEach(async () => {
     [wuppertal, 'Wuppertal'],
     [aachen, 'Aachen'],
     [bonn, 'Bonn'],
+    [koeln, 'Köln'],
   ] as const) {
     await insertCity(sql, id, name);
   }
@@ -68,6 +73,7 @@ beforeEach(async () => {
     body: { isCurrent: true },
   });
   await ada.PUT('/v1/planned-cities/{cityId}', { params: { path: { cityId: aachen } } });
+  await ada.PUT('/v1/wishlist-cities/{cityId}', { params: { path: { cityId: koeln } } });
 });
 afterAll(async () => {
   await sql.end();
@@ -96,6 +102,12 @@ describe('Content of a public profile (FR-PROF-004, BR-013)', () => {
     const { data } = await plannedOf();
 
     expect(data?.items.map((city) => city.cityId)).toEqual([aachen]);
+  });
+
+  it('shows the Wishlist (FR-LIST-011)', async () => {
+    const { data } = await wishlistOf();
+
+    expect(data?.items.map((city) => city.cityId)).toEqual([koeln]);
   });
 
   it('shows the ratings with their criteria', async () => {
@@ -203,6 +215,7 @@ describe('A private profile (FR-PRIV-001, FR-PRIV-003)', () => {
     for (const client of [guest, bob]) {
       expect((await visitedOf(client)).response.status).toBe(403);
       expect((await plannedOf(client)).response.status).toBe(403);
+      expect((await wishlistOf(client)).response.status).toBe(403);
       expect((await ratingsOf(client)).response.status).toBe(403);
     }
   });

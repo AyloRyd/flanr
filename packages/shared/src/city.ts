@@ -64,9 +64,13 @@ export const ownCityDataSchema = z.object({
   undatedVisitCount: z.number().int().min(0),
   /** Null if the user has not lived in the city (BR-016). */
   lived: livedCitySchema.omit({ cityId: true }).nullable(),
-  /** A visited or lived-in city is in the Visited list and cannot be planned (BR-004). */
+  /**
+   * A visited or lived-in city is in the Visited list and can be neither planned nor in the
+   * Wishlist; a city is in at most one of the three (BR-004).
+   */
   visited: z.boolean(),
   planned: z.boolean(),
+  wishlist: z.boolean(),
   rating: cityRatingSchema.nullable(),
   /** The user's custom lists that contain the city, by title. */
   lists: z.array(z.object({ id: z.number().int(), title: z.string() })),

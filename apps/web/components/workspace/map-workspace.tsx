@@ -138,7 +138,14 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
       return next;
     });
   }, []);
-  const workspace = useMemo<Workspace>(() => ({ selection, select }), [selection, select]);
+  const workspace = useMemo<Workspace>(
+    () => ({
+      selection,
+      select,
+      showOnMap: (list) => changePrefs({ [list]: true }),
+    }),
+    [selection, select, changePrefs],
+  );
 
   const account = useAccountScreen();
 
@@ -167,7 +174,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
 
   const navProps = {
     data,
-    onMap: { visited: prefs.visited, planned: prefs.planned },
+    onMap: { visited: prefs.visited, planned: prefs.planned, wishlist: prefs.wishlist },
     onOnMapChange: (list: MapList, shown: boolean) => changePrefs({ [list]: shown }),
     onSelectCity: openCity,
     onSelectListCity: (city: CitySummary) => {

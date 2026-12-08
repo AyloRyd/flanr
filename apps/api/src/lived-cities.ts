@@ -6,7 +6,7 @@ import {
 } from '@flanr/shared';
 import { cityExists } from './cities.ts';
 import type { Sql } from './db.ts';
-import { leavePlannedList, lockDefaultLists } from './default-lists.ts';
+import { leaveUnvisitedLists, lockDefaultLists } from './default-lists.ts';
 import {
   dropRatingIfNotVisited,
   unlessRatingNeedsConfirmation,
@@ -95,8 +95,8 @@ export function createLivedCityStore(sql: Sql): LivedCityStore {
             UPDATE lived_cities SET is_current = false
             WHERE user_id = ${userId} AND is_current AND city_id <> ${cityId}`;
         }
-        // A lived-in city counts as visited, so it cannot stay planned (BR-004).
-        await leavePlannedList(tx, userId, cityId);
+        // A lived-in city counts as visited, so it cannot stay planned or in the Wishlist (BR-004).
+        await leaveUnvisitedLists(tx, userId, cityId);
         const [row] = await tx<LivedCityRow[]>`
           INSERT INTO lived_cities
             (user_id, city_id, is_current, from_date, from_precision, to_date, to_precision)

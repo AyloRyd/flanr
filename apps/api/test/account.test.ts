@@ -12,7 +12,7 @@ import {
 import { testDatabaseUrl } from './database.ts';
 
 const sql = createSql(testDatabaseUrl);
-const [wuppertal, aachen, bonn] = [1, 2, 3];
+const [wuppertal, aachen, bonn, koeln] = [1, 2, 3, 4];
 
 const { clientFor, removedAuthAccounts } = createTestApi(sql);
 const ada = clientFor('ada-token');
@@ -22,7 +22,10 @@ type Client = typeof ada;
 
 const city = (cityId: number) => ({ params: { path: { cityId } } });
 
-/** A visit and a rating in Wuppertal, Bonn as home, Aachen planned, and a list with Aachen. */
+/**
+ * A visit and a rating in Wuppertal, Bonn as home, Aachen planned, Köln in the Wishlist, and a
+ * list with Aachen.
+ */
 async function fillAccount(client: Client) {
   await client.POST('/v1/visits', { body: { cityId: wuppertal, date: '2026-05-10' } });
   await client.PUT('/v1/cities/{cityId}/rating', {
@@ -34,6 +37,7 @@ async function fillAccount(client: Client) {
     body: { isCurrent: true, from: '2024' },
   });
   await client.PUT('/v1/planned-cities/{cityId}', city(aachen));
+  await client.PUT('/v1/wishlist-cities/{cityId}', city(koeln));
   const { data: list } = await client.POST('/v1/lists', { body: { title: 'Trams' } });
   await client.POST('/v1/lists/{listId}/entries', {
     params: { path: { listId: list?.id ?? 0 } },
@@ -48,6 +52,7 @@ const userTables = [
   'visits',
   'lived_cities',
   'planned_cities',
+  'wishlist_cities',
   'city_ratings',
   'criterion_ratings',
   'lists',
@@ -77,6 +82,7 @@ beforeEach(async () => {
   await insertCity(sql, wuppertal, 'Wuppertal');
   await insertCity(sql, aachen, 'Aachen');
   await insertCity(sql, bonn, 'Bonn');
+  await insertCity(sql, koeln, 'Köln');
   for (const name of ['ada', 'bob', 'stuck']) {
     await registerUser(sql, name, '2026-03-01T10:00:00Z');
   }
@@ -176,6 +182,7 @@ describe('GET /v1/me/export (NFR-GDPR-003)', () => {
       visits: [{ cityId: wuppertal, date: '2026-05-10' }],
       livedCities: [{ cityId: bonn, isCurrent: true, from: '2024', to: null }],
       plannedCities: [{ cityId: aachen }],
+      wishlistCities: [{ cityId: koeln }],
       ratings: [{ cityId: wuppertal, subjective: 8, criteria: { public_transport: 10 } }],
       lists: [{ title: 'Trams', entries: [{ cityId: aachen, position: 1, note: 'Printen' }] }],
     });
@@ -190,6 +197,7 @@ describe('GET /v1/me/export (NFR-GDPR-003)', () => {
       { id: wuppertal, name: 'Wuppertal', countryCode: 'DE', osm: 'node/1', wikidataId: null },
       { id: aachen, name: 'Aachen', countryCode: 'DE', osm: 'node/2', wikidataId: null },
       { id: bonn, name: 'Bonn', countryCode: 'DE', osm: 'node/3', wikidataId: null },
+      { id: koeln, name: 'Köln', countryCode: 'DE', osm: 'node/4', wikidataId: null },
     ]);
   });
 
@@ -212,6 +220,7 @@ describe('GET /v1/me/export (NFR-GDPR-003)', () => {
       visits: [],
       livedCities: [],
       plannedCities: [],
+      wishlistCities: [],
       ratings: [],
       lists: [],
       cities: [],

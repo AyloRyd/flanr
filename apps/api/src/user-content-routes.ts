@@ -6,6 +6,7 @@ import {
   listSchema,
   paginationQuerySchema,
   plannedCityPageSchema,
+  wishlistCityPageSchema,
   visitedCityPageSchema,
   toPage,
   userMapSchema,
@@ -57,12 +58,23 @@ const plannedRoute = createRoute({
   },
 });
 
+const wishlistRoute = createRoute({
+  method: 'get',
+  path: '/v1/users/{username}/wishlist-cities',
+  summary: 'The Wishlist of a user with a public profile (FR-PROF-004, FR-LIST-011)',
+  request: { params: userParams, query: paginationQuerySchema },
+  responses: {
+    200: { description: 'One page of the Wishlist', ...json(wishlistCityPageSchema) },
+    ...contentErrors,
+  },
+});
+
 const mapRoute = createRoute({
   method: 'get',
   path: '/v1/users/{username}/map-cities',
   summary: 'The cities of the map of a user with a public profile (FR-MAP-007)',
   description:
-    'The Visited and the Planned list at once, with what the map modes need of every city. Not paginated.',
+    'The Visited list, the Planned list and the Wishlist at once, with what the map modes need of every city. Not paginated.',
   request: { params: userParams },
   responses: {
     200: { description: 'The cities of the map', ...json(userMapSchema) },
@@ -186,7 +198,24 @@ export function registerUserContentRoutes(
     );
   });
 
-  // The map shows the Visited and the Planned list, so it is as visible as they are.
+  app.openapi(wishlistRoute, async (c) => {
+    const found = await publicOwner(c, c.req.valid('param').username);
+    if ('response' in found) return found.response as never;
+    const { limit, cursor } = c.req.valid('query');
+    const afterCityId = idFromCursor(cursor);
+    if (afterCityId === null) return invalidCursor(c) as never;
+
+    const rows = await defaultLists.listWishlist(found.owner.id, {
+      afterCityId,
+      limit: limit + 1,
+    });
+    return c.json(
+      toPage(rows, limit, (city) => String(city.cityId)),
+      200,
+    );
+  });
+
+  // The map shows the three default lists, so it is as visible as they are.
   app.openapi(mapRoute, async (c) => {
     const found = await publicOwner(c, c.req.valid('param').username);
     if ('response' in found) return found.response as never;

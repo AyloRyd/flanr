@@ -13,10 +13,10 @@ export interface MarkerStyle {
   radius: number;
   strokeWidth: number;
   /**
-   * A sign inside the marker in place of the value: a house for a lived-in city (BR-016), a clock
-   * for a planned one (FR-MAP-006).
+   * A sign inside the marker in place of the value: a house for a lived-in city (BR-016), a bookmark
+   * for a planned one and a heart for one of the Wishlist (FR-MAP-006).
    */
-  symbol?: 'house' | 'clock';
+  symbol?: 'house' | 'bookmark' | 'heart';
   /** The colour of the ring, where it is not the one that suits the fill. */
   ring?: string;
   /** White ring and value whatever the colour, as the rating markers have them. */
@@ -168,7 +168,7 @@ export function legendFor(mode: MapMode, cities: VisitedMapCity[]): LegendEntry[
 }
 
 /**
- * Planned cities have a white marker with a black ring and a clock, unlike any visited one
+ * Planned cities have a white marker with a black ring and a bookmark, unlike any visited one
  * (FR-MAP-006).
  */
 export const plannedStyle: MarkerStyle = {
@@ -176,9 +176,12 @@ export const plannedStyle: MarkerStyle = {
   // As large as the marker of a city of 50,000 people in population mode.
   radius: 13,
   strokeWidth: 2,
-  symbol: 'clock',
+  symbol: 'bookmark',
   ring: '#111827',
 };
+
+/** Cities of the Wishlist look like planned ones with a heart in place of the bookmark (FR-MAP-006). */
+export const wishlistStyle: MarkerStyle = { ...plannedStyle, symbol: 'heart' };
 
 /**
  * With small markers every marker is one small dot of its colour, so that cities stay apart

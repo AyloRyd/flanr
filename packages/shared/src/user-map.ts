@@ -36,12 +36,13 @@ export const visitedMapCitySchema = mapCitySchema.extend({
 export type VisitedMapCity = z.infer<typeof visitedMapCitySchema>;
 
 /**
- * All cities of a user's map at once: the Visited list and the Planned list (FR-MAP-005,
- * FR-MAP-006). Not paginated, because the map shows them all together.
+ * All cities of a user's map at once: the Visited list, the Planned list and the Wishlist
+ * (FR-MAP-005, FR-MAP-006). Not paginated, because the map shows them all together.
  */
 export const userMapSchema = z.object({
   visited: z.array(visitedMapCitySchema),
   planned: z.array(mapCitySchema),
+  wishlist: z.array(mapCitySchema),
 });
 
 export type UserMap = z.infer<typeof userMapSchema>;

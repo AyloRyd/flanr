@@ -1,4 +1,11 @@
-import type { MapCity, PlannedCity, UserMap, VisitedCity, VisitedMapCity } from '@flanr/shared';
+import type {
+  MapCity,
+  PlannedCity,
+  UserMap,
+  VisitedCity,
+  VisitedMapCity,
+  WishlistCity,
+} from '@flanr/shared';
 import type { TransactionSql } from 'postgres';
 import { cityExists } from './cities.ts';
 import type { Sql } from './db.ts';
@@ -10,8 +17,9 @@ export interface CityListOptions {
 }
 
 /**
- * Reads the two default lists and changes the Planned list (FR-LIST-001, FR-LIST-002). Every
- * method takes the user and only ever touches that user's lists (NFR-SEC-003).
+ * Reads the three default lists and changes the Planned list and the Wishlist (FR-LIST-001,
+ * FR-LIST-002, FR-LIST-011). Every method takes the user and only ever touches that user's lists
+ * (NFR-SEC-003).
  */
 export interface DefaultListStore {
   cityExists(cityId: number): Promise<boolean>;
@@ -19,12 +27,23 @@ export interface DefaultListStore {
   listVisited(userId: number, options: CityListOptions): Promise<VisitedCity[]>;
   /** Ordered by city ID. */
   listPlanned(userId: number, options: CityListOptions): Promise<PlannedCity[]>;
-  /** Returns null, and plans nothing, if the user has already visited the city (BR-004). */
+  /** Ordered by city ID. */
+  listWishlist(userId: number, options: CityListOptions): Promise<WishlistCity[]>;
+  /**
+   * Returns null, and plans nothing, if the user has already visited the city. A city of the
+   * Wishlist leaves it (BR-004).
+   */
   plan(userId: number, cityId: number): Promise<PlannedCity | null>;
   unplan(userId: number, cityId: number): Promise<boolean>;
+  /**
+   * Returns null, and adds nothing, if the user has already visited the city. A planned city
+   * leaves the Planned list (BR-004).
+   */
+  addToWishlist(userId: number, cityId: number): Promise<WishlistCity | null>;
+  removeFromWishlist(userId: number, cityId: number): Promise<boolean>;
   /** Where the city stands in the user's default lists, and how often the user was there. */
   cityStatus(userId: number, cityId: number): Promise<DefaultListStatus>;
-  /** Both lists with what the map shows of each city, ordered by city ID (FR-MAP-005, FR-MAP-006). */
+  /** All three lists with what the map shows of each city, ordered by city ID (FR-MAP-005, FR-MAP-006). */
   map(userId: number): Promise<UserMap>;
 }
 
@@ -33,12 +52,14 @@ export interface DefaultListStatus {
   undatedVisitCount: number;
   visited: boolean;
   planned: boolean;
+  wishlist: boolean;
 }
 
 /**
  * Makes everything that decides which default list a city is in wait its turn: planning the
- * city, logging a visit to it and marking it as lived-in. Without it, a visit and a plan saved
- * at the same moment would each miss the other and leave the city in both lists (BR-004).
+ * city, adding it to the Wishlist, logging a visit to it and marking it as lived-in. Without it,
+ * a visit and a plan saved at the same moment would each miss the other and leave the city in
+ * two lists (BR-004).
  */
 export async function lockDefaultLists(
   tx: TransactionSql,
@@ -49,16 +70,17 @@ export async function lockDefaultLists(
 }
 
 /**
- * Takes the city off the Planned list because it is about to become visited (BR-004). The
- * caller adds the visit or the lived-in mark in the same transaction.
+ * Takes the city off the Planned list and the Wishlist because it is about to become visited
+ * (BR-004). The caller adds the visit or the lived-in mark in the same transaction.
  */
-export async function leavePlannedList(
+export async function leaveUnvisitedLists(
   tx: TransactionSql,
   userId: number,
   cityId: number,
 ): Promise<void> {
   await lockDefaultLists(tx, userId, cityId);
   await tx`DELETE FROM planned_cities WHERE user_id = ${userId} AND city_id = ${cityId}`;
+  await tx`DELETE FROM wishlist_cities WHERE user_id = ${userId} AND city_id = ${cityId}`;
 }
 
 /** Whether the city is in the user's Visited list: it has a visit or a lived-in mark (BR-004). */
@@ -75,12 +97,13 @@ export async function isVisited(
   return rows.length > 0;
 }
 
-interface PlannedRow {
+/** A row of the Planned list or the Wishlist, which hold the same. */
+interface ListedRow {
   city_id: number;
   created_at: Date;
 }
 
-const toPlannedCity = (row: PlannedRow): PlannedCity => ({
+const toListedCity = (row: ListedRow): PlannedCity | WishlistCity => ({
   cityId: row.city_id,
   addedAt: row.created_at.toISOString(),
 });
@@ -145,13 +168,23 @@ export function createDefaultListStore(sql: Sql): DefaultListStore {
     },
 
     async listPlanned(userId, { afterCityId, limit }) {
-      const rows = await sql<PlannedRow[]>`
+      const rows = await sql<ListedRow[]>`
         SELECT city_id, created_at FROM planned_cities
         WHERE user_id = ${userId}
           ${afterCityId === undefined ? sql`` : sql`AND city_id > ${afterCityId}`}
         ORDER BY city_id
         LIMIT ${limit}`;
-      return rows.map(toPlannedCity);
+      return rows.map(toListedCity);
+    },
+
+    async listWishlist(userId, { afterCityId, limit }) {
+      const rows = await sql<ListedRow[]>`
+        SELECT city_id, created_at FROM wishlist_cities
+        WHERE user_id = ${userId}
+          ${afterCityId === undefined ? sql`` : sql`AND city_id > ${afterCityId}`}
+        ORDER BY city_id
+        LIMIT ${limit}`;
+      return rows.map(toListedCity);
     },
 
     async plan(userId, cityId) {
@@ -159,13 +192,32 @@ export function createDefaultListStore(sql: Sql): DefaultListStore {
         await lockDefaultLists(tx, userId, cityId);
         if (await isVisited(tx, userId, cityId)) return null;
 
+        // A city of the Wishlist moves to the Planned list in the same action (BR-004).
+        await tx`DELETE FROM wishlist_cities WHERE user_id = ${userId} AND city_id = ${cityId}`;
         // Planning a planned city again keeps the time it was first added.
-        const [row] = await tx<PlannedRow[]>`
+        const [row] = await tx<ListedRow[]>`
           INSERT INTO planned_cities (user_id, city_id) VALUES (${userId}, ${cityId})
           ON CONFLICT (user_id, city_id) DO UPDATE SET city_id = EXCLUDED.city_id
           RETURNING city_id, created_at`;
         if (!row) throw new Error('City could not be planned');
-        return toPlannedCity(row);
+        return toListedCity(row);
+      });
+    },
+
+    async addToWishlist(userId, cityId) {
+      return sql.begin(async (tx) => {
+        await lockDefaultLists(tx, userId, cityId);
+        if (await isVisited(tx, userId, cityId)) return null;
+
+        // A planned city moves to the Wishlist in the same action (BR-004).
+        await tx`DELETE FROM planned_cities WHERE user_id = ${userId} AND city_id = ${cityId}`;
+        // Adding a city of the Wishlist again keeps the time it was first added.
+        const [row] = await tx<ListedRow[]>`
+          INSERT INTO wishlist_cities (user_id, city_id) VALUES (${userId}, ${cityId})
+          ON CONFLICT (user_id, city_id) DO UPDATE SET city_id = EXCLUDED.city_id
+          RETURNING city_id, created_at`;
+        if (!row) throw new Error('City could not be added to the Wishlist');
+        return toListedCity(row);
       });
     },
 
@@ -178,13 +230,15 @@ export function createDefaultListStore(sql: Sql): DefaultListStore {
             WHERE user_id = ${userId} AND city_id = ${cityId} AND date IS NULL)
             AS "undatedVisitCount",
           EXISTS (SELECT 1 FROM planned_cities
-            WHERE user_id = ${userId} AND city_id = ${cityId}) AS planned`;
+            WHERE user_id = ${userId} AND city_id = ${cityId}) AS planned,
+          EXISTS (SELECT 1 FROM wishlist_cities
+            WHERE user_id = ${userId} AND city_id = ${cityId}) AS wishlist`;
       if (!row) throw new Error('City status could not be read');
       return { ...row, visited: await isVisited(sql, userId, cityId) };
     },
 
     async map(userId) {
-      const [visited, planned] = await Promise.all([
+      const [visited, planned, wishlist] = await Promise.all([
         sql<VisitedMapCity[]>`
           SELECT ${mapCityColumns(sql)}, marks.visit_count AS "visitCount",
             marks.lived_in AS "livedIn", rating.subjective::float8 AS rating
@@ -201,13 +255,27 @@ export function createDefaultListStore(sql: Sql): DefaultListStore {
           ${mapCityJoins(sql)}
           WHERE planned.user_id = ${userId}
           ORDER BY c.id`,
+        sql<MapCity[]>`
+          SELECT ${mapCityColumns(sql)}
+          FROM wishlist_cities wished
+          JOIN cities c ON c.id = wished.city_id
+          ${mapCityJoins(sql)}
+          WHERE wished.user_id = ${userId}
+          ORDER BY c.id`,
       ]);
-      return { visited, planned };
+      return { visited, planned, wishlist };
     },
 
     async unplan(userId, cityId) {
       const rows = await sql`
         DELETE FROM planned_cities WHERE user_id = ${userId} AND city_id = ${cityId}
+        RETURNING city_id`;
+      return rows.length > 0;
+    },
+
+    async removeFromWishlist(userId, cityId) {
+      const rows = await sql`
+        DELETE FROM wishlist_cities WHERE user_id = ${userId} AND city_id = ${cityId}
         RETURNING city_id`;
       return rows.length > 0;
     },

@@ -7,6 +7,8 @@ import { expect, test } from './test';
 
 const planButton = (page: Page) => page.getByRole('button', { name: en.city.plan });
 const plannedButton = (page: Page) => page.getByRole('button', { name: en.city.planned });
+const wishButton = (page: Page) => page.getByRole('button', { name: en.city.wish });
+const wishedButton = (page: Page) => page.getByRole('button', { name: en.city.wished });
 
 test('a guest who saves a city is asked to sign in and comes back (FR-AUTH-002)', async ({
   page,
@@ -61,6 +63,31 @@ test.describe('signed in', () => {
     await expect(planButton(page)).toBeVisible();
   });
 
+  test('a user moves a city between the Planned list and the Wishlist in one action (FR-LIST-011, BR-004)', async ({
+    page,
+  }, testInfo) => {
+    const city = e2eCities.wishlist[testInfo.repeatEachIndex % e2eCities.wishlist.length];
+    // Start from a known state: the city is in neither list.
+    await callApiAsUser(page, 'DELETE', `/v1/planned-cities/${city}`);
+    await callApiAsUser(page, 'DELETE', `/v1/wishlist-cities/${city}`);
+    await page.goto(`/cities/${city}`);
+
+    await wishButton(page).click();
+    await expect(wishedButton(page)).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await expect(wishedButton(page)).toBeVisible();
+    await expect(planButton(page)).toHaveAttribute('aria-pressed', 'false');
+
+    // Planning the city takes it out of the Wishlist.
+    await planButton(page).click();
+    await expect(plannedButton(page)).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await expect(plannedButton(page)).toBeVisible();
+    await expect(wishButton(page)).toHaveAttribute('aria-pressed', 'false');
+
+    await callApiAsUser(page, 'DELETE', `/v1/planned-cities/${city}`);
+  });
+
   test('the city page shows two visits and the rating 8 (FR-CITY-004)', async ({ page }) => {
     const city = e2eCities.ownData;
     expect(
@@ -79,8 +106,9 @@ test.describe('signed in', () => {
     await expect(own.getByText('2 visits', { exact: true })).toBeVisible();
     await expect(own.getByText('2 visits without a date')).toBeVisible();
     await expect(own.getByText('8', { exact: true })).toBeVisible();
-    // A visited city cannot be planned (FR-LIST-002, BR-004).
+    // A visited city can be neither planned nor wished for (FR-LIST-002, FR-LIST-011, BR-004).
     await expect(planButton(page)).toHaveCount(0);
+    await expect(wishButton(page)).toHaveCount(0);
   });
 
   test('a guest does not see the own data of anyone', async ({ browser }) => {

@@ -71,7 +71,7 @@ export function registerAccountRoutes(
 ): void {
   app.openapi(exportRoute, async (c) => {
     const user = c.get('user');
-    const [allVisits, lived, planned, allRatings, ownLists] = await Promise.all([
+    const [allVisits, lived, planned, wishlist, allRatings, ownLists] = await Promise.all([
       readAll((last: DataExport['visits'][number] | undefined, limit) =>
         visits.list(user.id, { beforeId: last?.id, limit }),
       ),
@@ -80,6 +80,9 @@ export function registerAccountRoutes(
       ),
       readAll((last: DataExport['plannedCities'][number] | undefined, limit) =>
         defaultLists.listPlanned(user.id, { afterCityId: last?.cityId, limit }),
+      ),
+      readAll((last: DataExport['wishlistCities'][number] | undefined, limit) =>
+        defaultLists.listWishlist(user.id, { afterCityId: last?.cityId, limit }),
       ),
       readAll((last: DataExport['ratings'][number] | undefined, limit) =>
         ratings.list(user.id, { afterCityId: last?.cityId, limit }),
@@ -103,6 +106,7 @@ export function registerAccountRoutes(
       ...allVisits.map((visit) => visit.cityId),
       ...lived.map((city) => city.cityId),
       ...planned.map((city) => city.cityId),
+      ...wishlist.map((city) => city.cityId),
       ...allRatings.map((rating) => rating.cityId),
       ...listsWithEntries.flatMap((list) => list.entries.map((entry) => entry.cityId)),
     ]);
@@ -113,6 +117,7 @@ export function registerAccountRoutes(
       visits: allVisits,
       livedCities: lived,
       plannedCities: planned,
+      wishlistCities: wishlist,
       ratings: allRatings,
       lists: listsWithEntries,
       cities: await accounts.describeCities([...cityIds]),

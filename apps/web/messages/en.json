@@ -208,6 +208,11 @@
     "unplan": "Remove from Planned",
     "planFailed": "The city could not be saved. Please try again.",
     "planVisited": "You have already been to this city, so it is in your Visited list.",
+    "wish": "Save to Wishlist",
+    "wished": "In Wishlist",
+    "unwish": "Remove from Wishlist",
+    "wishFailed": "The city could not be saved. Please try again.",
+    "wishVisited": "You have already been to this city, so it is in your Visited list.",
     "logVisit": "Log a visit",
     "visitSaved": "Visit saved.",
     "visitForm": {
@@ -270,7 +275,7 @@
     "factUnknown": "No data yet",
     "yearBce": "{year} BCE",
     "planUnavailable": "You have been here, so the city is in your Visited list and cannot be planned",
-    "wishlistSoon": "Save to Wishlist (soon)"
+    "wishUnavailable": "You have been here, so the city is in your Visited list and cannot be in your Wishlist"
   },
   "search": {
     "title": "Search",
@@ -338,6 +343,7 @@
     "visited": "Visited",
     "map": "Map",
     "planned": "Planned",
+    "wishlist": "Wishlist",
     "lists": "Lists",
     "livesIn": "Lives in",
     "privateNote": "This profile is private. Only its public lists are shown.",
@@ -346,6 +352,8 @@
     "noVisitedOwn": "No visited cities yet. <onboarding>Add the cities you have been to</onboarding>, or <search>find a city</search> and log a visit.",
     "noPlanned": "No planned cities yet.",
     "noPlannedOwn": "No planned cities yet. Save a city to Planned on its page.",
+    "noWishlist": "No cities in the Wishlist yet.",
+    "noWishlistOwn": "No cities in the Wishlist yet. Add a city with the heart on its page.",
     "livedIn": "Lived here",
     "visitCount": "{count, plural, one {# visit} other {# visits}}",
     "ratingOf": "Rating of {name}",
@@ -392,6 +400,7 @@
       "population": "Population"
     },
     "showPlanned": "Show planned cities",
+    "showWishlist": "Show the Wishlist",
     "legend": {
       "title": "Legend",
       "lived": "Lived here",
@@ -423,6 +432,7 @@
       "visits": "{count, plural, one {# visit} other {# visits}}",
       "rating": "Rating",
       "planned": "Planned",
+      "wishlist": "In the Wishlist",
       "notVisited": "Not visited",
       "open": "Open the city page"
     }
@@ -461,6 +471,8 @@
       "planned": "Planned cities",
       "noVisited": "No visited cities yet. Select a city on the map and log a visit.",
       "noPlanned": "No planned cities yet.",
+      "wishlist": "Wishlist",
+      "noWishlist": "No cities in the Wishlist yet. Select a city on the map and add it with the heart.",
       "livedIn": "Lived here",
       "visits": "{count, plural, one {# visit} other {# visits}}"
     },

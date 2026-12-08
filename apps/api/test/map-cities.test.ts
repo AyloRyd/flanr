@@ -122,7 +122,11 @@ describe('GET /v1/map-cities (FR-MAP-005, FR-MAP-006)', () => {
   it('has only the cities of the signed-in user (NFR-SEC-003)', async () => {
     const { data } = await ownMap(bob);
 
-    expect(data).toEqual({ visited: [expect.objectContaining({ cityId: kerpen })], planned: [] });
+    expect(data).toEqual({
+      visited: [expect.objectContaining({ cityId: kerpen })],
+      planned: [],
+      wishlist: [],
+    });
   });
 
   it('needs a signed-in user', async () => {

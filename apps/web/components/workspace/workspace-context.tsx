@@ -16,9 +16,16 @@ export interface Selection {
 export interface Workspace {
   selection: Selection | null;
   select: (selection: Selection | null) => void;
+  /** Shows the cities of a list that the user fills on the map, as its eye in the sidebar does. */
+  showOnMap: (list: 'planned' | 'wishlist') => void;
 }
 
 export const WorkspaceContext = createContext<Workspace | null>(null);
+
+/** The workspace, or null on a page outside it, such as the full city page. */
+export function useOptionalWorkspace(): Workspace | null {
+  return useContext(WorkspaceContext);
+}
 
 /** The workspace around the map, for the parts of it that pages render (FR-MAP-008). */
 export function useWorkspace(): Workspace {

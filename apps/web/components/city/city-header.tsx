@@ -2,7 +2,7 @@ import type { CityDetails } from '@flanr/shared';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { LogVisitButton } from '@/components/city/log-visit-button';
-import { PlanButton } from '@/components/city/plan-button';
+import { DefaultListButton } from '@/components/city/default-list-button';
 import { useCapitalLabel } from '@/components/city/use-capital-label';
 import type { OwnData } from '@/lib/city-page';
 import { cn } from '@/lib/utils';
@@ -57,13 +57,23 @@ export function CityHeader({ city, own, compact = false, extra }: CityHeaderProp
             cityName={city.name}
             registeredOn={own?.registeredOn ?? null}
           />
-          {/* A visited city is in the Visited list and cannot be planned (FR-LIST-002, BR-004). */}
+          {/* A visited city is in the Visited list and can be neither planned nor in the
+              Wishlist (FR-LIST-002, FR-LIST-011, BR-004). */}
           {!own?.data.visited && (
-            <PlanButton
-              cityId={city.id}
-              signedIn={own !== null}
-              planned={own?.data.planned ?? false}
-            />
+            <>
+              <DefaultListButton
+                list="planned"
+                cityId={city.id}
+                signedIn={own !== null}
+                listed={own?.data.planned ?? false}
+              />
+              <DefaultListButton
+                list="wishlist"
+                cityId={city.id}
+                signedIn={own !== null}
+                listed={own?.data.wishlist ?? false}
+              />
+            </>
           )}
           {extra}
         </div>

@@ -1298,6 +1298,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/map-cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The cities of the personal map of the signed-in user (FR-MAP-005, FR-MAP-006)
+         * @description The Visited list, the Planned list and the Wishlist at once, with what the map modes need of every city. Not paginated.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The cities of the map */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            visited: {
+                                cityId: number;
+                                name: string;
+                                countryCode: string;
+                                countryName: string;
+                                regionName: string | null;
+                                longitude: number;
+                                latitude: number;
+                                /** @enum {string} */
+                                settlementType: "city" | "town" | "village" | "hamlet";
+                                /** @enum {string} */
+                                capitalStatus: "national" | "regional" | "none";
+                                population: number | null;
+                                visitCount: number;
+                                livedIn: boolean;
+                                rating: number | null;
+                            }[];
+                            planned: {
+                                cityId: number;
+                                name: string;
+                                countryCode: string;
+                                countryName: string;
+                                regionName: string | null;
+                                longitude: number;
+                                latitude: number;
+                                /** @enum {string} */
+                                settlementType: "city" | "town" | "village" | "hamlet";
+                                /** @enum {string} */
+                                capitalStatus: "national" | "regional" | "none";
+                                population: number | null;
+                            }[];
+                            wishlist: {
+                                cityId: number;
+                                name: string;
+                                countryCode: string;
+                                countryName: string;
+                                regionName: string | null;
+                                longitude: number;
+                                latitude: number;
+                                /** @enum {string} */
+                                settlementType: "city" | "town" | "village" | "hamlet";
+                                /** @enum {string} */
+                                capitalStatus: "national" | "regional" | "none";
+                                population: number | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description No valid session token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/planned-cities": {
         parameters: {
             query?: never;
@@ -1318,7 +1421,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description One page of planned cities */
+                /** @description One page of the Planned list */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1379,95 +1482,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/map-cities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * The cities of the personal map of the signed-in user (FR-MAP-005, FR-MAP-006)
-         * @description The Visited and the Planned list at once, with what the map modes need of every city. Not paginated.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The cities of the map */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            visited: {
-                                cityId: number;
-                                name: string;
-                                countryCode: string;
-                                countryName: string;
-                                regionName: string | null;
-                                longitude: number;
-                                latitude: number;
-                                /** @enum {string} */
-                                settlementType: "city" | "town" | "village" | "hamlet";
-                                /** @enum {string} */
-                                capitalStatus: "national" | "regional" | "none";
-                                population: number | null;
-                                visitCount: number;
-                                livedIn: boolean;
-                                rating: number | null;
-                            }[];
-                            planned: {
-                                cityId: number;
-                                name: string;
-                                countryCode: string;
-                                countryName: string;
-                                regionName: string | null;
-                                longitude: number;
-                                latitude: number;
-                                /** @enum {string} */
-                                settlementType: "city" | "town" | "village" | "hamlet";
-                                /** @enum {string} */
-                                capitalStatus: "national" | "regional" | "none";
-                                population: number | null;
-                            }[];
-                        };
-                    };
-                };
-                /** @description No valid session token */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": {
-                            type: string;
-                            title: string;
-                            status: number;
-                            detail?: string;
-                            errors?: {
-                                path: string;
-                                message: string;
-                            }[];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/planned-cities/{cityId}": {
         parameters: {
             query?: never;
@@ -1476,7 +1490,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Add a city to the Planned list (FR-LIST-002) */
+        /**
+         * Add a city to the Planned list (FR-LIST-002)
+         * @description A city of the other list that the user fills, the Planned list or the Wishlist, moves here (BR-004).
+         */
         put: {
             parameters: {
                 query?: never;
@@ -1488,7 +1505,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The planned city */
+                /** @description The city in the Planned list */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1631,6 +1648,277 @@ export interface paths {
                     };
                 };
                 /** @description Not in the Planned list of the user */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/wishlist-cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Wishlist of the signed-in user (FR-LIST-011) */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One page of the Wishlist */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                cityId: number;
+                                addedAt: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description No valid session token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/wishlist-cities/{cityId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Add a city to the Wishlist (FR-LIST-011)
+         * @description A city of the other list that the user fills, the Planned list or the Wishlist, moves here (BR-004).
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    cityId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The city in the Wishlist */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            cityId: number;
+                            addedAt: string;
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description No valid session token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description City not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description The city is already visited (BR-004) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Remove a city from the Wishlist (FR-LIST-011) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    cityId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description No valid session token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not in the Wishlist of the user */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3827,7 +4115,7 @@ export interface paths {
         };
         /**
          * The signed-in user's own data for a city (FR-CITY-004)
-         * @description Visit counts, the lived-in mark, whether the city is visited or planned, the rating and the custom lists that contain it. The dated visits are listed by `GET /v1/visits?cityId=`.
+         * @description Visit counts, the lived-in mark, whether the city is visited, planned or in the Wishlist, the rating and the custom lists that contain it. The dated visits are listed by `GET /v1/visits?cityId=`.
          */
         get: {
             parameters: {
@@ -3857,6 +4145,7 @@ export interface paths {
                             } | null;
                             visited: boolean;
                             planned: boolean;
+                            wishlist: boolean;
                             rating: {
                                 cityId: number;
                                 subjective: number;
@@ -4076,6 +4365,10 @@ export interface paths {
                                 to: string | null;
                             }[];
                             plannedCities: {
+                                cityId: number;
+                                addedAt: string;
+                            }[];
+                            wishlistCities: {
                                 cityId: number;
                                 addedAt: string;
                             }[];
@@ -4362,6 +4655,107 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/users/{username}/wishlist-cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Wishlist of a user with a public profile (FR-PROF-004, FR-LIST-011) */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path: {
+                    username: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One page of the Wishlist */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                cityId: number;
+                                addedAt: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description The profile is private (FR-PRIV-001) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description No user has this username */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/users/{username}/map-cities": {
         parameters: {
             query?: never;
@@ -4371,7 +4765,7 @@ export interface paths {
         };
         /**
          * The cities of the map of a user with a public profile (FR-MAP-007)
-         * @description The Visited and the Planned list at once, with what the map modes need of every city. Not paginated.
+         * @description The Visited list, the Planned list and the Wishlist at once, with what the map modes need of every city. Not paginated.
          */
         get: {
             parameters: {
@@ -4409,6 +4803,20 @@ export interface paths {
                                 rating: number | null;
                             }[];
                             planned: {
+                                cityId: number;
+                                name: string;
+                                countryCode: string;
+                                countryName: string;
+                                regionName: string | null;
+                                longitude: number;
+                                latitude: number;
+                                /** @enum {string} */
+                                settlementType: "city" | "town" | "village" | "hamlet";
+                                /** @enum {string} */
+                                capitalStatus: "national" | "regional" | "none";
+                                population: number | null;
+                            }[];
+                            wishlist: {
                                 cityId: number;
                                 name: string;
                                 countryCode: string;

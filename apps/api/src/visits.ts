@@ -8,7 +8,7 @@ import {
 import type { TransactionSql } from 'postgres';
 import { cityExists } from './cities.ts';
 import type { Sql } from './db.ts';
-import { leavePlannedList, lockDefaultLists } from './default-lists.ts';
+import { leaveUnvisitedLists, lockDefaultLists } from './default-lists.ts';
 import {
   dropRatingIfNotVisited,
   unlessRatingNeedsConfirmation,
@@ -93,8 +93,9 @@ export function createVisitStore(sql: Sql): VisitStore {
     async create(userId, cityId, dates) {
       const { date, precision } = stored(dates);
       return sql.begin(async (tx) => {
-        // The first visit moves a planned city to the Visited list (FR-LIST-002).
-        await leavePlannedList(tx, userId, cityId);
+        // The first visit moves a planned city or one of the Wishlist to the Visited list
+        // (FR-LIST-002, FR-LIST-011).
+        await leaveUnvisitedLists(tx, userId, cityId);
         const [row] = await tx<VisitRow[]>`
           INSERT INTO visits (user_id, city_id, date, date_precision, before_registration)
           VALUES (${userId}, ${cityId}, ${date}, ${precision}::visit_date_precision, ${dates.beforeRegistration})
@@ -165,7 +166,7 @@ export function createVisitStore(sql: Sql): VisitStore {
           await lockDefaultLists(tx, userId, cityId);
           const current = await countUndated(tx, userId, cityId);
           if (count > current) {
-            await leavePlannedList(tx, userId, cityId);
+            await leaveUnvisitedLists(tx, userId, cityId);
             await tx`
               INSERT INTO visits (user_id, city_id, date_precision, before_registration)
               SELECT ${userId}, ${cityId}, 'none', true FROM generate_series(1, ${count - current})`;

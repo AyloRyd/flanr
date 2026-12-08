@@ -4,7 +4,7 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.43 |
+| Version | 0.44 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
 | Date | 2026-12-07 |
@@ -57,6 +57,7 @@
 | 0.41 | 2026-12-07 | A. Malyshkin | The map settings are two buttons: the cities on the map, and the map's look, which stays the same whatever the map shows (§6.1) |
 | 0.42 | 2026-12-07 | A. Malyshkin | Flags and coats of arms of cities from Wikidata with their files on Wikimedia Commons, with placeholders where there is none or no right to show it (FR-CITY-012). Which Commons licences Flanr shows, and how (BR-018) |
 | 0.43 | 2026-12-08 | A. Malyshkin | A new city panel: the coat of arms, the flag and the community rating beside the name, the facts as tiles, the user's own city with tiles for their rating, lived-in mark and lists, the links as chips, and the sources of the flag and coat of arms at the bottom (§6.1) |
+| 0.44 | 2026-12-08 | A. Malyshkin | A third default list, the Wishlist, for cities the user dreams of rather than plans: a city is in at most one of Visited, Planned and Wishlist, and moves between Planned and the Wishlist in one action (BR-004, FR-LIST-001, FR-LIST-011). Wishlist cities are on the map with a heart, shown with the eye beside the Wishlist; adding a city to a hidden list on the map shows the list (FR-MAP-006, §6.1) |
 
 ---
 
@@ -153,7 +154,7 @@ This version covers the web application and the backend API. The mobile applicat
 | Subjective rating | The user's overall rating of a city, set directly by the user. It is the user's main rating of the city. |
 | Criteria average | The arithmetic mean of the criteria a user has rated for a city. |
 | Community rating | The arithmetic mean of all users' subjective ratings of a city. |
-| Default list | One of the two lists every user has: Visited and Planned. |
+| Default list | One of the three lists every user has: Visited, Planned and the Wishlist. |
 | Custom list | A list of cities created by a user. |
 | Place | A point of interest inside a city, for example a landmark or a venue. |
 | Feed | The stream of activity of the users one follows and of news from Flanr. |
@@ -276,7 +277,7 @@ A visit that took place after the user's registration date MUST have a date. A v
 A visit date has one of three precisions: day, month or year. A visit date MUST NOT be in the future.
 
 #### BR-004 — Default lists are exclusive
-A city can be in at most one of the two default lists, Visited and Planned. A city is in the Visited list if and only if the user has at least one visit to it or has marked it as a lived-in city. Logging a visit to a city in the Planned list removes it from the Planned list. A city that is already visited cannot be added to the Planned list. To plan a repeat visit, the user can use a custom list.
+A city can be in at most one of the three default lists, Visited, Planned and the Wishlist. A city is in the Visited list if and only if the user has at least one visit to it or has marked it as a lived-in city. Logging a visit to a city in the Planned list or the Wishlist, or marking it as a lived-in city, removes it from that list. A city that is already visited cannot be added to the Planned list or the Wishlist. Adding a planned city to the Wishlist moves it there from the Planned list in one action, and adding a city of the Wishlist to the Planned list moves it back. To plan a repeat visit, the user can use a custom list.
 
 #### BR-005 — Rating requires a visit
 A user can rate a city only if they have at least one visit to it or have marked it as a lived-in city. When this stops being true, because the user deletes their last visit to a city that is not a lived-in city or removes the lived-in mark from a city without visits, the user's rating of the city is deleted together with its criteria ratings. The user is warned and has to confirm.
@@ -447,7 +448,7 @@ Flanr shows a file from Wikimedia Commons only under one of these licences: publ
 #### FR-PROF-004 — Public profile page
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Social features
 
-**Description.** A public profile MUST show the user's profile information, their travel record (the Visited list with the number of visits, the lived-in cities and the user's ratings, the map of visited and lived-in cities and the basic statistics), their Planned list and their public custom lists. A private profile shows less, see FR-PRIV-001.
+**Description.** A public profile MUST show the user's profile information, their travel record (the Visited list with the number of visits, the lived-in cities and the user's ratings, the map of visited and lived-in cities and the basic statistics), their Planned list, their Wishlist and their public custom lists. A private profile shows less, see FR-PRIV-001.
 
 **Acceptance criteria.**
 1. Given a public profile, when any visitor opens it, then the listed content is shown.
@@ -732,10 +733,10 @@ Flanr shows a file from Wikimedia Commons only under one of these licences: publ
 #### FR-LIST-001 — Default lists
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Lists
 
-**Description.** Every user MUST have the default lists Visited and Planned, which cannot be deleted or renamed. The Visited list MUST consist exactly of the cities the user has at least one visit to or has marked as a lived-in city (BR-004).
+**Description.** Every user MUST have the default lists Visited, Planned and the Wishlist, which cannot be deleted or renamed. The Visited list MUST consist exactly of the cities the user has at least one visit to or has marked as a lived-in city (BR-004).
 
 **Acceptance criteria.**
-1. Given a new user, then both default lists exist and are empty.
+1. Given a new user, then all three default lists exist and are empty.
 2. Given a user who logs the first visit to a city, then the city appears in the Visited list.
 
 **Related.** BR-004.
@@ -777,7 +778,7 @@ The two default lists have no visibility of their own: they are public when the 
 1. Given a new custom list, then it is public.
 2. Given a private custom list, when another user opens the owner's profile, then the list is not shown.
 3. Given a public custom list of a private profile, when a guest opens the list, then it is shown.
-4. Given a private profile, when a guest opens it, then neither the Visited nor the Planned list is shown, and neither are the user's ratings.
+4. Given a private profile, when a guest opens it, then none of the Visited list, the Planned list and the Wishlist is shown, and neither are the user's ratings.
 
 **Related.** BR-013, FR-PRIV-001.
 
@@ -855,6 +856,19 @@ A note keeps the visibility of its list: notes in a public list are public, note
 
 **Related.** FR-LIST-004, FR-LIST-002, FR-AI-002, OI-026, OI-027.
 
+
+#### FR-LIST-011 — Wishlist
+**Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Owner decision 2026-12-08
+
+**Description.** The user MUST be able to add cities they have not visited to the Wishlist, for places they dream of rather than plan, and remove them from it. A planned city added to the Wishlist MUST leave the Planned list in the same action, and a city of the Wishlist added to the Planned list MUST leave the Wishlist (BR-004). When the user logs a visit to a city of the Wishlist or marks it as a lived-in city, the system MUST move it to the Visited list automatically. The Wishlist follows the visibility of the profile, as the Planned list does (FR-LIST-005).
+
+**Acceptance criteria.**
+1. Given a city in the Wishlist, when the user logs a visit to it, then the city is in the Visited list and no longer in the Wishlist.
+2. Given a visited city, then the option to add it to the Wishlist is not available.
+3. Given a planned city, when the user adds it to the Wishlist, then it is in the Wishlist and no longer in the Planned list.
+4. Given a city in the Wishlist, when the user plans it, then it is in the Planned list and no longer in the Wishlist.
+
+**Related.** BR-004, FR-LIST-002.
 ### 4.7 Map (`FR-MAP`)
 
 #### FR-MAP-001 — Base map
@@ -914,13 +928,15 @@ Each mode MUST have a legend. The user MAY choose to show the value of the mode 
 3. Given the visits mode, then lived-in cities are shown with a distinct marker with a house that is explained in the legend.
 4. Given the rating mode with values shown, then each rated city's marker shows its rating.
 
-#### FR-MAP-006 — Planned cities on the map
+#### FR-MAP-006 — Planned and Wishlist cities on the map
 **Priority:** Should · **Release:** MVP · **Status:** Draft · **Source:** Concept §Lists
 
-**Description.** The personal map SHOULD be able to show cities from the Planned list, visually distinct from visited cities.
+**Description.** The personal map SHOULD be able to show cities from the Planned list and the Wishlist, visually distinct from visited cities and from each other: a Wishlist city has a heart in its marker. Each list is shown or hidden on its own.
 
 **Acceptance criteria.**
 1. Given a user with planned cities, when they enable planned cities on the map, then these are shown with a distinct marker style.
+2. Given a user with cities in the Wishlist, when they enable the Wishlist on the map, then these are shown with a heart in their markers.
+3. Given the Planned list or the Wishlist hidden on the map, when the user adds a city to it on the map, then the list is shown on the map, so that the city just added can be seen.
 
 #### FR-MAP-007 — Map on other users' profiles
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Social features
@@ -1254,7 +1270,7 @@ User 1───* Contribution              (moderation queue, R2)
 User 1───* AssistantConnection       (connected AI assistants, Later)
 ```
 
-The two default lists are not stored as list entries. Visited is derived from visits, and Planned is stored as a set of cities per user. This guarantees BR-004 by design.
+The three default lists are not stored as list entries. Visited is derived from visits, and Planned and the Wishlist are each stored as a set of cities per user. Every change that decides which default list a city is in takes the same lock for the user and the city, so that a city is never in two of them (BR-004).
 
 ### 5.2 Entities
 
@@ -1356,7 +1372,7 @@ user_id, city_id, criterion_id, value (1–10, step 0.5).
 id, key, name, active, sort_order.
 
 #### List and ListEntry
-List: id, user_id, title, description, visibility, created_at. ListEntry: list_id, city_id, position, note, note_format (plain text or Markdown, R2). Planned: user_id, city_id, created_at, note and note_format (R2).
+List: id, user_id, title, description, visibility, created_at. ListEntry: list_id, city_id, position, note, note_format (plain text or Markdown, R2). Planned: user_id, city_id, created_at, note and note_format (R2). Wishlist: user_id, city_id, created_at.
 
 ### 5.3 External data sources
 
@@ -1372,7 +1388,7 @@ Settlements that have no mapped boundary in OSM MUST be imported with their cent
 
 ### 5.4 Data retention and deletion
 
-- When a user deletes their account, the system MUST delete their profile, visits, ratings, criteria ratings, lists and planned cities.
+- When a user deletes their account, the system MUST delete their profile, visits, ratings, criteria ratings, lists, planned cities and the cities of the Wishlist.
 - After deletion, the user's ratings MUST no longer count towards community ratings.
 - In R2, the handling of the user's comments and approved photos will be defined. See OI-016.
 - The system MUST keep daily database backups for at least 7 days. Deleted data MAY remain in backups until they expire.
@@ -1389,9 +1405,9 @@ The web client MUST be responsive and usable on desktop and mobile screens. It i
 |---|---|
 | Landing page | What Flanr is, with pictures of the product, for guests and search engines; a button that opens the map. A signed-in user goes to the map instead |
 | Map | The full-screen map. A guest sees the world map, a signed-in user their own cities. A right click on a city, by its marker, name or dot, shows a short card as a speech bubble that points at the city, above it, or below or beside it when there is no room above: the type of the place with its region and country, its name and what it is the capital of, if anything, marked in amber for a national capital and in grey for a regional one. It moves with the city when the map moves; a click, Escape or another right click on the same city closes it. Top left: the button for the left panel and a search bar, which finds cities as the user types and opens a found city on the map, with a link to all results on the search page that stays in view however many cities are found. On small screens the search bar runs across the top without the button, and its account button opens the account screen. Top right, below the search bar on small screens: on wide screens a guest's button to sign in (a signed-in user opens the account menu from the bottom of the left panel, and small screens have the account screen instead), and below it two buttons of map settings, each with a popup. The first is for the cities on the map: a main switch that shows or hides the visited cities and turns off the modes and the options for them while they are hidden, the modes, the options as switches (small markers, values on markers, boundaries of all visited cities, markers for all cities, which is an experiment and may go away), each with an info icon whose note says in short what it does, and the legend, which folds and stays as the user left it in this browser, unfolded at first; a guest has only the markers for all cities there. The second is for the map's look, which stays the same whatever the map shows: the style switch, the choice of globe or flat map, and the map's own light and colours, apart from the interface's theme: its light (dawn, day, dusk or night, the day by default) and its colours (default, faded or monochrome, the default by default), as the Standard style of the base map offers them, with an info icon whose note says that they change only the map. The planned cities are on this map when the user shows them with the eye beside the Planned list in the left panel, hidden by default (FR-MAP-006). The column moves aside while the city panel is open. Below it a compass that shows where north is and turns the map back to north up. At the bottom right, centred under these buttons, the buttons to zoom in and out as one block, and under them the map's attribution folded into a button (NFR-LIC-001) |
-| City panel | Opens at the right side of the map when a city is selected: the city's data, community rating, the user's own data and the actions to log a visit, rate and plan. From the top: the coat of arms beside the city's type, place and name, with the flag after the name, each with an outline where there is no picture (FR-CITY-012), and under the name the capital and "part of" chips in the style of the map's city card; then one row with the actions and the community rating at its right, whose criteria open in a popup on a click. The actions are one segmented button of the same height as the rating: log a visit, plan and save to the Wishlist, each in its own colour; an action that is not available, such as planning a visited city or the Wishlist until it exists, stays in place, inactive and struck through, with a tooltip that says why; then the facts, apart from what people add in Flanr: population and density, area and elevation, the founding year and the first written record, as tiles of one style, each always shown and saying so when it is not known; the user's own city, with tiles for their rating, the lived-in mark and their lists, and their visits; the links; and the sources of the flag and the coat of arms with their author and licence (BR-018), only for a flag or coat of arms the source has, and when the panel scrolls, placed just below its bottom edge so that it is never cut in half. On small screens it opens from the bottom and takes at most half of the screen. The map moves the city into the part of the map that the panel, the search bar and the other bars and buttons over the map leave free, whatever their design, so that its boundary lies behind none of them. It can expand to the city page; on small screens it is a sheet that the user drags up and down and that fills the screen in place from 90% of it |
+| City panel | Opens at the right side of the map when a city is selected: the city's data, community rating, the user's own data and the actions to log a visit, rate and plan. From the top: the coat of arms beside the city's type, place and name, with the flag after the name, each with an outline where there is no picture (FR-CITY-012), and under the name the capital and "part of" chips in the style of the map's city card; then one row with the actions and the community rating at its right, whose criteria open in a popup on a click. The actions are one segmented button of the same height as the rating: log a visit, plan and save to the Wishlist, each in its own colour; an action that is not available, such as planning a visited city or saving it to the Wishlist, stays in place, inactive and struck through, with a tooltip that says why; then the facts, apart from what people add in Flanr: population and density, area and elevation, the founding year and the first written record, as tiles of one style, each always shown and saying so when it is not known; the user's own city, with tiles for their rating, the lived-in mark and their lists, and their visits; the links; and the sources of the flag and the coat of arms with their author and licence (BR-018), only for a flag or coat of arms the source has, and when the panel scrolls, placed just below its bottom edge so that it is never cut in half. On small screens it opens from the bottom and takes at most half of the screen. The map moves the city into the part of the map that the panel, the search bar and the other bars and buttons over the map leave free, whatever their design, so that its boundary lies behind none of them. It can expand to the city page; on small screens it is a sheet that the user drags up and down and that fills the screen in place from 90% of it |
 | City page | The full page of a city: everything of the city panel and a small map with the boundary. On small screens a back button at the top right leads back to the map. The page that search engines index |
-| Left panel | At the left of the map, over its whole height, opened and closed by the button before the search bar, and closed by a cross at its top right. It leads to everything in Flanr: Flanr's name at the top (its logo later); the feed; the Visited and Planned lists, each with an eye that shows or hides its cities on the map, inactive while the list is empty; the user's custom lists; countries and regions; recently opened; contributions; then the settings, the language and the theme of the interface, with an info icon whose note says that it changes only the interface and that the map's light and colours are chosen in the map's look at the top right of the map. At the bottom the account (avatar, name, email address), which opens the account menu beside the panel, its bottom in line with the account's: the profile, the settings, the account and signing out; beside it a button to sign out; and a link to Flanr's source code on GitHub. What Flanr does not have yet is shown inactive and marked as coming. A list opens inside the panel in place of the navigation, with a way back: Visited and Planned with their cities, the custom lists with their titles and numbers of cities, and a custom list with its cities, which open on the map. A guest sees the same navigation with an offer to sign in in place of the account. Small screens have no left panel; the account screen has the same navigation |
+| Left panel | At the left of the map, over its whole height, opened and closed by the button before the search bar, and closed by a cross at its top right. It leads to everything in Flanr: Flanr's name at the top (its logo later); the feed; the Visited and Planned lists and the Wishlist, each with an eye that shows or hides its cities on the map, inactive while the list is empty; the user's custom lists; countries and regions; recently opened; contributions; then the settings, the language and the theme of the interface, with an info icon whose note says that it changes only the interface and that the map's light and colours are chosen in the map's look at the top right of the map. At the bottom the account (avatar, name, email address), which opens the account menu beside the panel, its bottom in line with the account's: the profile, the settings, the account and signing out; beside it a button to sign out; and a link to Flanr's source code on GitHub. What Flanr does not have yet is shown inactive and marked as coming. A list opens inside the panel in place of the navigation, with a way back: Visited and Planned with their cities, the custom lists with their titles and numbers of cities, and a custom list with its cities, which open on the map. A guest sees the same navigation with an offer to sign in in place of the account. Small screens have no left panel; the account screen has the same navigation |
 | Account screen | On small screens, over the whole map: the account (profile, settings, account management, signing out) and the navigation of the left panel. Going back closes it |
 | Profile | Profile information, lists, ratings, map, statistics |
 | List page | Title, description, entries with notes |
@@ -1580,7 +1596,7 @@ City pages are the main way new people find Flanr, so public pages must be reada
 | Visits and dates | BR-002, BR-003, BR-011, BR-012, FR-VIS-001…009, FR-STAT-004 |
 | Cities the user has lived in | BR-016, FR-VIS-010, FR-MAP-005, FR-STAT-001 |
 | Rating cities | BR-005…BR-009, FR-RATE-001…008, FR-CITY-003, FR-SRCH-003 |
-| Lists | BR-004, FR-LIST-001…010, FR-MAP-006, FR-SRCH-004 |
+| Lists | BR-004, FR-LIST-001…011, FR-MAP-006, FR-SRCH-004 |
 | AI assistants | FR-AI-001…002, FR-LIST-010 |
 | Map and statistics | FR-MAP-001…009, FR-STAT-001…006, FR-IMP-001, BR-014, §6.1 |
 | Social features | FR-PROF-004, FR-SOC-001…006, FR-SRCH-005 |

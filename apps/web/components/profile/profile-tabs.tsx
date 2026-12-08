@@ -17,6 +17,7 @@ export function ProfileTabs({ basePath }: { basePath: string }) {
         { key: 'visited', href: basePath, label: t('visited') },
         { key: 'map', href: `${basePath}/map`, label: t('map') },
         { key: 'planned', href: `${basePath}/planned`, label: t('planned') },
+        { key: 'wishlist', href: `${basePath}/wishlist`, label: t('wishlist') },
         { key: 'lists', href: `${basePath}/lists`, label: t('lists') },
       ]}
     />
