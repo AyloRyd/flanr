@@ -88,7 +88,8 @@
         "coatOfArms": "Flanr has no rights to show this coat of arms."
       },
       "onCommons": "Wikimedia Commons",
-      "insignia": "An official symbol: its use may be restricted by law."
+      "insignia": "An official symbol: its use may be restricted by law.",
+      "sources": "Flag and coat of arms"
     },
     "share": {
       "open": "Copy links",
@@ -249,7 +250,9 @@
       "google-maps": "Google Maps",
       "apple-maps": "Apple Maps"
     },
-    "firstMentioned": "First mentioned"
+    "firstMentioned": "First mentioned",
+    "notRatedShort": "Not yet",
+    "foundedShort": "Founded"
   },
   "search": {
     "title": "Search",

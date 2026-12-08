@@ -103,7 +103,7 @@ export function OwnCityCard({
 }
 
 /** ", 2018 – 2020", ", since May 2020" or nothing when no period is known. */
-function livedPeriod(
+export function livedPeriod(
   lived: NonNullable<OwnCityData['lived']>,
   date: (value: string) => string,
   t: ReturnType<typeof useTranslations<'city'>>,

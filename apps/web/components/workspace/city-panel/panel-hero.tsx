@@ -1,0 +1,130 @@
+import type { CityDetails, CityEmblem } from '@flanr/shared';
+import { Flag, Shield } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { LogVisitButton } from '@/components/city/log-visit-button';
+import { PlanButton } from '@/components/city/plan-button';
+import { useCapitalLabel } from '@/components/city/use-capital-label';
+import type { OwnData } from '@/lib/city-page';
+
+/**
+ * The top of the city panel: the coat of arms beside the name and place, the flag, what the city
+ * is the capital or a part of, and the actions to log a visit and to plan it (FR-CITY-001,
+ * FR-CITY-012, FR-MAP-004).
+ */
+export function PanelHero({ city, own }: { city: CityDetails; own: OwnData | null }) {
+  const t = useTranslations('city');
+  const place = [city.region?.name, city.country.name].filter(Boolean).join(', ');
+  const capital = useCapitalLabel(city.capitalStatus, city.country.name, city.region?.name ?? null);
+
+  return (
+    <header className="flex flex-col gap-4">
+      <div className="flex items-start gap-4">
+        <CoatOfArms emblem={city.coatOfArms} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            {t(`settlementType.${city.settlementType}`)} · {place}
+          </p>
+          <div className="flex items-center gap-3">
+            <h1 className="min-w-0 text-3xl leading-tight font-bold tracking-tight break-words">
+              {city.name}
+            </h1>
+            <FlagChip emblem={city.flag} />
+          </div>
+          {city.nameEn !== city.name && (
+            <p className="text-muted-foreground" lang="en">
+              {city.nameEn}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {(city.municipality || capital) && (
+        <ul className="flex flex-wrap gap-2 text-sm">
+          {capital && (
+            <li className="rounded-full bg-amber-500/15 px-3 py-1 text-amber-900 dark:text-amber-200">
+              {capital}
+            </li>
+          )}
+          {city.municipality && (
+            <li className="rounded-full bg-secondary px-3 py-1">
+              {t('partOf', { municipality: city.municipality.name })}
+            </li>
+          )}
+        </ul>
+      )}
+
+      <div className="flex flex-wrap items-start gap-2">
+        <LogVisitButton
+          cityId={city.id}
+          cityName={city.name}
+          registeredOn={own?.registeredOn ?? null}
+        />
+        {/* A visited city is in the Visited list and cannot be planned (FR-LIST-002, BR-004). */}
+        {!own?.data.visited && (
+          <PlanButton
+            cityId={city.id}
+            signedIn={own !== null}
+            planned={own?.data.planned ?? false}
+          />
+        )}
+      </div>
+    </header>
+  );
+}
+
+/** The coat of arms, or an outline of a shield where there is no picture to show (BR-018). */
+function CoatOfArms({ emblem }: { emblem: CityEmblem }) {
+  const t = useTranslations('city.emblems');
+
+  if (emblem.status !== 'available') {
+    const caption = t(`${emblem.status}.coatOfArms`);
+    return (
+      <div
+        role="img"
+        aria-label={caption}
+        title={caption}
+        className="flex h-20 w-16 shrink-0 items-center justify-center rounded-xl border border-dashed text-muted-foreground"
+      >
+        <Shield aria-hidden className="size-7" strokeWidth={1.5} />
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-20 w-16 shrink-0 items-center justify-center">
+      {/* A plain img: Wikimedia already serves a picture of the right size. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={emblem.imageUrl}
+        alt={t('alt.coatOfArms')}
+        className="max-h-full max-w-full object-contain drop-shadow-sm"
+      />
+    </div>
+  );
+}
+
+/** The flag as a small chip beside the name, or a flag icon where there is none to show. */
+function FlagChip({ emblem }: { emblem: CityEmblem }) {
+  const t = useTranslations('city.emblems');
+
+  if (emblem.status !== 'available') {
+    const caption = t(`${emblem.status}.flag`);
+    return (
+      <span
+        role="img"
+        aria-label={caption}
+        title={caption}
+        className="flex h-6 w-9 shrink-0 items-center justify-center rounded border border-dashed text-muted-foreground"
+      >
+        <Flag aria-hidden className="size-3.5" strokeWidth={1.5} />
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={emblem.imageUrl}
+      alt={t('alt.flag')}
+      className="h-6 w-auto max-w-12 shrink-0 rounded-sm object-contain shadow-[0_0_0_1px_var(--border)]"
+    />
+  );
+}
