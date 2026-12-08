@@ -26,3 +26,6 @@ data/
 .idea/
 .vscode/
 .DS_Store
+
+# Android app: build output
+apps/android/build/

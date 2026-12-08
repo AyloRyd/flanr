@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flanr's mark as apps/web/app/icon.svg draws it: its 32-unit box scaled into the 66 dp safe
+     zone in the middle of the 108 dp adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="2.0625"
+        android:scaleY="2.0625"
+        android:translateX="21"
+        android:translateY="21">
+        <path android:fillColor="#FFFFFF" android:pathData="M8,7H10.25A1,1 0 0 1 11.25,8V24A1,1 0 0 1 10.25,25H8A1,1 0 0 1 7,24V8A1,1 0 0 1 8,7Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M8,7H18.5A1,1 0 0 1 19.5,8V10A1,1 0 0 1 18.5,11H8A1,1 0 0 1 7,10V8A1,1 0 0 1 8,7Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M8,14.25H16A1,1 0 0 1 17,15.25V17.0A1,1 0 0 1 16,18.0H8A1,1 0 0 1 7,17.0V15.25A1,1 0 0 1 8,14.25Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M22.5,7H24.0A1.25,1.25 0 0 1 25.25,8.25V17.75A1.25,1.25 0 0 1 24.0,19H22.5A1.25,1.25 0 0 1 21.25,17.75V8.25A1.25,1.25 0 0 1 22.5,7Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M21.0,22.75A2.25,2.25 0 1 1 25.5,22.75A2.25,2.25 0 1 1 21.0,22.75Z" />
+    </group>
+</vector>
