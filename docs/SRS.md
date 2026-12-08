@@ -4,7 +4,7 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.44 |
+| Version | 0.45 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
 | Date | 2026-12-07 |
@@ -58,6 +58,7 @@
 | 0.42 | 2026-12-07 | A. Malyshkin | Flags and coats of arms of cities from Wikidata with their files on Wikimedia Commons, with placeholders where there is none or no right to show it (FR-CITY-012). Which Commons licences Flanr shows, and how (BR-018) |
 | 0.43 | 2026-12-08 | A. Malyshkin | A new city panel: the coat of arms, the flag and the community rating beside the name, the facts as tiles, the user's own city with tiles for their rating, lived-in mark and lists, the links as chips, and the sources of the flag and coat of arms at the bottom (§6.1) |
 | 0.44 | 2026-12-08 | A. Malyshkin | A third default list, the Wishlist, for cities the user dreams of rather than plans: a city is in at most one of Visited, Planned and Wishlist, and moves between Planned and the Wishlist in one action (BR-004, FR-LIST-001, FR-LIST-011). Wishlist cities are on the map with a heart, shown with the eye beside the Wishlist; adding a city to a hidden list on the map shows the list (FR-MAP-006, §6.1) |
+| 0.45 | 2026-12-08 | A. Malyshkin | Mapbox's own satellite imagery replaces Sentinel-2 cloudless (§6.3, NFR-LIC-001) |
 
 ---
 
@@ -1430,7 +1431,6 @@ The web client MUST be responsive and usable on desktop and mobile screens. It i
 |---|---|---|
 | Clerk | Authentication and user management | MVP |
 | Mapbox | Base map, globe, satellite imagery | MVP |
-| EOX Sentinel-2 cloudless 2016 | Satellite imagery until Mapbox's is available (CC BY 4.0) | MVP |
 | OpenStreetMap, Wikidata | City data import | MVP |
 | Object storage | Photos | R2 |
 | Accommodation aggregator | Affiliate offers | Later |

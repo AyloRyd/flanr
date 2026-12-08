@@ -105,19 +105,6 @@ export function withDarkerSpace(standard: StyleSpecification): StyleSpecificatio
   } as StyleSpecification;
 }
 
-/**
- * Free satellite imagery until the Mapbox account has its own (FR-MAP-001): Sentinel-2
- * cloudless 2016 by EOX, under CC BY 4.0. The later years are licensed for non-commercial use
- * only. The imagery has a resolution of 10 m, so it gets blurry from about zoom 14 on.
- */
-const satellite = {
-  sourceId: 'flanr-satellite',
-  tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],
-  maxzoom: 14,
-  attribution:
-    '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016)',
-};
-
 /** The configuration of the Standard style for a base style and theme. */
 /** The lights of Mapbox's Standard style, from the morning to the night. */
 export const mapLights = ['dawn', 'day', 'dusk', 'night'] as const;
@@ -144,20 +131,23 @@ export function basemapConfig(name: BaseStyleName, look: MapLook) {
   };
 }
 
-export const satelliteSourceId = satellite.sourceId;
+/** Mapbox's satellite imagery (FR-MAP-001), under the roads and labels of the Standard style. */
+export const satelliteSourceId = 'flanr-satellite';
 
+/**
+ * Mapbox Satellite as a raster tileset: sharp down to single streets, and credited by Mapbox's
+ * own attribution, which the tileset carries.
+ */
 export const satelliteSource: SourceSpecification = {
   type: 'raster',
-  tiles: satellite.tiles,
+  url: 'mapbox://mapbox.satellite',
   tileSize: 256,
-  maxzoom: satellite.maxzoom,
-  attribution: satellite.attribution,
 };
 
 export const satelliteLayer: LayerSpecification = {
-  id: satellite.sourceId,
+  id: satelliteSourceId,
   type: 'raster',
-  source: satellite.sourceId,
+  source: satelliteSourceId,
   // Above the land and water of the Standard style, below its roads and labels.
   slot: 'bottom',
   paint: { 'raster-emissive-strength': 1 },
