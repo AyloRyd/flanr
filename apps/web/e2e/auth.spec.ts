@@ -26,7 +26,8 @@ test('the landing page holds the sign-in form, which also signs up (FR-AUTH-002,
   await page.goto('/');
 
   await expectSignInForm(page);
-  await expect(page.getByRole('link', { name: /sign up/i })).toBeVisible();
+  // One form signs in or up: an unknown email address goes on to creating the account.
+  await expect(page.getByRole('heading', { name: /continue to/i })).toBeVisible();
 });
 
 test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async ({
