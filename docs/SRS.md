@@ -1504,7 +1504,7 @@ The web client MUST be responsive and usable on desktop and mobile screens. It i
 
 | ID | Requirement |
 |---|---|
-| NFR-LIC-001 | The map and city pages MUST show the attribution required by OpenStreetMap, Mapbox and the satellite imagery. |
+| NFR-LIC-001 | The map and city pages MUST show the attribution required by OpenStreetMap, Mapbox and the satellite imagery. On the map it is folded into a button under the zoom buttons that opens it, as Mapbox's compact attribution; the Mapbox logo always shows. |
 | NFR-LIC-002 | The use of OSM data MUST comply with the ODbL. |
 | NFR-LIC-003 | Images from Wikimedia Commons MUST be shown with author and licence. |
 
