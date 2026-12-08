@@ -8,4 +8,4 @@ export const mapButtonClass =
 
 /** The frame of a group of map buttons, as one block with shared corners, a little smaller than the single map buttons. */
 export const mapButtonGroupClass =
-  'flex w-9 flex-col divide-y overflow-hidden rounded-xl border bg-background shadow-md sm:w-10';
+  'flex w-8 flex-col divide-y overflow-hidden rounded-lg border bg-background shadow-md sm:w-9';

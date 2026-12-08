@@ -244,12 +244,12 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
         </div>
 
         {/* At the bottom right above the map's folded attribution, centred under the buttons at the
-            top right: 4 px narrower than they are, so 2 px further from the edge. */}
+            top right: 8 px narrower than they are, so 4 px further from the edge. */}
         <div
           {...mapOverlay}
           className={cn(
-            'absolute right-3.5 bottom-[2.625rem] z-20',
-            panelOpen && 'sm:right-[calc(27.75rem+2px)]',
+            'absolute right-4 bottom-[2.625rem] z-20',
+            panelOpen && 'sm:right-[calc(27.75rem+4px)]',
           )}
         >
           <ZoomButtons map={map} />
