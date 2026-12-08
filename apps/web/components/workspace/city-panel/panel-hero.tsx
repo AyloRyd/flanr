@@ -64,13 +64,15 @@ export function PanelHero({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {/* One segmented button: shared outer corners, each part in its own colour. */}
+        {/* One segmented button: shared outer corners, each part in its own colour. The pink part
+            fills its border too, so that the pale borders of the others make the block no
+            higher than it. */}
         <div className="flex items-start">
           <LogVisitButton
             cityId={city.id}
             cityName={city.name}
             registeredOn={own?.registeredOn ?? null}
-            buttonClassName="h-10 rounded-r-none px-2"
+            buttonClassName="h-10 rounded-r-none bg-clip-border px-2"
           />
           {/* A visited city can be neither planned nor in the Wishlist; the buttons stay,
               inactive (BR-004). A city moves between the two lists with one click. */}
@@ -81,7 +83,7 @@ export function PanelHero({
             listed={own?.data.planned ?? false}
             iconOnly
             unavailable={own?.data.visited ?? false}
-            buttonClassName="-ml-px size-10 rounded-none"
+            buttonClassName="-ml-px size-10 rounded-none border-border/60 dark:border-input/50"
           />
           <DefaultListButton
             list="wishlist"
@@ -90,7 +92,7 @@ export function PanelHero({
             listed={own?.data.wishlist ?? false}
             iconOnly
             unavailable={own?.data.visited ?? false}
-            buttonClassName="-ml-px size-10 rounded-l-none rounded-r-xl"
+            buttonClassName="-ml-px size-10 rounded-l-none rounded-r-xl border-border/60 dark:border-input/50"
           />
         </div>
         <div className="ml-auto">
