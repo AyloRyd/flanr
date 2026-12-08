@@ -35,6 +35,9 @@ export function CityFacts({ city }: { city: CityDetails }) {
     facts.push([t('elevation'), t('elevationValue', { elevation: number(city.elevationM) })]);
   }
   if (city.founded !== null) facts.push([t('founded'), String(city.founded)]);
+  if (city.firstMentioned !== null) {
+    facts.push([t('firstMentioned'), String(city.firstMentioned)]);
+  }
 
   if (facts.length === 0) return null;
   return (

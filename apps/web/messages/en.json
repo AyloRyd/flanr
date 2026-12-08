@@ -71,6 +71,25 @@
     "criteria": "By criterion",
     "notRated": "Not rated",
     "links": "Links",
+    "emblems": {
+      "title": "Flag and coat of arms",
+      "flag": "Flag",
+      "coatOfArms": "Coat of arms",
+      "alt": {
+        "flag": "Flag",
+        "coatOfArms": "Coat of arms"
+      },
+      "none": {
+        "flag": "The source has no flag of this city.",
+        "coatOfArms": "The source has no coat of arms of this city."
+      },
+      "notLicensed": {
+        "flag": "Flanr has no rights to show this flag.",
+        "coatOfArms": "Flanr has no rights to show this coat of arms."
+      },
+      "onCommons": "Wikimedia Commons",
+      "insignia": "An official symbol: its use may be restricted by law."
+    },
     "share": {
       "open": "Copy links",
       "title": "Links to {city}",
@@ -229,7 +248,8 @@
       "openstreetmap": "OpenStreetMap",
       "google-maps": "Google Maps",
       "apple-maps": "Apple Maps"
-    }
+    },
+    "firstMentioned": "First mentioned"
   },
   "search": {
     "title": "Search",

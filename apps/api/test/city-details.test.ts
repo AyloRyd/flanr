@@ -36,12 +36,26 @@ beforeAll(async () => {
         NULL, NULL, NULL, NULL),
       (${pointOnly}, 'node', 1, 'Punkt', 'Punkt', 'DE', NULL, NULL, false, 'hamlet', 'none',
         'SRID=4326;POINT(7 51)', NULL, NULL, NULL, NULL, NULL)`;
+  await sql`
+    UPDATE cities SET flag_file = 'Flagge Köln.svg', coat_of_arms_file = 'Wappen Köln.svg'
+    WHERE id = ${cologne}`;
+  await sql`UPDATE cities SET flag_file = 'Deleted flag.svg' WHERE id = ${worringen}`;
+  await sql`
+    INSERT INTO commons_files (name, missing, current_name, licence_code, licence_name,
+      licence_url, author, attribution_required, restrictions, mime, width, height)
+    VALUES
+      ('Flagge Köln.svg', false, 'Flagge Köln.svg', 'cc-by-sa-4.0', 'CC BY-SA 4.0',
+        'https://creativecommons.org/licenses/by-sa/4.0', 'Jürgen Krause', true, '{insignia}',
+        'image/svg+xml', 500, 300),
+      ('Wappen Köln.svg', false, 'Wappen Köln.svg', 'gfdl', 'GFDL', NULL, 'Someone', true, '{}',
+        'image/svg+xml', 600, 600),
+      ('Deleted flag.svg', true, NULL, NULL, NULL, NULL, NULL, true, '{}', NULL, NULL, NULL)`;
 });
 afterAll(async () => {
   await sql.end();
 });
 
-describe('GET /v1/cities/{cityId} (FR-CITY-001, FR-CITY-002)', () => {
+describe('GET /v1/cities/{cityId} (FR-CITY-001, FR-CITY-002, FR-CITY-012, BR-018)', () => {
   it('shows a guest the data of the city page', async () => {
     const { data, response } = await cityOf(cologne);
 
@@ -76,9 +90,38 @@ describe('GET /v1/cities/{cityId} (FR-CITY-001, FR-CITY-002)', () => {
       areaKm2: expect.closeTo(405.02, 2),
       elevationM: null,
       founded: null,
+      firstMentioned: null,
       wikipediaUrl: 'https://de.wikipedia.org/wiki/K%C3%B6ln',
       website: null,
+      flag: {
+        status: 'available',
+        imageUrl:
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Flagge_K%C3%B6ln.svg/250px-Flagge_K%C3%B6ln.svg.png',
+        pageUrl: 'https://commons.wikimedia.org/wiki/File:Flagge_K%C3%B6ln.svg',
+        width: 500,
+        height: 300,
+        licence: { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0' },
+        author: 'Jürgen Krause',
+        attributionRequired: true,
+        insignia: true,
+      },
+      coatOfArms: {
+        status: 'notLicensed',
+        pageUrl: 'https://commons.wikimedia.org/wiki/File:Wappen_K%C3%B6ln.svg',
+      },
     });
+  });
+
+  it('says there is no flag or coat of arms where the source has none (FR-CITY-012)', async () => {
+    const worringenData = (await cityOf(worringen)).data;
+    const pointData = (await cityOf(pointOnly)).data;
+
+    // Worringen names a file that Commons no longer has.
+    expect(worringenData).toMatchObject({
+      flag: { status: 'none' },
+      coatOfArms: { status: 'none' },
+    });
+    expect(pointData).toMatchObject({ flag: { status: 'none' }, coatOfArms: { status: 'none' } });
   });
 
   it('shows Worringen as a part of Cologne (BR-017)', async () => {

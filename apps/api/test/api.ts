@@ -69,7 +69,7 @@ export function createTestApi(sql: Sql): TestApi {
 
 /** Empties the user and city data and adds Germany, so tests can insert cities. */
 export async function resetData(sql: Sql): Promise<void> {
-  await sql`TRUNCATE users, city_tile_shapes, city_names, cities, municipalities, regions, countries RESTART IDENTITY CASCADE`;
+  await sql`TRUNCATE users, commons_files, city_tile_shapes, city_names, cities, municipalities, regions, countries RESTART IDENTITY CASCADE`;
   await sql`INSERT INTO countries (code, name_local, name_en) VALUES ('DE', 'Deutschland', 'Germany')`;
 }
 

@@ -32,20 +32,28 @@ export async function saveWikidataCities(sql: Sql, cities: WikidataCity[]): Prom
     elevation_m: city.elevationM,
     website: city.website,
     founded: city.founded,
+    first_mentioned: city.firstMentioned,
     wikipedia_urls: city.wikipediaUrls,
+    flag_file: city.flagFile,
+    coat_of_arms_file: city.coatOfArmsFile,
   }));
   await sql`
     INSERT INTO wikidata_entities (id, label_en, aliases, population, population_year, area_km2,
-      elevation_m, website, founded, wikipedia_urls, fetched_at)
+      elevation_m, website, founded, first_mentioned, wikipedia_urls, flag_file, coat_of_arms_file, fetched_at)
     SELECT r.id, r.label_en, r.aliases, r.population, r.population_year, r.area_km2,
-           r.elevation_m, r.website, r.founded, r.wikipedia_urls, now()
+           r.elevation_m, r.website, r.founded, r.first_mentioned, r.wikipedia_urls, r.flag_file, r.coat_of_arms_file,
+           now()
     FROM jsonb_to_recordset(${sql.json(rows as never)})
       AS r(id text, label_en text, aliases jsonb, population integer, population_year smallint,
-           area_km2 real, elevation_m integer, website text, founded smallint, wikipedia_urls jsonb)
+           area_km2 real, elevation_m integer, website text, founded smallint, first_mentioned smallint,
+           wikipedia_urls jsonb,
+           flag_file text, coat_of_arms_file text)
     ON CONFLICT (id) DO UPDATE SET
       label_en = excluded.label_en, aliases = excluded.aliases, population = excluded.population,
       population_year = excluded.population_year, area_km2 = excluded.area_km2,
       elevation_m = excluded.elevation_m, website = excluded.website, founded = excluded.founded,
-      wikipedia_urls = excluded.wikipedia_urls, fetched_at = excluded.fetched_at
+      first_mentioned = excluded.first_mentioned,
+      wikipedia_urls = excluded.wikipedia_urls, flag_file = excluded.flag_file,
+      coat_of_arms_file = excluded.coat_of_arms_file, fetched_at = excluded.fetched_at
   `;
 }

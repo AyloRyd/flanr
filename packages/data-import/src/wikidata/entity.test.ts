@@ -59,6 +59,7 @@ describe('parseWikidataCity', () => {
       elevationM: null,
       website: null,
       founded: null,
+      firstMentioned: null,
     });
   });
 
@@ -146,5 +147,43 @@ describe('parseWikidataCity', () => {
     expect(founded('-0038-00-00T00:00:00Z', 9)).toBe(-38);
     // Precision 7 is a century: too vague to show as a year.
     expect(founded('+1200-00-00T00:00:00Z', 7)).toBeNull();
+  });
+
+  it('takes the earliest written record as the year of first mention', () => {
+    const record = (value: string) => ({ mainsnak: time(value, 9), rank: 'normal' as const });
+    const city = entity({
+      P1249: [record('+1244-00-00T00:00:00Z'), record('+1237-00-00T00:00:00Z')],
+    });
+
+    expect(city.firstMentioned).toBe(1237);
+  });
+
+  describe('flag and coat of arms (FR-CITY-012)', () => {
+    const file = (name: string, rank: 'preferred' | 'normal' | 'deprecated' = 'normal') => ({
+      mainsnak: { snaktype: 'value', datavalue: { value: name } },
+      rank,
+    });
+
+    it('reads the Commons files of the flag and the coat of arms', () => {
+      const city = entity({ P41: [file('Flagge Köln.svg')], P94: [file('DEU Koeln COA.svg')] });
+
+      expect(city).toMatchObject({
+        flagFile: 'Flagge Köln.svg',
+        coatOfArmsFile: 'DEU Koeln COA.svg',
+      });
+    });
+
+    it('takes the preferred file and skips deprecated ones', () => {
+      const city = entity({
+        P41: [file('Old flag.svg', 'deprecated'), file('Flag.svg')],
+        P94: [file('Lesser arms.svg'), file('Arms.svg', 'preferred')],
+      });
+
+      expect(city).toMatchObject({ flagFile: 'Flag.svg', coatOfArmsFile: 'Arms.svg' });
+    });
+
+    it('has none where the item has none', () => {
+      expect(entity({})).toMatchObject({ flagFile: null, coatOfArmsFile: null });
+    });
   });
 });

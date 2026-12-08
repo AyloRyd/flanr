@@ -4,7 +4,7 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.41 |
+| Version | 0.42 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
 | Date | 2026-12-07 |
@@ -55,6 +55,7 @@
 | 0.39 | 2026-12-07 | A. Malyshkin | The map's own theme becomes its light (dawn, day, dusk, night) and its colours (default, faded, monochrome), all that the base map's Standard style offers; the theme as the system is goes. The left panel gets a cross that closes it (§6.1) |
 | 0.40 | 2026-12-07 | A. Malyshkin | FR-MAP-009 added: a custom look of the map beyond its light and colours, for later (Concept §Map and statistics) |
 | 0.41 | 2026-12-07 | A. Malyshkin | The map settings are two buttons: the cities on the map, and the map's look, which stays the same whatever the map shows (§6.1) |
+| 0.42 | 2026-12-07 | A. Malyshkin | Flags and coats of arms of cities from Wikidata with their files on Wikimedia Commons, with placeholders where there is none or no right to show it (FR-CITY-012). Which Commons licences Flanr shows, and how (BR-018) |
 
 ---
 
@@ -321,6 +322,9 @@ When a city and its municipality are the same thing (for example Cologne), the c
 
 Whether a city and its municipality are the same thing is taken from the source data, not assumed. In Germany the town of Herbstein is the municipality of Herbstein, so the city represents it. In the Netherlands Winschoten is the seat of the municipality of Oldambt but is not that municipality: it keeps its own boundary and population and is part of Oldambt, like every other settlement in it.
 
+#### BR-018 — Files from Wikimedia Commons
+Flanr shows a file from Wikimedia Commons only under one of these licences: public domain, CC0, CC BY or CC BY-SA, in any version or national port. A file under any other licence, GFDL alone included, is not shown. A shown file carries its author where Commons names one, its licence with a link to the licence where Commons gives one, and a link to its page on Commons. A file that Commons marks as an official insignia is shown with a note that its use may be restricted by law. The files stay on Commons: Flanr stores their names, licences and authors, not the files.
+
 ---
 
 ## 4. Functional requirements
@@ -540,6 +544,16 @@ Whether a city and its municipality are the same thing is taken from the source 
 **Priority:** Could · **Release:** Later · **Status:** Draft · **Source:** Owner, 2026-11-11
 
 **Description.** The system MAY import the districts of cities (suburbs, quarters, neighbourhoods and boroughs) and show them on the city page and on the map as additional information. Districts are not cities (BR-001): they cannot be visited, rated or added to lists.
+
+#### FR-CITY-012 — Flag and coat of arms
+**Priority:** Should · **Release:** MVP · **Status:** Draft · **Source:** Owner, 2026-12-07
+
+**Description.** The city page and the city panel SHOULD show the flag and the coat of arms of the city. They come from the city's Wikidata item (the flag image, P41, and the coat of arms image, P94) with the files on Wikimedia Commons, and are shown according to BR-018. Where the source has no flag or no coat of arms, a placeholder says that the source has none. Where the file exists but its licence does not allow Flanr to show it, a placeholder says that Flanr has no rights to show it, with a link to the file on Commons. The import fetches the licence and author of the files with the Wikidata items, and as often (FR-CITY-006).
+
+**Acceptance criteria.**
+1. Given Cologne, whose flag on Commons is in the public domain, then its city panel shows the flag with its author, its licence and a link to Commons.
+2. Given a city without a coat of arms in Wikidata, then its city panel shows a placeholder saying that the source has no coat of arms of the city.
+3. Given a city whose coat of arms on Commons is under the GFDL only, then its city panel shows a placeholder saying that Flanr has no rights to show it.
 
 ### 4.4 Visits and dates (`FR-VIS`)
 
@@ -1283,10 +1297,11 @@ The two default lists are not stored as list entries. Visited is derived from vi
 | elevation_m | no | |
 | description | no | Short extract from Wikipedia |
 | main_image | no | Free licence only, with attribution |
-| coat_of_arms, flag | no | |
+| coat_of_arms, flag | no | Names of Commons files from Wikidata (P94, P41), shown according to BR-018, see FR-CITY-012 |
 | website | no | |
 | metro_population | no | |
-| founded | no | Year of founding or first mention |
+| founded | no | Year of founding (Wikidata P571) |
+| first_mentioned | no | Year of the earliest written record (Wikidata P1249). Where both are known, the city page shows both |
 | population_history | no | List of (year, population) |
 | transport_modes | no | For example metro, tram, S-Bahn |
 | unesco_sites | no | |
@@ -1348,7 +1363,7 @@ List: id, user_id, title, description, visibility, created_at. ListEntry: list_i
 |---|---|---|
 | OpenStreetMap | Settlements, boundaries, settlement type, names | ODbL |
 | Wikidata | All other city fields | CC0 |
-| Wikimedia Commons | Main images, coats of arms, flags | Per file, free licences only |
+| Wikimedia Commons | Main images, coats of arms, flags | Per file: public domain, CC0, CC BY and CC BY-SA only (BR-018) |
 
 The import MUST use regional OpenStreetMap extracts from Geofabrik (PBF format) instead of the full OSM planet file, starting with Germany. The import filters them to settlements and administrative boundaries and links each settlement to its boundary itself. See OI-002.
 
@@ -1560,7 +1575,7 @@ City pages are the main way new people find Flanr, so public pages must be reada
 |---|---|
 | Idea | §1.2, §2.2 |
 | Accounts and guests | FR-AUTH-001…010, FR-PROF-001…003, FR-STAT-005 |
-| Cities | BR-001, BR-017, FR-CITY-001…011, FR-SRCH-001…002, §5.2 City, §5.2 Municipality |
+| Cities | BR-001, BR-017, BR-018, FR-CITY-001…012, FR-SRCH-001…002, §5.2 City, §5.2 Municipality |
 | Visits and dates | BR-002, BR-003, BR-011, BR-012, FR-VIS-001…009, FR-STAT-004 |
 | Cities the user has lived in | BR-016, FR-VIS-010, FR-MAP-005, FR-STAT-001 |
 | Rating cities | BR-005…BR-009, FR-RATE-001…008, FR-CITY-003, FR-SRCH-003 |

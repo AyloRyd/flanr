@@ -1,5 +1,6 @@
 import type { CityDetails, CitySummary } from '@flanr/shared';
 import type { TransactionSql } from 'postgres';
+import { cityEmblem, type CommonsFileRow } from './city-emblems.ts';
 import type { Sql } from './db.ts';
 
 export async function cityExists(sql: Sql | TransactionSql, cityId: number): Promise<boolean> {
@@ -21,10 +22,20 @@ export interface CityStore {
  */
 const boundaryTolerance = 0.0001;
 
+type CityRow = Omit<CityDetails, 'flag' | 'coatOfArms'> & {
+  flagFile: CommonsFileRow | null;
+  coatOfArmsFile: CommonsFileRow | null;
+};
+
+/** The columns of commons_files under the names of CommonsFileRow. */
+const commonsFileColumns = `name, missing, current_name AS "currentName",
+  licence_code AS "licenceCode", licence_name AS "licenceName", licence_url AS "licenceUrl",
+  author, attribution_required AS "attributionRequired", restrictions, mime, width, height`;
+
 export function createCityStore(sql: Sql): CityStore {
   return {
     async find(cityId) {
-      const [city] = await sql<CityDetails[]>`
+      const [row] = await sql<CityRow[]>`
         SELECT c.id, c.name_local AS name, c.name_en AS "nameEn",
           c.settlement_type AS "settlementType", c.capital_status AS "capitalStatus",
           json_build_object('code', country.code, 'name', country.name_en) AS country,
@@ -38,14 +49,24 @@ export function createCityStore(sql: Sql): CityStore {
             AS boundary,
           json_build_object('type', c.osm_type, 'id', c.osm_id) AS osm,
           c.population, c.population_year AS "populationYear", c.area_km2::float8 AS "areaKm2",
-          c.elevation_m AS "elevationM", c.founded, c.wikipedia_url AS "wikipediaUrl",
-          c.website
+          c.elevation_m AS "elevationM", c.founded,
+          c.first_mentioned AS "firstMentioned", c.wikipedia_url AS "wikipediaUrl",
+          c.website,
+          (SELECT row_to_json(f) FROM (
+            SELECT ${sql.unsafe(commonsFileColumns)} FROM commons_files WHERE name = c.flag_file
+          ) f) AS "flagFile",
+          (SELECT row_to_json(f) FROM (
+            SELECT ${sql.unsafe(commonsFileColumns)} FROM commons_files
+            WHERE name = c.coat_of_arms_file
+          ) f) AS "coatOfArmsFile"
         FROM cities c
         JOIN countries country ON country.code = c.country_code
         LEFT JOIN regions region ON region.id = c.region_1_id
         LEFT JOIN municipalities municipality ON municipality.id = c.municipality_id
         WHERE c.id = ${cityId}`;
-      return city ?? null;
+      if (!row) return null;
+      const { flagFile, coatOfArmsFile, ...city } = row;
+      return { ...city, flag: cityEmblem(flagFile), coatOfArms: cityEmblem(coatOfArmsFile) };
     },
 
     async summaries(cityIds) {

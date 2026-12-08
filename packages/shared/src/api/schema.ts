@@ -3646,8 +3646,53 @@ export interface paths {
                             areaKm2: number | null;
                             elevationM: number | null;
                             founded: number | null;
+                            firstMentioned: number | null;
                             wikipediaUrl: string | null;
                             website: string | null;
+                            flag: {
+                                /** @enum {string} */
+                                status: "none";
+                            } | {
+                                /** @enum {string} */
+                                status: "notLicensed";
+                                pageUrl: string;
+                            } | {
+                                /** @enum {string} */
+                                status: "available";
+                                imageUrl: string;
+                                pageUrl: string;
+                                width: number | null;
+                                height: number | null;
+                                licence: {
+                                    name: string;
+                                    url: string | null;
+                                };
+                                author: string | null;
+                                attributionRequired: boolean;
+                                insignia: boolean;
+                            };
+                            coatOfArms: {
+                                /** @enum {string} */
+                                status: "none";
+                            } | {
+                                /** @enum {string} */
+                                status: "notLicensed";
+                                pageUrl: string;
+                            } | {
+                                /** @enum {string} */
+                                status: "available";
+                                imageUrl: string;
+                                pageUrl: string;
+                                width: number | null;
+                                height: number | null;
+                                licence: {
+                                    name: string;
+                                    url: string | null;
+                                };
+                                author: string | null;
+                                attributionRequired: boolean;
+                                insignia: boolean;
+                            };
                         };
                     };
                 };

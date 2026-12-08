@@ -9,8 +9,14 @@ export interface WikidataCity {
   elevationM: number | null;
   website: string | null;
   founded: number | null;
+  /** Year of the earliest written record of the place (P1249). */
+  firstMentioned: number | null;
   /** Wikipedia article URLs by site, for example enwiki. */
   wikipediaUrls: Record<string, string>;
+  /** Name of the flag's file on Wikimedia Commons, such as "Flagge Köln.svg". */
+  flagFile: string | null;
+  /** Name of the coat of arms' file on Wikimedia Commons. */
+  coatOfArmsFile: string | null;
 }
 
 // Shapes of the Wikidata JSON, limited to what is read here.
@@ -40,7 +46,10 @@ const property = {
   elevation: 'P2044',
   website: 'P856',
   inception: 'P571',
+  earliestRecord: 'P1249',
   pointInTime: 'P585',
+  flagImage: 'P41',
+  coatOfArmsImage: 'P94',
 } as const;
 
 const unitPrefix = 'http://www.wikidata.org/entity/';
@@ -75,11 +84,14 @@ export function parseWikidataCity(entity: WikidataEntityJson): WikidataCity {
     elevationM: roundOrNull(firstQuantity(entity.claims?.[property.elevation], metresPer)),
     website: firstWebsite(entity.claims?.[property.website]),
     founded: firstYear(entity.claims?.[property.inception]),
+    firstMentioned: earliestYear(entity.claims?.[property.earliestRecord]),
     wikipediaUrls: Object.fromEntries(
       Object.entries(entity.sitelinks ?? {})
         .filter(([site]) => site.endsWith('wiki'))
         .map(([site, link]) => [site, articleUrl(site.slice(0, -'wiki'.length), link.title)]),
     ),
+    flagFile: firstString(entity.claims?.[property.flagImage]),
+    coatOfArmsFile: firstString(entity.claims?.[property.coatOfArmsImage]),
   };
 }
 
@@ -141,6 +153,23 @@ function firstWebsite(statements: Statement[] | undefined): string | null {
     if (typeof url === 'string' && /^https?:\/\//.test(url)) return url;
   }
   return null;
+}
+
+/** A Commons file property holds the file name without the "File:" prefix. */
+function firstString(statements: Statement[] | undefined): string | null {
+  for (const statement of bestStatements(statements)) {
+    const value = statement.mainsnak.datavalue?.value;
+    if (typeof value === 'string' && value.trim() !== '') return value.trim();
+  }
+  return null;
+}
+
+/** The earliest of the years, for a property that sources give different values for. */
+function earliestYear(statements: Statement[] | undefined): number | null {
+  const years = bestStatements(statements)
+    .map((statement) => timeYear(statement.mainsnak))
+    .filter((year): year is number => year !== null);
+  return years.length > 0 ? Math.min(...years) : null;
 }
 
 function firstYear(statements: Statement[] | undefined): number | null {

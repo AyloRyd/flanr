@@ -162,6 +162,20 @@
       "when": 1796467726069,
       "tag": "0022_municipality_tile_shapes",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796677712711,
+      "tag": "0023_city_emblems",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796707044237,
+      "tag": "0024_first_mentioned",
+      "breakpoints": true
     }
   ]
 }

@@ -10,7 +10,8 @@ import type { CountryConfig } from '../countries.ts';
  * - Population: Wikidata wins when OSM has none, or when Wikidata's figure has a year that is not
  *   older than OSM's. An undated Wikidata figure never replaces an OSM one.
  * - Wikipedia link: the English article, else the link from OSM, else an article in a local language.
- * - Area, elevation, website and founding year come from Wikidata only.
+ * - Area, elevation, website, founding year and first mention come from Wikidata only, and so do the Commons
+ *   files of the flag and the coat of arms (FR-CITY-012).
  */
 export async function enrichCitiesFromWikidata(
   tx: TransactionSql,
@@ -28,7 +29,10 @@ export async function enrichCitiesFromWikidata(
       area_km2 = w.area_km2,
       elevation_m = w.elevation_m,
       website = w.website,
-      founded = w.founded
+      founded = w.founded,
+      first_mentioned = w.first_mentioned,
+      flag_file = w.flag_file,
+      coat_of_arms_file = w.coat_of_arms_file
     FROM cities target
     LEFT JOIN wikidata_entities w ON w.id = target.wikidata_id
     LEFT JOIN LATERAL (
