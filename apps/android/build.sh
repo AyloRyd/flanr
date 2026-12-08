@@ -4,7 +4,13 @@
 # The app opens the dev server: over Tailscale on a phone, and at localhost:3000 in the emulator
 # (run-emulator.sh forwards that port to the computer).
 # The Tailscale address comes from DEV_TAILSCALE_URL in the repository's gitignored .env at
-# build time and is never written into a committed file: the repository is public.
+# build time and is never written into a committed file: the repository is public. Without it
+# (as in the GitHub release, see .github/workflows/android-release.yml) the app asks for the
+# address on its first start.
+#
+# VERSION_NAME and VERSION_CODE set the app's version; a release takes them from its tag. With
+# FLANR_ANDROID_REQUIRE_KEY=1 the build fails instead of making a new key, so that a release is
+# always signed with the key of the installed app.
 #
 # Only the Android SDK's own tools are used (no Gradle), with the SDK at $ANDROID_HOME. The
 # release key is made on the first build and kept outside the repository, in
@@ -41,11 +47,13 @@ env_value() {
 }
 
 device_url="$(env_value DEV_TAILSCALE_URL)"
-if [[ -z "$device_url" ]]; then
-  echo "DEV_TAILSCALE_URL is empty in $root/.env; the app would have no address to open on a phone." >&2
-  exit 1
+if [[ -n "$device_url" ]]; then
+  device_url="${device_url%/}/"
+else
+  echo "No DEV_TAILSCALE_URL in $root/.env: on a phone the app asks for the address."
 fi
-device_url="${device_url%/}/"
+version_name="${VERSION_NAME:-0.1.0}"
+version_code="${VERSION_CODE:-1}"
 
 rm -rf "$out"
 mkdir -p "$out/generated-res/values" "$out/gen" "$out/classes" "$out/dex"
@@ -67,6 +75,9 @@ echo "Compiling resources"
   --manifest "$here/AndroidManifest.xml" \
   --min-sdk-version "$min_sdk" \
   --target-sdk-version "$target_sdk" \
+  --version-name "$version_name" \
+  --version-code "$version_code" \
+  --replace-version \
   --java "$out/gen" \
   -o "$out/unsigned.apk" \
   "$out/res.zip" "$out/generated-res.zip"
@@ -82,6 +93,10 @@ javac --release 11 -nowarn -encoding UTF-8 \
 python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1], "a", zipfile.ZIP_DEFLATED).write(sys.argv[2], "classes.dex")' \
   "$out/unsigned.apk" "$out/dex/classes.dex"
 
+if [[ ! -f "$keystore" && "${FLANR_ANDROID_REQUIRE_KEY:-0}" == 1 ]]; then
+  echo "No release key in $key_dir; FLANR_ANDROID_REQUIRE_KEY forbids making a new one." >&2
+  exit 1
+fi
 if [[ ! -f "$keystore" ]]; then
   echo "Making the release key in $keystore"
   mkdir -p "$key_dir"

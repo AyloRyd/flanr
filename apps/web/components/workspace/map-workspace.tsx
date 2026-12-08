@@ -193,73 +193,77 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
         <h1 className="sr-only">{t('title')}</h1>
         <WorkspaceMap data={data} prefs={prefs} onMap={setMap} className="absolute inset-0" />
 
-        {/* The search bar, across the top on phones with the account button, as on common map
+        {/* The map runs under a phone's system bars in the Android app (apps/android), and the
+            bars and buttons over it keep clear of them; in a browser the insets are zero. */}
+        <div className="pointer-events-none absolute top-(--inset-top) right-(--inset-right) bottom-(--inset-bottom) left-(--inset-left) *:pointer-events-auto">
+          {/* The search bar, across the top on phones with the account button, as on common map
             services, and after the button of the left panel on wide screens, beside the panel
             while it is open. Its results lie above the panels. */}
-        <div
-          {...mapOverlay}
-          className={cn(
-            // As tall as the head of the left panel holds its name and cross, so that their middles
-            // are in line on wide screens.
-            'absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur transition-shadow has-[input:focus]:border-primary has-[input:focus]:shadow-[0_0_0_1px_var(--primary),0_0_14px_3px_color-mix(in_oklch,var(--primary)_45%,transparent)] sm:right-auto sm:z-20 sm:h-[3.625rem] sm:w-[24rem] sm:gap-2 sm:rounded-2xl sm:p-1.5 sm:pr-4',
-            // Beside the open left panel, which runs from the top, and narrower where the
-            // buttons at the top right leave less room.
-            leftOpen && 'sm:left-[19.5rem] sm:w-[min(24rem,calc(100vw-19.5rem-4.5rem))]',
-          )}
-        >
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('toggleLeftPanel')}
-            aria-expanded={leftOpen}
-            onClick={() => setLeftOpen(!leftOpen)}
-            className="hidden rounded-xl sm:inline-flex sm:size-10"
-          >
-            <PanelLeft className="size-4.5" />
-          </Button>
-          <span aria-hidden className="hidden h-6 w-px shrink-0 bg-border sm:block" />
-          <MapSearch onSelectCity={openFoundCity} className="flex-1" />
-          <AccountButton onClick={account.show} className="sm:hidden" />
-        </div>
-
-        {/* Phones have the navigation on the account screen instead. */}
-        {leftOpen && (
           <div
             {...mapOverlay}
-            className="absolute top-3 bottom-3 left-3 z-20 hidden w-[18rem] sm:flex"
+            className={cn(
+              // As tall as the head of the left panel holds its name and cross, so that their middles
+              // are in line on wide screens.
+              'absolute inset-x-3 top-3 z-40 flex items-center gap-1 rounded-full border bg-background/95 p-1 pl-3 shadow-md backdrop-blur transition-shadow has-[input:focus]:border-primary has-[input:focus]:shadow-[0_0_0_1px_var(--primary),0_0_14px_3px_color-mix(in_oklch,var(--primary)_45%,transparent)] sm:right-auto sm:z-20 sm:h-[3.625rem] sm:w-[24rem] sm:gap-2 sm:rounded-2xl sm:p-1.5 sm:pr-4',
+              // Beside the open left panel, which runs from the top, and narrower where the
+              // buttons at the top right leave less room.
+              leftOpen && 'sm:left-[19.5rem] sm:w-[min(24rem,calc(100vw-19.5rem-4.5rem))]',
+            )}
           >
-            <Sidebar {...navProps} onClose={() => setLeftOpen(false)} className="flex-1" />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t('toggleLeftPanel')}
+              aria-expanded={leftOpen}
+              onClick={() => setLeftOpen(!leftOpen)}
+              className="hidden rounded-xl sm:inline-flex sm:size-10"
+            >
+              <PanelLeft className="size-4.5" />
+            </Button>
+            <span aria-hidden className="hidden h-6 w-px shrink-0 bg-border sm:block" />
+            <MapSearch onSelectCity={openFoundCity} className="flex-1" />
+            <AccountButton onClick={account.show} className="sm:hidden" />
           </div>
-        )}
 
-        {/* Below the search bar on phones, which have the account in it. Beside the city panel
+          {/* Phones have the navigation on the account screen instead. */}
+          {leftOpen && (
+            <div
+              {...mapOverlay}
+              className="absolute top-3 bottom-3 left-3 z-20 hidden w-[18rem] sm:flex"
+            >
+              <Sidebar {...navProps} onClose={() => setLeftOpen(false)} className="flex-1" />
+            </div>
+          )}
+
+          {/* Below the search bar on phones, which have the account in it. Beside the city panel
             while it is open on wide screens; on phones the panel opens from the bottom. */}
-        <div
-          {...mapOverlay}
-          className={cn(
-            'absolute top-17 right-3 z-20 flex flex-col items-end gap-2 sm:top-3',
-            panelOpen && 'sm:right-[27.75rem]',
-          )}
-        >
-          {/* Which cities the map shows, then how the map itself looks, for whatever it shows. */}
-          <CityControls data={data} prefs={prefs} onChange={changePrefs} />
-          <MapLookControls prefs={prefs} onChange={changePrefs} />
-          <NorthButton map={map} />
-        </div>
+          <div
+            {...mapOverlay}
+            className={cn(
+              'absolute top-17 right-3 z-20 flex flex-col items-end gap-2 sm:top-3',
+              panelOpen && 'sm:right-[27.75rem]',
+            )}
+          >
+            {/* Which cities the map shows, then how the map itself looks, for whatever it shows. */}
+            <CityControls data={data} prefs={prefs} onChange={changePrefs} />
+            <MapLookControls prefs={prefs} onChange={changePrefs} />
+            <NorthButton map={map} />
+          </div>
 
-        {/* At the bottom right above the map's folded attribution, centred under the buttons at the
+          {/* At the bottom right above the map's folded attribution, centred under the buttons at the
             top right: 8 px narrower than they are, so 4 px further from the edge. */}
-        <div
-          {...mapOverlay}
-          className={cn(
-            'absolute right-4 bottom-[2.625rem] z-20',
-            panelOpen && 'sm:right-[calc(27.75rem+4px)]',
-          )}
-        >
-          <ZoomButtons map={map} />
-        </div>
+          <div
+            {...mapOverlay}
+            className={cn(
+              'absolute right-4 bottom-[2.625rem] z-20',
+              panelOpen && 'sm:right-[calc(27.75rem+4px)]',
+            )}
+          >
+            <ZoomButtons map={map} />
+          </div>
 
-        {children}
+          {children}
+        </div>
 
         {account.open && (
           <AccountScreen {...navProps} onClose={account.close} onLeave={account.leave} />

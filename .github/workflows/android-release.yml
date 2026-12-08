@@ -1,0 +1,60 @@
+name: Android release
+
+# Pushing a tag like android-v0.2.0 builds the Android app (apps/android) and posts it to a
+# GitHub release. The APK has no server address in it, since releases of this repository are
+# public: on a phone the app asks for the address on its first start.
+on:
+  push:
+    tags: ['android-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and release the APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install the Android platform and build tools
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+
+      # The key of the installed app, so that a release installs over the previous one. The
+      # secrets hold the keystore that apps/android/build.sh made locally, in base64, and its
+      # password.
+      - name: Restore the release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          key_dir="$RUNNER_TEMP/android-key"
+          mkdir -p "$key_dir"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key_dir/release.keystore"
+          printf 'password=%s\n' "$KEYSTORE_PASSWORD" > "$key_dir/keystore.properties"
+          echo "FLANR_ANDROID_KEY_DIR=$key_dir" >> "$GITHUB_ENV"
+
+      - name: Build
+        env:
+          FLANR_ANDROID_REQUIRE_KEY: '1'
+          # android-v0.2.0 → 0.2.0; every run counts up, so each release installs over the last.
+          VERSION_NAME: ${{ github.ref_name }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          export VERSION_NAME="${VERSION_NAME#android-v}"
+          apps/android/build.sh
+          cp apps/android/build/flanr.apk "flanr-$VERSION_NAME.apk"
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#android-v}"
+          gh release create "$GITHUB_REF_NAME" "flanr-$version.apk" \
+            --title "Flanr for Android $version" \
+            --notes "A WebView of Flanr's dev server. On first start the app asks for the server's address, for example its Tailscale address over HTTPS."

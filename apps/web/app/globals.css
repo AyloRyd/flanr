@@ -111,6 +111,35 @@
 }
 
 /*
+ * The heights of a phone's system bars, which the Android app (apps/android) sets as
+ * --android-inset-* when it draws the map under them. Zero in a browser.
+ */
+:root {
+  --inset-top: var(--android-inset-top, 0px);
+  --inset-right: var(--android-inset-right, 0px);
+  --inset-bottom: var(--android-inset-bottom, 0px);
+  --inset-left: var(--android-inset-left, 0px);
+}
+
+/* Mapbox's own controls, the logo and the attribution, keep clear of them too. */
+.mapboxgl-map .mapboxgl-ctrl-top-left,
+.mapboxgl-map .mapboxgl-ctrl-top-right {
+  top: var(--inset-top);
+}
+.mapboxgl-map .mapboxgl-ctrl-bottom-left,
+.mapboxgl-map .mapboxgl-ctrl-bottom-right {
+  bottom: var(--inset-bottom);
+}
+.mapboxgl-map .mapboxgl-ctrl-top-left,
+.mapboxgl-map .mapboxgl-ctrl-bottom-left {
+  left: var(--inset-left);
+}
+.mapboxgl-map .mapboxgl-ctrl-top-right,
+.mapboxgl-map .mapboxgl-ctrl-bottom-right {
+  right: var(--inset-right);
+}
+
+/*
  * The map's attribution in black in both themes, on its light background (NFR-LIC-001). Its
  * links only change the cursor on hover.
  */
