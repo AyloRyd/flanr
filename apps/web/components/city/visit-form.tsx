@@ -132,10 +132,10 @@ export function VisitForm({ cityId, registeredOn, visit, onSaved, onCancel }: Vi
             setPrecision(value as Precision);
             setProblem(null);
           }}
-          className="grid-cols-2 sm:grid-cols-4"
+          className="flex flex-wrap gap-x-5 gap-y-3"
         >
           {offered.map((value) => (
-            <Label key={value} className="flex items-center gap-2 font-normal">
+            <Label key={value} className="flex items-center gap-2 font-normal whitespace-nowrap">
               <RadioGroupItem value={value} />
               {t(`precisionOption.${value}`)}
             </Label>

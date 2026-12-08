@@ -54,7 +54,8 @@ export function LogVisitButton({
         <SignInPrompt title={t('signInPrompt.visitTitle')} open={open} onOpenChange={setOpen} />
       ) : (
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent>
+          {/* Wider than other dialogs, so that its four kinds of date fit in one row. */}
+          <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>{t('visitForm.title', { city: cityName })}</DialogTitle>
               <DialogDescription>{t('visitForm.description')}</DialogDescription>
