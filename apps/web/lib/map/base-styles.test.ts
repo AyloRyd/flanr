@@ -1,6 +1,12 @@
 import type { StyleSpecification } from 'mapbox-gl';
 import { describe, expect, it } from 'vitest';
-import { withCalmerLowZoom, withDarkerSpace } from './base-styles.ts';
+import {
+  basemapConfig,
+  imageryOption,
+  withCalmerLowZoom,
+  withDarkerSpace,
+  withImageryOption,
+} from './base-styles.ts';
 
 const style = (fog: StyleSpecification['fog']): StyleSpecification => ({
   version: 8,
@@ -73,5 +79,54 @@ describe('roads and region boundaries at low zoom (FR-MAP-001)', () => {
 
     expect(widthOf(style, 'roads')).toBe(2);
     expect(widthOf(style, 'water-line')).toBe(1);
+  });
+});
+
+describe('the Standard style over satellite imagery (FR-MAP-001)', () => {
+  const layer = (id: string, type: string, filter?: unknown) =>
+    ({ id, type, source: 'composite', ...(filter ? { filter } : {}) }) as never;
+  const standard: StyleSpecification = {
+    version: 8,
+    sources: {},
+    layers: [
+      layer('water', 'fill'),
+      { id: 'bottom', type: 'slot' } as never,
+      layer('2d-building', 'fill-extrusion', ['==', ['get', 'kind'], 'house']),
+      layer('road-primary-polygon-fill', 'fill'),
+      layer('roads-case', 'line'),
+      layer('roads', 'line'),
+      layer('settlement-major-label', 'symbol'),
+    ],
+  };
+  const filterOf = (style: StyleSpecification, id: string) =>
+    (style.layers.find((entry) => entry.id === id) as { filter?: unknown }).filter;
+  const hidden = ['!', ['config', imageryOption]];
+
+  it('hides the buildings and areas over the imagery, keeping their own filter', () => {
+    const style = withImageryOption(standard);
+
+    expect(filterOf(style, '2d-building')).toEqual([
+      'all',
+      hidden,
+      ['==', ['get', 'kind'], 'house'],
+    ]);
+    expect(filterOf(style, 'road-primary-polygon-fill')).toEqual(hidden);
+    expect(filterOf(style, 'roads-case')).toEqual(hidden);
+    expect(style.schema?.[imageryOption]).toMatchObject({ default: false });
+  });
+
+  it('keeps the roads, the labels and what lies under the imagery', () => {
+    const style = withImageryOption(standard);
+
+    expect(filterOf(style, 'roads')).toBeUndefined();
+    expect(filterOf(style, 'settlement-major-label')).toBeUndefined();
+    expect(filterOf(style, 'water')).toBeUndefined();
+  });
+
+  it('turns the option on for the satellite style only', () => {
+    const look = { light: 'night', palette: 'faded' } as const;
+
+    expect(basemapConfig('satellite', look)[imageryOption]).toBe(true);
+    expect(basemapConfig('standard', look)[imageryOption]).toBe(false);
   });
 });

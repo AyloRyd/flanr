@@ -86,6 +86,46 @@ export function scaledStops(value: unknown, scale: Record<number, number>): unkn
   return scaled;
 }
 
+/** The option of Flanr's Standard style that hides what covers the satellite imagery. */
+export const imageryOption = 'flanrImagery';
+
+/** Kinds of layer that are drawn as areas or detail, which would cover the imagery. */
+const areaTypes = new Set(['fill', 'fill-extrusion']);
+
+/** Lines and signs of the street detail that Mapbox's Standard Satellite style leaves out. */
+const streetDetail =
+  /building|indoor|hd-|case|shadow|oneway|crosswalk|turning|gate-fence|construction/;
+
+/**
+ * The Standard style with an option that hides, over the satellite imagery, the buildings, the
+ * areas of roads and the street detail above the imagery, as Mapbox's Standard Satellite style
+ * does; roads, boundaries and labels stay (FR-MAP-001). The option, unlike another style, lets
+ * the map switch in place.
+ */
+export function withImageryOption(standard: StyleSpecification): StyleSpecification {
+  const bottom = standard.layers.findIndex(
+    (layer) => layer.type === 'slot' && layer.id === 'bottom',
+  );
+  if (bottom < 0) return standard;
+  const imagery: unknown = ['config', imageryOption];
+  return {
+    ...standard,
+    schema: { ...standard.schema, [imageryOption]: { default: false, type: 'boolean' } },
+    layers: standard.layers.map((layer, index) => {
+      const covers = index > bottom && (areaTypes.has(layer.type) || streetDetail.test(layer.id));
+      if (!covers || !('filter' in layer || canFilter(layer))) return layer;
+      const filter =
+        'filter' in layer && layer.filter ? ['all', ['!', imagery], layer.filter] : ['!', imagery];
+      return { ...layer, filter } as LayerSpecification;
+    }),
+  } as StyleSpecification;
+}
+
+/** Layers that take a filter: those drawn from a source, apart from models and clips. */
+function canFilter(layer: LayerSpecification): boolean {
+  return ['fill', 'fill-extrusion', 'line', 'symbol', 'circle'].includes(layer.type);
+}
+
 /** The space around the globe, darker than Mapbox's blue so that the stars stand out. */
 const spaceColor = 'hsl(222, 45%, 3%)';
 
@@ -126,8 +166,9 @@ export function basemapConfig(name: BaseStyleName, look: MapLook) {
     // The imagery is a photo taken by day, in its own colours; the settings show both inactive.
     lightPreset: imagery ? 'day' : look.light,
     theme: imagery ? 'default' : look.palette,
-    // Buildings in 3D would hide the imagery.
+    // Buildings in 3D would hide the imagery, and so would the areas drawn over it.
     show3dObjects: !imagery,
+    [imageryOption]: imagery,
   };
 }
 

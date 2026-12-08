@@ -18,6 +18,7 @@ import {
   satelliteSourceId,
   withCalmerLowZoom,
   withDarkerSpace,
+  withImageryOption,
   withoutSettlementLabels,
   type BaseStyleName,
   type ProjectionName,
@@ -136,7 +137,7 @@ export function BaseMap({
     void Promise.all([import('mapbox-gl'), loadStandardStyle()]).then(([module, standard]) => {
       if (removed) return;
       const mapboxgl = module.default;
-      const darker = standard && withCalmerLowZoom(withDarkerSpace(standard));
+      const darker = standard && withImageryOption(withCalmerLowZoom(withDarkerSpace(standard)));
       const basemap =
         darker && created.current.ownCityNames ? withoutSettlementLabels(darker) : darker;
       const { initialView: view, cooperativeGestures: cooperative, attribution } = created.current;
