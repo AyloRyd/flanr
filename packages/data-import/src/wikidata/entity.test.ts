@@ -59,6 +59,7 @@ describe('parseWikidataCity', () => {
       elevationM: null,
       website: null,
       founded: null,
+      firstMentioned: null,
     });
   });
 
@@ -146,6 +147,15 @@ describe('parseWikidataCity', () => {
     expect(founded('-0038-00-00T00:00:00Z', 9)).toBe(-38);
     // Precision 7 is a century: too vague to show as a year.
     expect(founded('+1200-00-00T00:00:00Z', 7)).toBeNull();
+  });
+
+  it('takes the earliest written record as the year of first mention', () => {
+    const record = (value: string) => ({ mainsnak: time(value, 9), rank: 'normal' as const });
+    const city = entity({
+      P1249: [record('+1244-00-00T00:00:00Z'), record('+1237-00-00T00:00:00Z')],
+    });
+
+    expect(city.firstMentioned).toBe(1237);
   });
 
   describe('flag and coat of arms (FR-CITY-012)', () => {

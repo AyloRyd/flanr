@@ -44,6 +44,7 @@ function wikidataCity(id: string, fields: Partial<WikidataCity> = {}): WikidataC
     elevationM: null,
     website: null,
     founded: null,
+    firstMentioned: null,
     wikipediaUrls: {},
     flagFile: null,
     coatOfArmsFile: null,
@@ -54,20 +55,21 @@ function wikidataCity(id: string, fields: Partial<WikidataCity> = {}): WikidataC
 async function city(name: string) {
   const [row] = await sql`
     SELECT name_en, population, population_year, population_source, wikipedia_url, area_km2,
-           elevation_m, website, founded, flag_file, coat_of_arms_file
+           elevation_m, website, founded, first_mentioned, flag_file, coat_of_arms_file
     FROM cities WHERE name_local = ${name}
   `;
   return row;
 }
 
 describe('Wikidata enrichment (FR-CITY-002)', () => {
-  it('fills area, elevation, website and founding year', async () => {
+  it('fills area, elevation, website, founding year and first mention', async () => {
     await saveWikidataCities(sql, [
       wikidataCity('Q10', {
         areaKm2: 405.2,
         elevationM: 53,
         website: 'https://example.org/',
         founded: 1180,
+        firstMentioned: 1150,
       }),
     ]);
 
@@ -78,6 +80,7 @@ describe('Wikidata enrichment (FR-CITY-002)', () => {
       elevation_m: 53,
       website: 'https://example.org/',
       founded: 1180,
+      first_mentioned: 1150,
     });
   });
 

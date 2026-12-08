@@ -8162,6 +8162,12 @@
                         "null"
                       ]
                     },
+                    "firstMentioned": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
                     "wikipediaUrl": {
                       "type": [
                         "string",
@@ -8404,6 +8410,7 @@
                     "areaKm2",
                     "elevationM",
                     "founded",
+                    "firstMentioned",
                     "wikipediaUrl",
                     "website",
                     "flag",

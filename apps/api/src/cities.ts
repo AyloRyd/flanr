@@ -49,7 +49,8 @@ export function createCityStore(sql: Sql): CityStore {
             AS boundary,
           json_build_object('type', c.osm_type, 'id', c.osm_id) AS osm,
           c.population, c.population_year AS "populationYear", c.area_km2::float8 AS "areaKm2",
-          c.elevation_m AS "elevationM", c.founded, c.wikipedia_url AS "wikipediaUrl",
+          c.elevation_m AS "elevationM", c.founded,
+          c.first_mentioned AS "firstMentioned", c.wikipedia_url AS "wikipediaUrl",
           c.website,
           (SELECT row_to_json(f) FROM (
             SELECT ${sql.unsafe(commonsFileColumns)} FROM commons_files WHERE name = c.flag_file

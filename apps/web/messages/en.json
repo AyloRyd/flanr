@@ -248,7 +248,8 @@
       "openstreetmap": "OpenStreetMap",
       "google-maps": "Google Maps",
       "apple-maps": "Apple Maps"
-    }
+    },
+    "firstMentioned": "First mentioned"
   },
   "search": {
     "title": "Search",

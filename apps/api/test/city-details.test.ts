@@ -90,6 +90,7 @@ describe('GET /v1/cities/{cityId} (FR-CITY-001, FR-CITY-002, FR-CITY-012, BR-018
       areaKm2: expect.closeTo(405.02, 2),
       elevationM: null,
       founded: null,
+      firstMentioned: null,
       wikipediaUrl: 'https://de.wikipedia.org/wiki/K%C3%B6ln',
       website: null,
       flag: {

@@ -56,6 +56,8 @@ export const wikidataEntities = pgTable('wikidata_entities', {
   elevationM: integer('elevation_m'),
   website: text('website'),
   founded: smallint('founded'),
+  /** Year of the earliest written record (P1249). */
+  firstMentioned: smallint('first_mentioned'),
   /** Wikipedia article URLs by site: { "enwiki": "https://en.wikipedia.org/wiki/Cologne" }. */
   wikipediaUrls: jsonb('wikipedia_urls').$type<Record<string, string>>().notNull(),
   /** Commons file of the flag (P41), such as "Flagge Köln.svg". */

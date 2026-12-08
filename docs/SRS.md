@@ -1300,7 +1300,8 @@ The two default lists are not stored as list entries. Visited is derived from vi
 | coat_of_arms, flag | no | Names of Commons files from Wikidata (P94, P41), shown according to BR-018, see FR-CITY-012 |
 | website | no | |
 | metro_population | no | |
-| founded | no | Year of founding or first mention |
+| founded | no | Year of founding (Wikidata P571) |
+| first_mentioned | no | Year of the earliest written record (Wikidata P1249). Where both are known, the city page shows both |
 | population_history | no | List of (year, population) |
 | transport_modes | no | For example metro, tram, S-Bahn |
 | unesco_sites | no | |

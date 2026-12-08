@@ -127,6 +127,8 @@ export const cities = pgTable(
     website: text('website'),
     /** Year of founding or first mention. Negative for years BCE. */
     founded: smallint('founded'),
+    /** Year of the earliest written record, where the founding year is not the only date known. */
+    firstMentioned: smallint('first_mentioned'),
     /** Commons files of the flag and the coat of arms, see commons_files (FR-CITY-012). */
     flagFile: text('flag_file'),
     coatOfArmsFile: text('coat_of_arms_file'),

@@ -3646,6 +3646,7 @@ export interface paths {
                             areaKm2: number | null;
                             elevationM: number | null;
                             founded: number | null;
+                            firstMentioned: number | null;
                             wikipediaUrl: string | null;
                             website: string | null;
                             flag: {
