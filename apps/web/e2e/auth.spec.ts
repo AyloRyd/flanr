@@ -1,5 +1,6 @@
 import { clerk, setupClerkTestingToken } from '@clerk/testing/playwright';
 import en from '../messages/en.json' with { type: 'json' };
+import { e2eCities } from './database';
 import { signInTestUser } from './users';
 import { expect, expectSignInForm, isNarrow, openLeftPanel, test } from './test';
 
@@ -10,7 +11,8 @@ test('a guest sees the sign-in button and reaches the sign-in form (FR-AUTH-001)
   page,
 }) => {
   await setupClerkTestingToken({ page });
-  await page.goto('/');
+  // A city page: the landing page has the form itself and no button.
+  await page.goto(`/cities/${e2eCities.cologne}`);
   // The button only works once Clerk has loaded in the browser.
   await clerk.loaded({ page });
 
@@ -19,13 +21,14 @@ test('a guest sees the sign-in button and reaches the sign-in form (FR-AUTH-001)
   await expectSignInForm(page);
 });
 
-test('the landing page holds the sign-in form, which also signs up (FR-AUTH-002, §6.1)', async ({
+test('the landing page holds the sign-in form, which also signs up, and no sign-in button (FR-AUTH-002, §6.1)', async ({
   page,
 }) => {
   await setupClerkTestingToken({ page });
   await page.goto('/');
 
   await expectSignInForm(page);
+  await expect(signInButton(page)).toBeHidden();
   // One form signs in or up: an unknown email address goes on to creating the account.
   await expect(page.getByRole('heading', { name: /continue to/i })).toBeVisible();
 });
