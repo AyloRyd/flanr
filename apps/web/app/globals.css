@@ -211,6 +211,24 @@
   pointer-events: none;
 }
 
+/* The card grows out of the city it points at. */
+.city-card-body {
+  animation: city-card-in 160ms ease-out;
+}
+
+@keyframes city-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-card-body {
+    animation: none;
+  }
+}
+
 .city-card-tail {
   position: absolute;
   width: 0.75rem;

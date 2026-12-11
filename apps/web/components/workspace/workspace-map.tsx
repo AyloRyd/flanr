@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BaseMap, type InitialView } from '@/components/map/base-map';
 import { CityCard, type CardCity } from '@/components/map/city-card';
-import { useCitySummary } from '@/components/map/use-city-summary';
+import { useCityEmblems, useCitySummary } from '@/components/map/use-city-summary';
 import {
   addCityLabels,
   addCityTiles,
@@ -365,15 +365,18 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     };
   }, [map, router, select]);
 
-  const card = useCityCard(map);
+  const { card, comingId } = useCityCard(map);
+  // The card's data loads from the moment the pointer rests on a city, before the card shows.
+  const cardId = card?.cityId ?? comingId;
   const ownCity =
-    card &&
+    cardId !== null &&
     [...(data?.visited ?? []), ...(data?.planned ?? []), ...(data?.wishlist ?? [])].find(
-      (city) => city.cityId === card.cityId,
+      (city) => city.cityId === cardId,
     );
   // Other cities have only their name, type and capital status in the tiles.
-  const summary = useCitySummary(card && !ownCity ? card.cityId : null);
-  const cardCity = card && cardCityOf(card.tile, ownCity, summary);
+  const summary = useCitySummary(cardId !== null && !ownCity ? cardId : null);
+  const emblems = useCityEmblems(cardId);
+  const cardCity = card && cardCityOf(card.tile, ownCity || null, summary, emblems);
 
   const initialView = useMemo((): InitialView => {
     if (restored) return restored;
@@ -396,7 +399,9 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
         ownCityNames
         className={className}
       />
-      {card && cardCity && createPortal(<CityCard city={cardCity} />, card.element)}
+      {card &&
+        cardCity &&
+        createPortal(<CityCard key={card.cityId} city={cardCity} />, card.element)}
     </>
   );
 }
@@ -420,11 +425,16 @@ function cardCityOf(
   tile: MapFeatureCity,
   own: MapCity | null | undefined,
   summary: ReturnType<typeof useCitySummary>,
+  emblems: ReturnType<typeof useCityEmblems>,
 ): CardCity {
-  if (own) return { ...own, place: { countryName: own.countryName, regionName: own.regionName } };
+  if (own) {
+    const place = { countryName: own.countryName, regionName: own.regionName };
+    return { ...own, place, emblems };
+  }
   return {
     ...tile,
     place: summary && { countryName: summary.country.name, regionName: summary.region },
+    emblems,
   };
 }
 
@@ -450,18 +460,58 @@ const dotSize = 4;
 /** Space between a marker and the tip of the card's tail, which is about 6 pixels long. */
 const cardGap = 10;
 
+/** How long the pointer rests on a city before its card shows, in milliseconds. */
+const hoverDelay = 1000;
+
+/** A city under the pointer, with what its card needs. */
+interface PointedCity {
+  cityId: number;
+  tile: MapFeatureCity;
+  /** The radius of its marker or dot, which the card keeps its distance from. */
+  size: number;
+  position: [number, number];
+}
+
+/** The city whose marker, name or dot is at a point of the map, if any. */
+function cityAt(map: MapboxMap, point: MapMouseEvent['point']): PointedCity | null {
+  const layers = cardLayers.filter((id) => map.getLayer(id));
+  const [feature] = layers.length > 0 ? map.queryRenderedFeatures(point, { layers }) : [];
+  const properties = feature?.properties ?? {};
+  const cityId = Number(properties.cityId ?? feature?.id);
+  if (feature?.geometry.type !== 'Point' || !Number.isSafeInteger(cityId)) return null;
+  const capital = String(properties.capital ?? 'none');
+  return {
+    cityId,
+    tile: {
+      name: String(properties.name ?? ''),
+      settlementType: (properties.settlementType ?? properties.type) as SettlementType,
+      capitalStatus: (capitalStatuses.includes(capital) ? capital : 'none') as CapitalStatus,
+    },
+    size:
+      properties.radius === undefined
+        ? dotSize
+        : Number(properties.radius) + Number(properties.strokeWidth ?? 0),
+    position: feature.geometry.coordinates.slice(0, 2) as [number, number],
+  };
+}
+
 /**
- * The city that the user right-clicked, by its marker, name or dot, for its card (§6.1). The
- * card lies in a Mapbox popup, which the map moves in step with the markers. A right click on
- * the same city, a click, Escape or a right click beside the cities closes it.
+ * The card of a city (§6.1), which shows for a right click on the city's marker, name or dot, or
+ * when the pointer rests on one of them for `hoverDelay`, so that moving the pointer across the
+ * map does not flash cards. The card lies in a Mapbox popup, which the map moves in step with
+ * the markers. A card from a right click stays until a click, Escape, a right click on the same
+ * city or beside the cities; one from resting the pointer goes when the pointer leaves the city.
+ * `comingId` is the city the pointer rests on before its card shows, so that its data can load.
  */
-function useCityCard(map: MapboxMap | null): CardState | null {
+function useCityCard(map: MapboxMap | null): { card: CardState | null; comingId: number | null } {
   const [card, setCard] = useState<CardState | null>(null);
+  const [comingId, setComingId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!map) return;
     const element = document.createElement('div');
-    let open: { cityId: number; size: number; popup: Popup } | null = null;
+    let open: { cityId: number; size: number; popup: Popup; byHover: boolean } | null = null;
+    let coming: { cityId: number; timer: number } | null = null;
     let gone = false;
 
     const offset = (size: number) => size * markerScaleAt(map.getZoom()) + cardGap;
@@ -470,42 +520,59 @@ function useCityCard(map: MapboxMap | null): CardState | null {
       open = null;
       setCard(null);
     };
-    const onContextMenu = async ({ point, originalEvent }: MapMouseEvent) => {
-      const layers = cardLayers.filter((id) => map.getLayer(id));
-      const [feature] = layers.length > 0 ? map.queryRenderedFeatures(point, { layers }) : [];
-      const properties = feature?.properties ?? {};
-      const cityId = Number(properties.cityId ?? feature?.id);
-      if (feature?.geometry.type !== 'Point' || !Number.isSafeInteger(cityId)) return close();
-      // The card takes the place of the browser's menu on a city.
-      originalEvent.preventDefault();
-      if (open?.cityId === cityId) return close();
-
-      const capital = String(properties.capital ?? 'none');
-      const tile: MapFeatureCity = {
-        name: String(properties.name ?? ''),
-        settlementType: (properties.settlementType ?? properties.type) as SettlementType,
-        capitalStatus: (capitalStatuses.includes(capital) ? capital : 'none') as CapitalStatus,
-      };
+    const stopComing = () => {
+      if (coming) window.clearTimeout(coming.timer);
+      coming = null;
+      setComingId(null);
+    };
+    const show = async (city: PointedCity, byHover: boolean) => {
       const { default: mapboxgl } = await import('mapbox-gl');
       if (gone) return;
       open?.popup.remove();
-      const size =
-        properties.radius === undefined
-          ? dotSize
-          : Number(properties.radius) + Number(properties.strokeWidth ?? 0);
       const popup = new mapboxgl.Popup({
         className: 'city-card',
         closeButton: false,
         closeOnClick: false,
         focusAfterOpen: false,
-        maxWidth: '18rem',
-        offset: offset(size),
+        maxWidth: '20rem',
+        offset: offset(city.size),
       })
-        .setLngLat(feature.geometry.coordinates.slice(0, 2) as [number, number])
+        .setLngLat(city.position)
         .setDOMContent(element)
         .addTo(map);
-      open = { cityId, size, popup };
-      setCard({ cityId, tile, element });
+      open = { cityId: city.cityId, size: city.size, popup, byHover };
+      setCard({ cityId: city.cityId, tile: city.tile, element });
+    };
+
+    const onContextMenu = ({ point, originalEvent }: MapMouseEvent) => {
+      stopComing();
+      const city = cityAt(map, point);
+      if (!city) return close();
+      // The card takes the place of the browser's menu on a city.
+      originalEvent.preventDefault();
+      if (open?.cityId === city.cityId && !open.byHover) return close();
+      void show(city, false);
+    };
+    const onMove = ({ point, originalEvent }: MapMouseEvent) => {
+      // A drag pans the map; only a pointer at rest opens a card.
+      const city = originalEvent.buttons === 0 ? cityAt(map, point) : null;
+      if (city?.cityId === coming?.cityId || (city && city.cityId === open?.cityId)) return;
+      stopComing();
+      if (open?.byHover) close();
+      if (!city) return;
+      coming = {
+        cityId: city.cityId,
+        timer: window.setTimeout(() => void show(city, true), hoverDelay),
+      };
+      setComingId(city.cityId);
+    };
+    const onLeave = () => {
+      stopComing();
+      if (open?.byHover) close();
+    };
+    const onClick = () => {
+      stopComing();
+      close();
     };
     // The markers grow with the zoom, and the card keeps its distance.
     const onZoom = () => open?.popup.setOffset(offset(open.size));
@@ -513,18 +580,25 @@ function useCityCard(map: MapboxMap | null): CardState | null {
       if (event.key === 'Escape') close();
     };
     map.on('contextmenu', onContextMenu);
+    map.on('mousemove', onMove);
+    map.on('mouseout', onLeave);
+    map.on('movestart', stopComing);
     map.on('zoom', onZoom);
-    map.on('click', close);
+    map.on('click', onClick);
     window.addEventListener('keydown', onKey);
     return () => {
       gone = true;
+      if (coming) window.clearTimeout(coming.timer);
       open?.popup.remove();
       map.off('contextmenu', onContextMenu);
+      map.off('mousemove', onMove);
+      map.off('mouseout', onLeave);
+      map.off('movestart', stopComing);
       map.off('zoom', onZoom);
-      map.off('click', close);
+      map.off('click', onClick);
       window.removeEventListener('keydown', onKey);
     };
   }, [map]);
 
-  return card;
+  return { card, comingId };
 }
