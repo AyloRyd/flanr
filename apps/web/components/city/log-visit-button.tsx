@@ -24,6 +24,8 @@ interface LogVisitButtonProps {
   lived?: boolean;
   /** For the button itself, such as its corners when it is part of a group. */
   buttonClassName?: string;
+  /** For the block of the button and its status, such as its width in a row. */
+  className?: string;
 }
 
 /**
@@ -36,6 +38,7 @@ export function LogVisitButton({
   registeredOn,
   lived = false,
   buttonClassName,
+  className,
 }: LogVisitButtonProps) {
   const t = useTranslations('city');
   const [open, setOpen] = useState(false);
@@ -52,7 +55,7 @@ export function LogVisitButton({
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className={cn('flex flex-col items-start gap-2', className)}>
       <Button
         size="lg"
         className={cn('rounded-xl', buttonClassName)}
