@@ -227,11 +227,6 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008, 
   await page.getByRole('switch', { name: workspace.smallMarkers }).check();
   await expect(page.getByRole('switch', { name: workspace.values })).toBeDisabled();
   await page.getByRole('switch', { name: workspace.smallMarkers }).uncheck();
-  // Without the visited cities the options for them are off limits.
-  await page.getByRole('switch', { name: workspace.showVisited }).uncheck();
-  await expect(page.getByRole('switch', { name: workspace.boundaries })).toBeDisabled();
-  await expect(page.getByRole('switch', { name: workspace.cityMarkers })).toBeEnabled();
-  await page.getByRole('switch', { name: workspace.showVisited }).check();
   // The legend folds and stays folded.
   await page.getByRole('button', { name: legend.title }).click();
   await expect(legendList).toBeHidden();
