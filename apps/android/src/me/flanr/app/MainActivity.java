@@ -20,6 +20,7 @@ import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -36,7 +37,9 @@ import android.widget.TextView;
  *
  * On a phone it opens the dev server's address. A local build has it built in from .env; the
  * APK of a GitHub release has none, since the repository is public, so the app asks for it once
- * and remembers it. When the address cannot be opened, the app asks again.
+ * and remembers it. When the address cannot be opened, the app asks again, with the likely
+ * cause in red at the bottom: no internet, Tailscale off on the phone, the computer asleep or
+ * offline, the dev server not running, or something else (ConnectionProblem).
  *
  * The page runs under the status and navigation bars, and gets their heights as the CSS
  * variables --android-inset-*, which the web client keeps its bars and buttons clear of. A newer
@@ -161,12 +164,31 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedError(
                     WebView view, WebResourceRequest request, WebResourceError error) {
-                // A phone that cannot reach the address gets the chance to enter another one.
-                if (request.isForMainFrame() && !isEmulator()) {
-                    // Not inside the WebView's own callback, which showSetup destroys it in.
-                    getWindow().getDecorView().post(
-                            () -> showSetup(getString(R.string.setup_failed, address)));
+                if (!request.isForMainFrame()) return;
+                failed(ConnectionProblem.ofError(
+                        MainActivity.this, address, error.getErrorCode(),
+                        String.valueOf(error.getDescription())));
+            }
+
+            // Tailscale Serve answers for the computer, with 502 when nothing listens behind it.
+            @Override
+            public void onReceivedHttpError(
+                    WebView view, WebResourceRequest request, WebResourceResponse response) {
+                if (!request.isForMainFrame()) return;
+                int status = response.getStatusCode();
+                if (status == 502 || status == 503 || status == 504) {
+                    failed(getString(R.string.problem_server_down));
                 }
+            }
+
+            /** A phone that cannot reach the address gets the chance to enter another one. */
+            private void failed(String problem) {
+                if (isEmulator()) return;
+                // Not inside the WebView's own callback, which showSetup destroys it in.
+                getWindow().getDecorView().post(() -> {
+                    // Only the first error of a page: the rest come from the same failure.
+                    if (webView != null) showSetup(problem);
+                });
             }
         });
         // The app only ever opens the dev server, so its pages can be inspected from the computer
@@ -188,7 +210,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** The one native screen: a field for the server address, with the problem above it if any. */
+    /** The one native screen: a field for the server address, with the problem in red below. */
     private void showSetup(String problem) {
         if (webView != null) {
             webView.destroy();
@@ -211,7 +233,7 @@ public class MainActivity extends Activity {
         layout.addView(title);
 
         TextView text = new TextView(this);
-        text.setText(problem != null ? problem : getString(R.string.setup_text));
+        text.setText(R.string.setup_text);
         text.setPadding(0, dp(8), 0, dp(16));
         layout.addView(text);
 
@@ -250,6 +272,17 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         openParams.topMargin = dp(16);
         layout.addView(open, openParams);
+
+        if (problem != null) {
+            TextView error = new TextView(this);
+            error.setText(problem);
+            error.setTextColor(getColor(R.color.problem));
+            error.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            error.setPadding(dp(32), dp(16), dp(32), dp(24));
+            frame.addView(error, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM));
+        }
 
         setContentView(frame);
     }
