@@ -63,17 +63,20 @@ export function PanelHero({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      {/* The actions and the community rating share the row in halves, on any screen. */}
+      <div className="grid grid-cols-2 items-center gap-2">
         {/* One segmented button: shared outer corners, each part in its own colour. The pink part
             fills its border too, so that the pale borders of the others make the block no
             higher than it. */}
-        <div className="flex items-start">
+        <div className="flex min-w-0 items-start">
           <LogVisitButton
             cityId={city.id}
             cityName={city.name}
             registeredOn={own?.registeredOn ?? null}
             lived={own?.data.lived != null}
-            buttonClassName="h-10 rounded-r-none bg-clip-border px-2"
+            // Without its icon where the half of a narrow phone leaves too little room.
+            className="@container min-w-0 flex-1 items-stretch"
+            buttonClassName="h-10 min-w-0 rounded-r-none bg-clip-border px-2 @max-[6.75rem]:px-1.5 @max-[6.75rem]:[&>svg]:hidden"
           />
           {/* A visited city can be neither planned nor in the Wishlist; the buttons stay,
               inactive (BR-004). A city moves between the two lists with one click. */}
@@ -84,7 +87,7 @@ export function PanelHero({
             listed={own?.data.planned ?? false}
             iconOnly
             unavailable={own?.data.visited ?? false}
-            buttonClassName="-ml-px size-10 rounded-none border-border/60 dark:border-input/50"
+            buttonClassName="-ml-px h-10 w-9 rounded-none border-border/60 dark:border-input/50"
           />
           <DefaultListButton
             list="wishlist"
@@ -93,12 +96,10 @@ export function PanelHero({
             listed={own?.data.wishlist ?? false}
             iconOnly
             unavailable={own?.data.visited ?? false}
-            buttonClassName="-ml-px size-10 rounded-l-none rounded-r-xl border-border/60 dark:border-input/50"
+            buttonClassName="-ml-px h-10 w-9 rounded-l-none rounded-r-xl border-border/60 dark:border-input/50"
           />
         </div>
-        <div className="ml-auto">
-          <PanelCommunityRating rating={rating} />
-        </div>
+        <PanelCommunityRating rating={rating} className="w-full" />
       </div>
     </header>
   );
