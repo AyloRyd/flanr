@@ -1,6 +1,8 @@
 package me.flanr.app;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
@@ -42,8 +44,10 @@ import android.widget.TextView;
  * offline, the dev server not running, or something else (ConnectionProblem).
  *
  * The page runs under the status and navigation bars, and gets their heights as the CSS
- * variables --android-inset-*, which the web client keeps its bars and buttons clear of. A newer
- * release on GitHub is offered on start (Updates).
+ * variables --android-inset-*, which the web client keeps its bars and buttons clear of. The
+ * keyboard does not cover it: the WebView ends where the keyboard starts. Links that the user
+ * opens to other sites go to the phone's browser; sign-in stays in the app. A newer release on
+ * GitHub is offered on start (Updates).
  */
 public class MainActivity extends Activity {
     private static final String EMULATOR_URL = "http://localhost:3000/";
@@ -89,7 +93,11 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Hands the heights of the system bars (and a display cutout) to the page, in CSS pixels. */
+    /**
+     * Hands the heights of the system bars (and a display cutout) to the page, in CSS pixels, and
+     * ends the WebView above the keyboard while it is open. The window draws under the system
+     * bars, so Android no longer resizes it for the keyboard by itself.
+     */
     private WindowInsets passInsets(View view, WindowInsets insets) {
         int top;
         int right;
@@ -98,9 +106,12 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 30) {
             android.graphics.Insets bars = insets.getInsets(
                     WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            int keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom;
+            fitAboveKeyboard(view, keyboard);
             top = bars.top;
             right = bars.right;
-            bottom = bars.bottom;
+            // The keyboard covers the navigation bar, and the page ends above both.
+            bottom = keyboard > 0 ? 0 : bars.bottom;
             left = bars.left;
         } else {
             top = insets.getSystemWindowInsetTop();
@@ -117,6 +128,19 @@ public class MainActivity extends Activity {
                 + "})(document.documentElement.style)";
         applyInsets();
         return insets;
+    }
+
+    /** Ends the view where the keyboard starts, or at the bottom of the screen without one. */
+    private static void fitAboveKeyboard(View view, int keyboard) {
+        View parent = (View) view.getParent();
+        if (parent == null) return;
+        int height = parent.getHeight() - keyboard;
+        android.view.ViewGroup.LayoutParams params = view.getLayoutParams();
+        int wanted = keyboard > 0 ? height : android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+        if (params.height != wanted) {
+            params.height = wanted;
+            view.setLayoutParams(params);
+        }
     }
 
     private void applyInsets() {
@@ -148,8 +172,20 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         // Clerk's development instance keeps its session in cookies of its own domain.
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
-        // Every link stays in the app, as in a browser tab.
+        String serverHost = Uri.parse(address).getHost();
         webView.setWebViewClient(new WebViewClient() {
+            // Links that the user opens to other sites go to the phone's browser. Flanr's own
+            // pages, redirects and the sign-in, which goes through Clerk and Google, stay here.
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if (isWeb(uri) && (!request.hasGesture() || staysInApp(uri, serverHost))) {
+                    return false;
+                }
+                openOutside(uri);
+                return true;
+            }
+
             // Every new page gets the insets as soon as it shows, and again once it has loaded.
             @Override
             public void onPageCommitVisible(WebView view, String url) {
@@ -285,6 +321,29 @@ public class MainActivity extends Activity {
         }
 
         setContentView(frame);
+    }
+
+    private static boolean isWeb(Uri uri) {
+        return "https".equals(uri.getScheme()) || "http".equals(uri.getScheme());
+    }
+
+    /** Flanr's own server, and the hosts of signing in. */
+    private static boolean staysInApp(Uri uri, String serverHost) {
+        String host = uri.getHost();
+        if (host == null) return true;
+        return host.equals(serverHost)
+                || host.endsWith(".accounts.dev")
+                || host.endsWith(".clerk.com")
+                || host.equals("accounts.google.com");
+    }
+
+    /** Opens a link in the app that handles it, the browser for a web page. */
+    private void openOutside(Uri uri) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (ActivityNotFoundException nothingOpensIt) {
+            Log.i("Flanr", "Nothing opens " + uri);
+        }
     }
 
     /** An http(s) address with a host and a trailing slash, or null. HTTPS when none is given. */
