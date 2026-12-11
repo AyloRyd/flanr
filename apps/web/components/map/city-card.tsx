@@ -142,11 +142,11 @@ function Emblem({
         onLoad={() => setState('loaded')}
         onError={() => setState('failed')}
         className={cn(
-          'max-h-full object-contain transition-opacity',
+          'object-contain transition-opacity',
           state === 'loading' && 'opacity-0',
           flag
             ? 'h-5 w-auto max-w-10 rounded-[2px] shadow-[0_0_0_1px_var(--border)]'
-            : 'max-w-full drop-shadow-sm',
+            : 'absolute inset-0 size-full drop-shadow-sm',
         )}
       />
     </span>
