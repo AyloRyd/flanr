@@ -7,7 +7,7 @@ import {
   cityDotImage,
 } from '@/components/map/marker-images';
 import { basemapId, imageryOption } from '@/lib/map/base-styles';
-import { zoomStops } from '@/lib/map/marker-scale';
+import { zoomStopAt, zoomStops } from '@/lib/map/marker-scale';
 import { hazeAround, type MarkerCollection, type UnvisitedList } from '@/lib/map/layers';
 
 /**
@@ -361,15 +361,22 @@ const capital: ExpressionSpecification = ['get', 'capital'];
 /**
  * The tiers of city names, as common map services have them, so that a large city stands out
  * from the towns around it at a glance: each tier from its least number of people has its own
- * size at each zoom of `zoomStops`, weight and colour. Capitals of countries count as the largest
+ * size at each zoom of `nameZooms`, weight and colour. Capitals of countries count as the largest
  * cities, capitals of regions at least as medium ones.
  */
 const nameTiers = [
-  { least: 0, sizes: [10, 11.5, 12.5], weight: 'Regular', muted: true },
-  { least: 100_000, sizes: [12.5, 15, 16.5], weight: 'Medium', muted: false },
-  { least: 250_000, sizes: [14, 17, 19], weight: 'Bold', muted: false },
-  { least: 1_000_000, sizes: [15.5, 18.5, 21], weight: 'Bold', muted: false },
+  { least: 0, sizes: [7.5, 8, 11.5, 12.5], weight: 'Regular', muted: true },
+  { least: 100_000, sizes: [9.5, 10.5, 15, 16.5], weight: 'Medium', muted: false },
+  { least: 250_000, sizes: [10.5, 11.5, 17, 19], weight: 'Bold', muted: false },
+  { least: 1_000_000, sizes: [11.5, 12.75, 18.5, 21], weight: 'Bold', muted: false },
 ] as const;
+
+/**
+ * The zooms of the sizes in `nameTiers`. Zoomed out to countries and continents the names are a
+ * quarter smaller than closer in, so that bold capitals do not crowd the map; from zoom 8 on they
+ * have their full size.
+ */
+const nameZooms = [2, 5, 8, 14] as const;
 
 /** The number of people a city's name is ranked by: more for capitals, as above. */
 const rankedPopulation: ExpressionSpecification = [
@@ -393,7 +400,7 @@ function byTier<T>(value: (tier: (typeof nameTiers)[number]) => T): ExpressionSp
   ] as ExpressionSpecification;
 }
 
-/** The size of a city's name at the zoom of `zoomStops[stop]`. */
+/** The size of a city's name at the zoom of `nameZooms[stop]`. */
 const labelSizeAt = (stop: number) => byTier((tier) => tier.sizes[stop] ?? tier.sizes[0]);
 
 /** The size of a city's name: larger for its tier, and growing as the map zooms in. */
@@ -401,7 +408,7 @@ const labelSize: ExpressionSpecification = [
   'interpolate',
   ['linear'],
   ['zoom'],
-  ...zoomStops.flatMap((stop, index) => [stop.zoom, labelSizeAt(index)]),
+  ...nameZooms.flatMap((zoom, index) => [zoom, labelSizeAt(index)]),
 ] as ExpressionSpecification;
 
 /** The font of Mapbox's Standard style in the weight of the tier, with one that has all scripts. */
@@ -489,10 +496,8 @@ function nameOffset(
   selectedId: number | null,
   edge: (scale: number) => ExpressionSpecification | number,
 ): ExpressionSpecification {
-  const at = (
-    { scale, ring }: (typeof zoomStops)[number],
-    index: number,
-  ): ExpressionSpecification => {
+  const at = (zoom: number, index: number): ExpressionSpecification => {
+    const { scale, ring } = zoomStopAt(zoom);
     const beyond: ExpressionSpecification = [
       'case',
       ['==', ['id'], selectedId ?? -1],
@@ -505,7 +510,7 @@ function nameOffset(
     'interpolate',
     ['linear'],
     ['zoom'],
-    ...zoomStops.flatMap((stop, index) => [stop.zoom, at(stop, index)]),
+    ...nameZooms.flatMap((zoom, index) => [zoom, at(zoom, index)]),
   ] as ExpressionSpecification;
 }
 
