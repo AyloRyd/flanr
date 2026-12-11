@@ -2,4 +2,6 @@
 <resources>
     <!-- Flanr's primary colour of the light theme, as in apps/web/app/icon.svg. -->
     <color name="ic_launcher_background">#EC3D5F</color>
+    <!-- The connection problem on the setup screen. -->
+    <color name="problem">#E5484D</color>
 </resources>

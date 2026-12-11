@@ -6,7 +6,14 @@
     <string name="setup_hint">https://…</string>
     <string name="setup_open">Open</string>
     <string name="setup_invalid">Enter an http or https address with a host.</string>
-    <string name="setup_failed">%1$s could not be opened. Check the address, and that the dev server and Tailscale are running.</string>
+    <string name="problem_offline">The phone has no internet connection. Turn on Wi-Fi or mobile data.</string>
+    <string name="problem_tailscale_off">Tailscale is not running on this phone. Turn it on in the Tailscale app.</string>
+    <string name="problem_tailnet_unknown">The address is not found in your tailnet. Check it, and that Tailscale on the phone is connected.</string>
+    <string name="problem_host_unknown">The address is not found. Check it.</string>
+    <string name="problem_asleep">The computer does not answer: it may be asleep, offline, or without Tailscale running.</string>
+    <string name="problem_server_down">The computer answers, but the dev server is not running on it. Start it with pnpm dev.</string>
+    <string name="problem_tls">The secure connection failed. Check that the address is the computer\'s HTTPS address.</string>
+    <string name="problem_other">The address could not be opened: %1$s</string>
     <string name="update_title">Flanr %1$s is available</string>
     <string name="update_text">Download the new version and install it over this one?</string>
     <string name="update_install">Update</string>
