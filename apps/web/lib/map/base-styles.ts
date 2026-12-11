@@ -37,6 +37,28 @@ export function withoutSettlementLabels(standard: StyleSpecification): StyleSpec
 }
 
 /**
+ * The Standard style with its names of countries in the bold weight of its font instead of the
+ * medium one, so that they stand above Flanr's names of cities, which go up to medium where
+ * whole countries are in view (FR-MAP-001, FR-MAP-003).
+ */
+export function withBoldCountryNames(standard: StyleSpecification): StyleSpecification {
+  return {
+    ...standard,
+    layers: standard.layers.map((layer) =>
+      layer.id === 'country-label'
+        ? ({
+            ...layer,
+            layout: {
+              ...layer.layout,
+              'text-font': [['concat', ['config', 'font'], ' Bold'], 'Arial Unicode MS Bold'],
+            },
+          } as LayerSpecification)
+        : layer,
+    ),
+  };
+}
+
+/**
  * How much thinner the main roads of the Standard style are drawn, by the zoom of the stops of
  * their width. Zoomed out to countries the roads are many and would cover the map.
  */

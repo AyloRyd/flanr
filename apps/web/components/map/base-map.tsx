@@ -16,6 +16,7 @@ import {
   satelliteLayer,
   satelliteSource,
   satelliteSourceId,
+  withBoldCountryNames,
   withCalmerLowZoom,
   withDarkerSpace,
   withImageryOption,
@@ -139,7 +140,9 @@ export function BaseMap({
       const mapboxgl = module.default;
       const darker = standard && withImageryOption(withCalmerLowZoom(withDarkerSpace(standard)));
       const basemap =
-        darker && created.current.ownCityNames ? withoutSettlementLabels(darker) : darker;
+        darker && created.current.ownCityNames
+          ? withBoldCountryNames(withoutSettlementLabels(darker))
+          : darker;
       const { initialView: view, cooperativeGestures: cooperative, attribution } = created.current;
       const viewOptions: Partial<MapOptions> =
         'bounds' in view

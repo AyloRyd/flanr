@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   basemapConfig,
   imageryOption,
+  withBoldCountryNames,
   withCalmerLowZoom,
   withDarkerSpace,
   withImageryOption,
@@ -128,5 +129,33 @@ describe('the Standard style over satellite imagery (FR-MAP-001)', () => {
 
     expect(basemapConfig('satellite', look)[imageryOption]).toBe(true);
     expect(basemapConfig('standard', look)[imageryOption]).toBe(false);
+  });
+});
+
+describe('names of countries (FR-MAP-001, FR-MAP-003)', () => {
+  it('draws them in the bold weight of the font and leaves other names alone', () => {
+    const symbol = (id: string) =>
+      ({
+        id,
+        type: 'symbol',
+        source: 'composite',
+        layout: { 'text-font': ['DIN Pro Medium'], 'text-size': 12 },
+      }) as never;
+    const standard: StyleSpecification = {
+      version: 8,
+      sources: {},
+      layers: [symbol('country-label'), symbol('state-label')],
+    };
+
+    const [country, state] = withBoldCountryNames(standard).layers as {
+      layout: Record<string, unknown>;
+    }[];
+
+    expect(country?.layout['text-font']).toEqual([
+      ['concat', ['config', 'font'], ' Bold'],
+      'Arial Unicode MS Bold',
+    ]);
+    expect(country?.layout['text-size']).toBe(12);
+    expect(state?.layout['text-font']).toEqual(['DIN Pro Medium']);
   });
 });

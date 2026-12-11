@@ -365,10 +365,28 @@ const capital: ExpressionSpecification = ['get', 'capital'];
  * cities, capitals of regions at least as medium ones.
  */
 const nameTiers = [
-  { least: 0, sizes: [7.5, 8, 11.5, 12.5], weight: 'Regular', muted: true },
-  { least: 100_000, sizes: [9.5, 10.5, 15, 16.5], weight: 'Medium', muted: false },
-  { least: 250_000, sizes: [10.5, 11.5, 17, 19], weight: 'Bold', muted: false },
-  { least: 1_000_000, sizes: [11.5, 12.75, 18.5, 21], weight: 'Bold', muted: false },
+  { least: 0, sizes: [7.5, 8, 11.5, 12.5], weight: 'Regular', farWeight: 'Regular', muted: true },
+  {
+    least: 100_000,
+    sizes: [9.5, 10.5, 15, 16.5],
+    weight: 'Medium',
+    farWeight: 'Medium',
+    muted: false,
+  },
+  {
+    least: 250_000,
+    sizes: [10.5, 11.5, 17, 19],
+    weight: 'Bold',
+    farWeight: 'Medium',
+    muted: false,
+  },
+  {
+    least: 1_000_000,
+    sizes: [11.5, 12.75, 18.5, 21],
+    weight: 'Bold',
+    farWeight: 'Medium',
+    muted: false,
+  },
 ] as const;
 
 /**
@@ -411,11 +429,25 @@ const labelSize: ExpressionSpecification = [
   ...nameZooms.flatMap((zoom, index) => [zoom, labelSizeAt(index)]),
 ] as ExpressionSpecification;
 
-/** The font of Mapbox's Standard style in the weight of the tier, with one that has all scripts. */
-const labelFont = byTier((tier) => [
+/** The font of Mapbox's Standard style in a weight, with one that has all scripts. */
+const fontOf = (weight: string) => [
   'literal',
-  [`DIN Pro ${tier.weight}`, `Arial Unicode MS ${tier.weight === 'Bold' ? 'Bold' : 'Regular'}`],
-]);
+  [`DIN Pro ${weight}`, `Arial Unicode MS ${weight === 'Bold' ? 'Bold' : 'Regular'}`],
+];
+
+/**
+ * The font of a city's name in the weight of its tier. Where whole countries are in view, before
+ * `boldNamesZoom`, no city is bolder than medium, so that the bold names of the countries stand
+ * above them.
+ */
+const boldNamesZoom = 8;
+const labelFont: ExpressionSpecification = [
+  'step',
+  ['zoom'],
+  byTier((tier) => fontOf(tier.farWeight)),
+  boldNamesZoom,
+  byTier((tier) => fontOf(tier.weight)),
+];
 
 /**
  * Which cities have a name at a zoom: zoomed out only capitals of countries and large cities,
