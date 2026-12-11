@@ -2,9 +2,11 @@
 
 import type { CapitalStatus, SettlementType } from '@flanr/shared';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { CapitalBadge } from '@/components/city/capital-badge';
 import { useCapitalLabel } from '@/components/city/use-capital-label';
 import type { CityEmblemImages } from '@/lib/map-actions';
+import { cn } from '@/lib/utils';
 
 /** Where a city lies: its country and first-level region. */
 export interface CardPlace {
@@ -50,14 +52,12 @@ export function CityCard({ city }: { city: CardCity }) {
       className="city-card-body relative flex items-center gap-3 rounded-xl border bg-background px-3 py-2 font-sans text-foreground shadow-md"
     >
       <span aria-hidden className="city-card-tail" />
-      {emblems?.coatOfArms && (
-        // A plain img: Wikimedia already serves a picture of the right size.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={emblems.coatOfArms}
-          alt={tEmblems('coatOfArms')}
-          className="h-12 w-10 shrink-0 object-contain drop-shadow-sm"
-        />
+      {emblems === undefined ? (
+        <Skeleton className={coatOfArmsBox} />
+      ) : (
+        emblems?.coatOfArms && (
+          <Emblem src={emblems.coatOfArms} alt={tEmblems('coatOfArms')} box={coatOfArmsBox} />
+        )
       )}
       <div className="flex min-w-0 flex-col items-start gap-0.5">
         <p className="text-xs font-medium text-muted-foreground">
@@ -65,13 +65,10 @@ export function CityCard({ city }: { city: CardCity }) {
         </p>
         <p className="flex items-center gap-2 text-base font-semibold">
           {city.name}
-          {emblems?.flag && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={emblems.flag}
-              alt={tEmblems('flag')}
-              className="h-4 w-auto max-w-8 shrink-0 rounded-[2px] object-contain shadow-[0_0_0_1px_var(--border)]"
-            />
+          {emblems === undefined ? (
+            <Skeleton className={flagBox} />
+          ) : (
+            emblems?.flag && <Emblem src={emblems.flag} alt={tEmblems('flag')} box={flagBox} flag />
           )}
         </p>
         {capital && city.capitalStatus !== 'none' && (
@@ -79,5 +76,61 @@ export function CityCard({ city }: { city: CardCity }) {
         )}
       </div>
     </div>
+  );
+}
+
+/** The boxes of the pictures, which their skeletons fill while they load. */
+const coatOfArmsBox = 'h-12 w-10';
+const flagBox = 'h-4 w-6';
+
+/** A grey block that pulses in place of a picture that is still loading. */
+function Skeleton({ className }: { className: string }) {
+  return (
+    <span aria-hidden className={cn('shrink-0 animate-pulse rounded-[3px] bg-muted', className)} />
+  );
+}
+
+/**
+ * The coat of arms or the flag, with a skeleton in its place until the picture has loaded. A
+ * picture that cannot be loaded leaves no gap.
+ */
+function Emblem({
+  src,
+  alt,
+  box,
+  flag = false,
+}: {
+  src: string;
+  alt: string;
+  box: string;
+  flag?: boolean;
+}) {
+  const [state, setState] = useState<'loading' | 'loaded' | 'failed'>('loading');
+  if (state === 'failed') return null;
+
+  return (
+    <span
+      className={cn(
+        'relative grid shrink-0 place-items-center',
+        !flag || state === 'loading' ? box : 'h-4',
+      )}
+    >
+      {state === 'loading' && <Skeleton className="absolute inset-0" />}
+      {/* A plain img: Wikimedia already serves a picture of the right size. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        onLoad={() => setState('loaded')}
+        onError={() => setState('failed')}
+        className={cn(
+          'max-h-full object-contain transition-opacity',
+          state === 'loading' && 'opacity-0',
+          flag
+            ? 'h-4 w-auto max-w-8 rounded-[2px] shadow-[0_0_0_1px_var(--border)]'
+            : 'max-w-full drop-shadow-sm',
+        )}
+      />
+    </span>
   );
 }
