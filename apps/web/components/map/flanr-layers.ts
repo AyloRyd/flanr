@@ -591,7 +591,11 @@ function byLight(light: string, dark: string): ExpressionSpecification {
 const nameColors = {
   'text-color': ['case', selected, byLight('#b45309', '#fbbf24'), byLight('#1f2937', '#e5e7eb')],
   'text-halo-color': byLight('#ffffff', '#111827'),
-} satisfies Record<string, ExpressionSpecification>;
+  // Out of the base map's colour theme: Mapbox recolours a layer for a faded or monochrome map a
+  // moment after the map, and the names have colours of their own for its light already.
+  'text-color-use-theme': 'none',
+  'text-halo-color-use-theme': 'none',
+} satisfies Record<string, ExpressionSpecification | string>;
 
 /** The name of a city from the tiles, left out where its marker has the name beside it. */
 function labelText(marked: number[]): ExpressionSpecification {
