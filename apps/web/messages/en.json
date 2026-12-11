@@ -414,10 +414,12 @@
   "lists": {
     "new": "New list",
     "newTitle": "A new list",
+    "newDescription": "A list of cities to keep, share or plan with, such as a trip or a theme.",
     "create": "Create list",
     "form": {
       "title": "Title",
       "description": "Description (optional)",
+      "descriptionHint": "What the list is about",
       "visibility": "Who can see the list",
       "public": "Public",
       "publicNote": "Everyone can see and find it, also when your profile is private.",

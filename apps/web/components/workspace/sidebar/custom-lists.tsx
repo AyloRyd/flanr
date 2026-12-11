@@ -6,7 +6,13 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { ListDetailsForm } from '@/components/lists/list-details-form';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { createList, loadListCities, loadMyLists } from '@/lib/list-actions';
 
 /** What a request of the panel has brought so far. */
@@ -138,9 +144,10 @@ export function NewListButton({ onCreated }: { onCreated: () => void }) {
         {t('new')}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent aria-describedby={undefined}>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t('newTitle')}</DialogTitle>
+            <DialogDescription>{t('newDescription')}</DialogDescription>
           </DialogHeader>
           <ListDetailsForm
             initial={{ title: '', description: null, visibility: 'public' }}

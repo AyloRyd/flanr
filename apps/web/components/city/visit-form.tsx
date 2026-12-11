@@ -12,7 +12,8 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState, useTransition, type FormEvent } from 'react';
 import type { VisitProblem } from '@/app/(site)/cities/[cityId]/actions';
 import { logVisit, updateVisit } from '@/lib/fresh-actions';
-import { MonthGrid, PrecisionTabs, YearStepper } from '@/components/city/visit-date-fields';
+import { MonthGrid, YearStepper } from '@/components/city/visit-date-fields';
+import { SegmentedChoice } from '@/components/ui/segmented-choice';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -122,7 +123,7 @@ export function VisitForm({ cityId, registeredOn, visit, onSaved, onCancel }: Vi
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <PrecisionTabs
+      <SegmentedChoice
         label={t('precision')}
         options={offered}
         value={precision}

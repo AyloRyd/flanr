@@ -14,40 +14,6 @@ interface FieldProps {
   'aria-describedby': string;
 }
 
-/** A choice of one option among a few, drawn as buttons side by side but read as radio buttons. */
-export function PrecisionTabs<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-  optionLabel,
-}: {
-  label: string;
-  options: readonly T[];
-  value: T;
-  onChange: (value: T) => void;
-  optionLabel: (option: T) => string;
-}) {
-  return (
-    <RadioGroupPrimitive.Root
-      aria-label={label}
-      value={value}
-      onValueChange={(next) => onChange(next as T)}
-      className="grid auto-cols-fr grid-flow-col rounded-lg bg-muted p-1 text-sm font-medium"
-    >
-      {options.map((option) => (
-        <RadioGroupPrimitive.Item
-          key={option}
-          value={option}
-          className="rounded-md px-2 py-1.5 whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-sm"
-        >
-          {optionLabel(option)}
-        </RadioGroupPrimitive.Item>
-      ))}
-    </RadioGroupPrimitive.Root>
-  );
-}
-
 /** A year typed in, or stepped one year back or forward, never past the current year. */
 export function YearStepper({
   value,
