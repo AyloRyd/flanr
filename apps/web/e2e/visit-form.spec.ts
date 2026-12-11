@@ -62,8 +62,8 @@ test.describe('signed in', () => {
     page,
   }) => {
     const dialog = await openForm(page, 'month');
-    await dialog.getByRole('combobox', { name: form.month }).selectOption({ label: 'May' });
     await dialog.getByRole('spinbutton', { name: form.year }).fill('2024');
+    await dialog.getByRole('radio', { name: 'May', exact: true }).check();
     await dialog.getByRole('button', { name: form.save }).click();
 
     await expect(page.getByRole('status')).toHaveText(en.city.visitSaved);

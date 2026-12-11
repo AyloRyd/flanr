@@ -200,8 +200,9 @@
       },
       "date": "Date",
       "month": "Month",
-      "chooseMonth": "Choose a month",
       "year": "Year",
+      "previousYear": "Previous year",
+      "nextYear": "Next year",
       "beforeRegistration": "This visit was before I joined Flanr on {date}",
       "undatedNote": "Visits after you joined need a date, so that they count in your trip statistics.",
       "helpTitle": "What counts as a visit?",
@@ -413,10 +414,12 @@
   "lists": {
     "new": "New list",
     "newTitle": "A new list",
+    "newDescription": "A list of cities to keep, share or plan with, such as a trip or a theme.",
     "create": "Create list",
     "form": {
       "title": "Title",
       "description": "Description (optional)",
+      "descriptionHint": "What the list is about",
       "visibility": "Who can see the list",
       "public": "Public",
       "publicNote": "Everyone can see and find it, also when your profile is private.",

@@ -71,10 +71,8 @@ test('the date of a visit is changed (FR-VIS-006)', async ({ page }) => {
     '2023-06-10',
   );
   await dialog.getByRole('radio', { name: en.city.visitForm.precisionOption.month }).check();
-  await dialog
-    .getByRole('combobox', { name: en.city.visitForm.month })
-    .selectOption({ label: 'January' });
   await dialog.getByRole('spinbutton', { name: en.city.visitForm.year }).fill('2022');
+  await dialog.getByRole('radio', { name: 'January', exact: true }).check();
   await dialog.getByRole('button', { name: en.city.visitForm.save }).click();
 
   await expect(ownData(page).getByRole('status')).toHaveText(own.status.visitChanged);

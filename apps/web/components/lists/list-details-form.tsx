@@ -1,12 +1,16 @@
 'use client';
 
 import { maxListDescriptionLength, maxListTitleLength, type Visibility } from '@flanr/shared';
+import { Globe, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { SegmentedChoice } from '@/components/ui/segmented-choice';
+
+const visibilities = ['public', 'private'] as const satisfies readonly Visibility[];
+const visibilityIcons = { public: Globe, private: Lock };
 
 export interface ListDetails {
   title: string;
@@ -54,6 +58,8 @@ export function ListDetailsForm({
     });
   }
 
+  const invalidTitle = problem === 'title_required';
+
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
@@ -62,51 +68,61 @@ export function ListDetailsForm({
           id={`${id}-title`}
           value={title}
           maxLength={maxListTitleLength}
-          onChange={(event) => setTitle(event.target.value)}
-          aria-invalid={problem === 'title_required' || undefined}
+          onChange={(event) => {
+            setTitle(event.target.value);
+            if (invalidTitle) setProblem(null);
+          }}
+          aria-invalid={invalidTitle || undefined}
           aria-describedby={`${id}-problem`}
+          className="h-9"
         />
       </div>
+
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`${id}-description`}>{t('description')}</Label>
+        <div className="flex items-baseline justify-between gap-2">
+          <Label htmlFor={`${id}-description`}>{t('description')}</Label>
+          {/* How much room is left, once the description gets near its limit. */}
+          {description.length > maxListDescriptionLength * 0.8 && (
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {description.length}/{maxListDescriptionLength}
+            </span>
+          )}
+        </div>
         <textarea
           id={`${id}-description`}
           value={description}
           maxLength={maxListDescriptionLength}
           rows={3}
+          placeholder={t('descriptionHint')}
           onChange={(event) => setDescription(event.target.value)}
-          className="rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
+          className="min-h-20 resize-y rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
         />
       </div>
-      <RadioGroup
-        aria-label={t('visibility')}
-        value={visibility}
-        onValueChange={(value) => setVisibility(value as Visibility)}
-      >
-        <Label className="flex items-start gap-2 font-normal">
-          <RadioGroupItem value="public" className="mt-0.5" />
-          <span>
-            {t('public')}
-            <span className="block text-sm text-muted-foreground">{t('publicNote')}</span>
-          </span>
-        </Label>
-        <Label className="flex items-start gap-2 font-normal">
-          <RadioGroupItem value="private" className="mt-0.5" />
-          <span>
-            {t('private')}
-            <span className="block text-sm text-muted-foreground">{t('privateNote')}</span>
-          </span>
-        </Label>
-      </RadioGroup>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium">{t('visibility')}</span>
+        <SegmentedChoice
+          label={t('visibility')}
+          options={visibilities}
+          value={visibility}
+          onChange={setVisibility}
+          optionLabel={(option) => t(option)}
+          optionIcon={(option) => visibilityIcons[option]}
+        />
+        <p className="text-sm text-muted-foreground">
+          {t(visibility === 'public' ? 'publicNote' : 'privateNote')}
+        </p>
+      </div>
 
       <p id={`${id}-problem`} role="alert" className="text-sm text-destructive empty:hidden">
         {problem && t(`problem.${problem}`)}
       </p>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" onClick={onCancel}>
+
+      <div className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
+        <Button type="button" variant="outline" size="lg" onClick={onCancel}>
           {t('cancel')}
         </Button>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending}>
           {submitLabel}
         </Button>
       </div>

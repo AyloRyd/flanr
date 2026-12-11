@@ -175,7 +175,7 @@ export function OwnVisits({ cityId, data, visits, registeredOn }: OwnVisitsProps
       </p>
 
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t('ownVisits.editTitle')}</DialogTitle>
             <DialogDescription>{t('visitForm.description')}</DialogDescription>
