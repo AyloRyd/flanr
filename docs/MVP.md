@@ -180,7 +180,7 @@ The pages removed on 2026-12-08 come back one at a time, built for the map-first
 - [ ] Search page for cities and lists (FR-SRCH-003…004). The search bar on the map finds cities; the full search needs rework.
 - [ ] Onboarding of past visits (FR-VIS-007).
 - [ ] Countries and regions (FR-STAT-002). What the screen shows: OI-031.
-- [ ] Statistics: the summary and the trip calendar (FR-STAT-001, FR-STAT-003…004), see Phase 9. Where they are shown: OI-025.
+- [ ] Statistics tab of the profile for a chosen period: summary, trip calendar, countries with regions, most visited cities, visits by month (FR-STAT-001…004, FR-STAT-007). See Phase 9.
 
 **Done when:** every screen of §6.1 is in the web client, and the key flows are covered by Playwright.
 
@@ -188,6 +188,7 @@ The pages removed on 2026-12-08 come back one at a time, built for the map-first
 
 ## Phase 9 — Statistics
 
+- [ ] Period to choose for all statistics (FR-STAT-007).
 - [ ] Summary: cities, countries, visits (FR-STAT-001).
 - [ ] Statistics by country and first-level region (FR-STAT-002).
 - [ ] Trip calendar from dated visits, with the coverage note (FR-STAT-003…004). Moved to Phase 8b.

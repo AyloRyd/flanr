@@ -5263,6 +5263,266 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The statistics of the signed-in user for a period (FR-STAT-001…003, FR-STAT-007)
+         * @description The period runs from `from` to `to`, both days included. Without `from` it starts at the beginning, without `to` it ends today; without both it is all time, the only period that counts lived-in cities. A visit counts only if its whole date lies in the period (FR-STAT-007).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The statistics */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            period: {
+                                from: string | null;
+                                to: string;
+                                allTime: boolean;
+                            };
+                            summary: {
+                                cities: number;
+                                countries: number;
+                                visits: number;
+                                travelDays: number;
+                                livedInCities: number | null;
+                            };
+                            countries: {
+                                code: string;
+                                name: string;
+                                cities: number;
+                                visits: number;
+                                regions: {
+                                    name: string | null;
+                                    cities: number;
+                                    visits: number;
+                                }[];
+                            }[];
+                            cities: {
+                                id: number;
+                                name: string;
+                                countryCode: string;
+                                region: string | null;
+                                visits: number;
+                                livedIn: boolean;
+                            }[];
+                            calendar: {
+                                from: string | null;
+                                to: string;
+                                days: {
+                                    date: string;
+                                    cityIds: number[];
+                                }[];
+                                visitsBefore: number;
+                            };
+                            notCounted: number;
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description No valid session token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/{username}/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The statistics of a user with a public profile for a period (FR-STAT-001…003, FR-STAT-007)
+         * @description The period runs from `from` to `to`, both days included. Without `from` it starts at the beginning, without `to` it ends today; without both it is all time, the only period that counts lived-in cities. A visit counts only if its whole date lies in the period (FR-STAT-007). The statistics follow from the visits, so a private profile does not show them (FR-PRIV-001).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path: {
+                    username: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The statistics */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            period: {
+                                from: string | null;
+                                to: string;
+                                allTime: boolean;
+                            };
+                            summary: {
+                                cities: number;
+                                countries: number;
+                                visits: number;
+                                travelDays: number;
+                                livedInCities: number | null;
+                            };
+                            countries: {
+                                code: string;
+                                name: string;
+                                cities: number;
+                                visits: number;
+                                regions: {
+                                    name: string | null;
+                                    cities: number;
+                                    visits: number;
+                                }[];
+                            }[];
+                            cities: {
+                                id: number;
+                                name: string;
+                                countryCode: string;
+                                region: string | null;
+                                visits: number;
+                                livedIn: boolean;
+                            }[];
+                            calendar: {
+                                from: string | null;
+                                to: string;
+                                days: {
+                                    date: string;
+                                    cityIds: number[];
+                                }[];
+                                visitsBefore: number;
+                            };
+                            notCounted: number;
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description The profile is private (FR-PRIV-001) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description No user has this username */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
