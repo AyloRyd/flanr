@@ -7,16 +7,16 @@ import {
   type Visit,
   type VisitDatePrecision,
 } from '@flanr/shared';
+import { CircleHelp } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState, useTransition, type FormEvent } from 'react';
 import type { VisitProblem } from '@/app/(site)/cities/[cityId]/actions';
 import { logVisit, updateVisit } from '@/lib/fresh-actions';
+import { MonthGrid, PrecisionTabs, YearStepper } from '@/components/city/visit-date-fields';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { formatVisitDateForDisplay, localToday } from '@/lib/visit-date';
 
 /** The date precisions of BR-003, and "no date" for a visit before the registration (BR-002). */
@@ -24,9 +24,12 @@ type Precision = VisitDatePrecision | 'none';
 
 const precisions: Precision[] = ['day', 'month', 'year', 'none'];
 
-/** The fields of the form, filled from a dated visit that is edited, or empty. */
-function initialFields(visit: Visit | undefined) {
-  const empty = { precision: 'day' as Precision, day: '', month: '', year: '' };
+/**
+ * The fields of the form, filled from a dated visit that is edited, or empty but for the current
+ * year, which is where the year picker starts.
+ */
+function initialFields(visit: Visit | undefined, currentYear: string) {
+  const empty = { precision: 'day' as Precision, day: '', month: '', year: currentYear };
   if (!visit?.date) return empty;
   const date = visit.date;
   switch (visit.datePrecision) {
@@ -43,8 +46,6 @@ function initialFields(visit: Visit | undefined) {
       return { ...empty, precision: 'year' as const, year: date };
   }
 }
-
-const months = Array.from({ length: 12 }, (_, index) => index + 1);
 
 /** A problem the form finds itself, or one of the date rules the API checks too. */
 type FormProblem = VisitProblem | 'incomplete';
@@ -68,7 +69,10 @@ export function VisitForm({ cityId, registeredOn, visit, onSaved, onCancel }: Vi
   const t = useTranslations('city.visitForm');
   const format = useFormatter();
   const id = useId();
-  const [initial] = useState(() => initialFields(visit));
+  const today = localToday();
+  const currentYear = Number(today.slice(0, 4));
+  const currentMonth = Number(today.slice(5, 7));
+  const [initial] = useState(() => initialFields(visit, String(currentYear)));
   const [precision, setPrecision] = useState<Precision>(initial.precision);
   const [day, setDay] = useState(initial.day);
   const [month, setMonth] = useState(initial.month);
@@ -79,10 +83,7 @@ export function VisitForm({ cityId, registeredOn, visit, onSaved, onCancel }: Vi
 
   // A visit after the registration cannot lose its date (FR-VIS-004), so "no date" is not offered.
   const offered = visit && !visit.beforeRegistration ? precisions.slice(0, 3) : precisions;
-  const today = localToday();
   const registrationDate = formatVisitDateForDisplay(format, registeredOn);
-  const monthName = (value: number) =>
-    format.dateTime(new Date(Date.UTC(2000, value - 1, 1)), { month: 'long', timeZone: 'UTC' });
 
   /** The visit as the API takes it, or the problem that keeps it from being saved. */
   function readVisit():
@@ -121,27 +122,16 @@ export function VisitForm({ cityId, registeredOn, visit, onSaved, onCancel }: Vi
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3">
-        <p id={`${id}-precision`} className="text-sm font-medium">
-          {t('precision')}
-        </p>
-        <RadioGroup
-          aria-labelledby={`${id}-precision`}
-          value={precision}
-          onValueChange={(value) => {
-            setPrecision(value as Precision);
-            setProblem(null);
-          }}
-          className="flex flex-wrap gap-x-5 gap-y-3"
-        >
-          {offered.map((value) => (
-            <Label key={value} className="flex items-center gap-2 font-normal whitespace-nowrap">
-              <RadioGroupItem value={value} />
-              {t(`precisionOption.${value}`)}
-            </Label>
-          ))}
-        </RadioGroup>
-      </div>
+      <PrecisionTabs
+        label={t('precision')}
+        options={offered}
+        value={precision}
+        onChange={(value) => {
+          setPrecision(value);
+          setProblem(null);
+        }}
+        optionLabel={(value) => t(`precisionOption.${value}`)}
+      />
 
       {precision === 'day' && (
         <div className="flex flex-col gap-2">
@@ -152,49 +142,34 @@ export function VisitForm({ cityId, registeredOn, visit, onSaved, onCancel }: Vi
             max={today}
             value={day}
             onChange={(event) => setDay(event.target.value)}
+            className="h-9"
             {...fieldProps}
           />
         </div>
       )}
 
       {(precision === 'month' || precision === 'year') && (
-        <div className="flex gap-3">
+        <div className="flex flex-col gap-4">
+          <YearStepper
+            value={year}
+            onChange={setYear}
+            maxYear={currentYear}
+            fieldProps={fieldProps}
+          />
           {precision === 'month' && (
-            <div className="flex flex-1 flex-col gap-2">
-              <Label htmlFor={`${id}-month`}>{t('month')}</Label>
-              <NativeSelect
-                id={`${id}-month`}
-                value={month}
-                onChange={(event) => setMonth(event.target.value)}
-                {...fieldProps}
-              >
-                <option value="">{t('chooseMonth')}</option>
-                {months.map((value) => (
-                  <option key={value} value={value}>
-                    {monthName(value)}
-                  </option>
-                ))}
-              </NativeSelect>
-            </div>
-          )}
-          <div className="flex w-28 flex-col gap-2">
-            <Label htmlFor={`${id}-year`}>{t('year')}</Label>
-            <Input
-              id={`${id}-year`}
-              type="number"
-              inputMode="numeric"
-              max={today.slice(0, 4)}
-              value={year}
-              onChange={(event) => setYear(event.target.value)}
-              {...fieldProps}
+            <MonthGrid
+              value={month}
+              onChange={setMonth}
+              lastMonth={Number(year) === currentYear ? currentMonth : 12}
+              fieldProps={fieldProps}
             />
-          </div>
+          )}
         </div>
       )}
 
       {precision === 'none' && (
-        <div className="flex flex-col gap-2">
-          <Label className="flex items-start gap-2 font-normal leading-snug">
+        <div className="flex flex-col gap-2 rounded-lg border bg-muted/50 p-3">
+          <Label className="flex items-start gap-2.5 leading-snug">
             <Checkbox
               checked={beforeRegistration}
               onCheckedChange={(checked) => setBeforeRegistration(checked === true)}
@@ -203,24 +178,27 @@ export function VisitForm({ cityId, registeredOn, visit, onSaved, onCancel }: Vi
             />
             {t('beforeRegistration', { date: registrationDate })}
           </Label>
-          <p className="text-sm text-muted-foreground">{t('undatedNote')}</p>
+          <p className="pl-6.5 text-sm text-muted-foreground">{t('undatedNote')}</p>
         </div>
       )}
-
-      <details className="rounded-lg bg-muted px-3 py-2 text-sm">
-        <summary className="cursor-pointer font-medium">{t('helpTitle')}</summary>
-        <p className="mt-2 text-muted-foreground">{t('helpText')}</p>
-      </details>
 
       <p id={problemId} role="alert" className="text-sm text-destructive empty:hidden">
         {problem && t(`problem.${problem}`)}
       </p>
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" onClick={onCancel}>
+      <details className="group text-sm">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <CircleHelp aria-hidden className="size-4" />
+          {t('helpTitle')}
+        </summary>
+        <p className="mt-2 leading-relaxed text-muted-foreground">{t('helpText')}</p>
+      </details>
+
+      <div className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
+        <Button type="button" variant="outline" size="lg" onClick={onCancel}>
           {t('cancel')}
         </Button>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending}>
           {t('save')}
         </Button>
       </div>
