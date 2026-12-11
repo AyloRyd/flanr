@@ -40,17 +40,16 @@ async function signInWithCities(page: Page, user: ClerkTestUser): Promise<Curren
 
 const cityPanel = (page: Page, city: string) =>
   page.getByRole('complementary', { name: workspace.panel.label.replace('{city}', city) });
-/** The navigation: the left panel, or on a phone the account screen (§6.1). */
-const leftPanel = (page: Page) =>
-  isNarrow(page)
-    ? page.getByRole('region', { name: workspace.account.label })
-    : page.getByRole('complementary', { name: workspace.leftPanel });
+/** The navigation of wide screens; phones have the bottom bar instead (§6.1). */
+const leftPanel = (page: Page) => page.getByRole('complementary', { name: workspace.leftPanel });
 
 async function openNavigation(page: Page) {
   if (await leftPanel(page).isVisible()) return;
-  const button = isNarrow(page) ? workspace.account.open : workspace.toggleLeftPanel;
-  await page.getByRole('button', { name: button }).click();
+  await page.getByRole('button', { name: workspace.toggleLeftPanel }).click();
 }
+
+/** A tab of the phone's bottom bar. */
+const phoneTab = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 /** The navigation itself, from wherever the panel is. */
 async function openNavHome(page: Page) {
@@ -73,10 +72,17 @@ async function openNavList(page: Page, name: string) {
 
 test('a guest opens the map and a city (FR-MAP-008, FR-MAP-004)', async ({ page }) => {
   await page.goto('/map');
-  // No personal data for a guest: the left panel offers to sign in.
-  await openNavigation(page);
-  await expect(leftPanel(page)).toContainText(workspace.guest);
   await expect(page.getByRole('radio', { name: en.map.mode.visits })).toHaveCount(0);
+  if (isNarrow(page)) {
+    // No personal data for a guest: the Saved tab sends them to sign in (FR-AUTH-002, §6.1).
+    await clerk.loaded({ page });
+    await phoneTab(page, workspace.tabs.saved).click();
+    await expectSignInForm(page);
+  } else {
+    // No personal data for a guest: the left panel offers to sign in.
+    await openNavigation(page);
+    await expect(leftPanel(page)).toContainText(workspace.guest);
+  }
 
   // A city panel by its URL, as a click on the city's name opens it.
   await page.goto(`/map/cities/${cologne}`);
@@ -242,6 +248,15 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008, 
   await expect(page.getByRole('radio', { name: en.map.mode.population })).toBeChecked();
   await expect(page.getByRole('switch', { name: workspace.values })).toBeChecked();
   await page.keyboard.press('Escape');
+
+  // Phones show their Saved and Profile tabs as empty screens for now (§6.1).
+  if (isNarrow(page)) {
+    await phoneTab(page, workspace.tabs.saved).click();
+    await expect(page.getByRole('region', { name: workspace.tabs.saved })).toBeVisible();
+    await phoneTab(page, workspace.tabs.map).click();
+    await expect(page.getByRole('region', { name: workspace.tabs.saved })).toBeHidden();
+    return;
+  }
 
   // The Visited list opens a city's panel.
   await openNavList(page, workspace.nav.visited);

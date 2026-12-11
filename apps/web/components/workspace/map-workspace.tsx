@@ -13,12 +13,13 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { AccountButton, AccountScreen } from '@/components/workspace/account-screen';
 import { NorthButton } from '@/components/map/north-button';
 import { ZoomButtons } from '@/components/map/zoom-buttons';
 import { Button } from '@/components/ui/button';
 import { CityControls, MapLookControls } from '@/components/workspace/map-controls';
 import { MapSearch } from '@/components/workspace/map-search';
+import { PhoneScreen, PhoneTabBar, type PhoneTab } from '@/components/workspace/phone-tabs';
+import { useSignIn } from '@/components/use-sign-in';
 import { Sidebar } from '@/components/workspace/sidebar/sidebar';
 import type { MapList } from '@/components/workspace/sidebar/sidebar-nav';
 import {
@@ -76,28 +77,30 @@ function useMapPrefs(): [MapPrefs, (change: Partial<MapPrefs>) => void] {
 }
 
 /**
- * The account screen of phones. It opens as a step in the browser's history, so that going back
- * closes it, as on common map services.
+ * The tab of the phone's bottom bar. The Saved and account screens open as a step in the
+ * browser's history, so that going back closes them, as on common map services; switching
+ * between them takes no further step.
  */
-function useAccountScreen() {
-  const [open, setOpen] = useState(false);
+function usePhoneTab() {
+  const [tab, setTab] = useState<PhoneTab>('map');
 
   useEffect(() => {
-    if (!open) return;
-    const onBack = () => setOpen(false);
+    if (tab === 'map') return;
+    const onBack = () => setTab('map');
     window.addEventListener('popstate', onBack);
     return () => window.removeEventListener('popstate', onBack);
-  }, [open]);
+  }, [tab]);
 
   return {
-    open,
-    show: () => {
+    tab,
+    show: (next: PhoneTab) => {
+      if (next === tab) return;
+      // Back to the map is the step back that the screen opened with.
+      if (next === 'map') return window.history.back();
       // The same address and router state: only a step to go back from.
-      window.history.pushState(window.history.state, '');
-      setOpen(true);
+      if (tab === 'map') window.history.pushState(window.history.state, '');
+      setTab(next);
     },
-    /** Closes it for a page that takes its place in the history. */
-    leave: () => setOpen(false),
   };
 }
 
@@ -145,7 +148,10 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
     [selection, select, changePrefs],
   );
 
-  const account = useAccountScreen();
+  const phone = usePhoneTab();
+  const signIn = useSignIn();
+  // A guest has nothing saved and no account: those tabs send them to sign in (FR-AUTH-002).
+  const showTab = (tab: PhoneTab) => (data || tab === 'map' ? phone.show(tab) : signIn());
 
   const openCity = (city: MapCity) => {
     select({
@@ -154,13 +160,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
       settlementType: city.settlementType,
       bounds: null,
     });
-    // From the account screen of a phone the city takes the screen's place in the history.
-    if (account.open) {
-      account.leave();
-      router.replace(`/map/cities/${city.cityId}`);
-    } else {
-      router.push(`/map/cities/${city.cityId}`);
-    }
+    router.push(`/map/cities/${city.cityId}`);
   };
 
   // A found city, or one of a custom list, has no position; the map moves once its panel has
@@ -175,10 +175,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
     onMap: { visited: prefs.visited, planned: prefs.planned, wishlist: prefs.wishlist },
     onOnMapChange: (list: MapList, shown: boolean) => changePrefs({ [list]: shown }),
     onSelectCity: openCity,
-    onSelectListCity: (city: CitySummary) => {
-      if (account.open) account.leave();
-      openFoundCity(city);
-    },
+    onSelectListCity: openFoundCity,
   };
 
   return (
@@ -187,6 +184,8 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
         id="main"
         // Moves the map's folded attribution beside the open city panel, as the zoom buttons.
         data-city-panel={panelOpen || undefined}
+        // Moves the map's logo and attribution above the bottom bar of phones.
+        data-phone-tabs={!panelOpen || undefined}
         className="relative h-svh w-full overflow-hidden"
       >
         <h1 className="sr-only">{t('title')}</h1>
@@ -220,11 +219,10 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
               <PanelLeft className="size-4.5" />
             </Button>
             <span aria-hidden className="hidden h-6 w-px shrink-0 bg-border sm:block" />
-            <MapSearch onSelectCity={openFoundCity} className="flex-1" />
-            <AccountButton onClick={account.show} className="sm:hidden" />
+            <MapSearch onSelectCity={openFoundCity} className="flex-1 pr-2 sm:pr-0" />
           </div>
 
-          {/* Phones have the navigation on the account screen instead. */}
+          {/* Wide screens only: phones have the bottom bar. */}
           {leftOpen && (
             <div
               {...mapOverlay}
@@ -234,7 +232,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
             </div>
           )}
 
-          {/* Below the search bar on phones, which have the account in it. Beside the city panel
+          {/* Below the search bar on phones. Beside the city panel
             while it is open on wide screens; on phones the panel opens from the bottom. */}
           <div
             {...mapOverlay}
@@ -255,6 +253,8 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
             {...mapOverlay}
             className={cn(
               'absolute right-4 bottom-[2.625rem] z-20',
+              // Above the bottom bar of phones, which the city panel covers.
+              !panelOpen && 'max-sm:bottom-[calc(2.625rem+4.625rem)]',
               panelOpen && 'sm:right-[calc(27.75rem+4px)]',
             )}
           >
@@ -264,7 +264,9 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
           {children}
         </div>
 
-        {account.open && <AccountScreen {...navProps} onLeave={account.leave} />}
+        {phone.tab !== 'map' && <PhoneScreen tab={phone.tab} />}
+        {/* The city panel of phones opens from the bottom over where the bar would be. */}
+        {!panelOpen && <PhoneTabBar tab={phone.tab} onChange={showTab} />}
       </main>
     </WorkspaceContext.Provider>
   );

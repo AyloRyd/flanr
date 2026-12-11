@@ -33,7 +33,7 @@ test('the landing page holds the sign-in form, which also signs up, and no sign-
   await expect(page.getByRole('heading', { name: /continue to/i })).toBeVisible();
 });
 
-test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async ({
+test('a user signs in, sees the account menu and signs out (FR-AUTH-007, §6.1)', async ({
   page,
 }, testInfo) => {
   await page.goto('/');
@@ -42,15 +42,11 @@ test('a user signs in, sees the account menu and signs out (FR-AUTH-007)', async
   // Clerk draws its account menu only once it has loaded in the browser.
   await clerk.loaded({ page });
 
-  // A signed-in user lands on the map. On a phone its account screen replaces the menu (§6.1).
+  // A signed-in user lands on the map. Phones have no account screen for now: their Profile tab
+  // opens an empty screen (§6.1).
   if (isNarrow(page)) {
-    await page.getByRole('button', { name: en.workspace.account.open }).click();
-    const screen = page.getByRole('region', { name: en.workspace.account.label });
-    // The screen also has "Manage account", where the email address is changed (FR-AUTH-008).
-    await expect(screen.getByRole('button', { name: en.workspace.account.manage })).toBeVisible();
-    await screen.getByRole('button', { name: en.workspace.account.signOut }).click();
-    // Signing out leads to the landing page with its sign-in form.
-    await expectSignInForm(page);
+    await page.getByRole('button', { name: en.workspace.tabs.profile, exact: true }).click();
+    await expect(page.getByRole('region', { name: en.workspace.tabs.profile })).toBeVisible();
     return;
   }
 

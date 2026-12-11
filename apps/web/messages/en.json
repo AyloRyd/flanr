@@ -368,10 +368,13 @@
       "results": "Cities found",
       "none": "No city matches this search."
     },
+    "tabs": {
+      "label": "Sections",
+      "map": "Map",
+      "saved": "Saved",
+      "profile": "Profile"
+    },
     "account": {
-      "open": "Your account",
-      "label": "Your account",
-      "manage": "Manage account",
       "signOut": "Sign out",
       "menu": "Account menu"
     },
