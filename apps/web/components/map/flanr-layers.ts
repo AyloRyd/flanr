@@ -6,7 +6,7 @@ import {
   capitalDotImage,
   cityDotImage,
 } from '@/components/map/marker-images';
-import { basemapId } from '@/lib/map/base-styles';
+import { basemapId, imageryOption } from '@/lib/map/base-styles';
 import { zoomStops } from '@/lib/map/marker-scale';
 import { hazeAround, type MarkerCollection, type UnvisitedList } from '@/lib/map/layers';
 
@@ -620,22 +620,33 @@ function addMarkerNames(map: MapboxMap): void {
 }
 
 /**
- * The colours of the names for the light of the base map, read by Mapbox from the map's own
- * configuration: they change in the same frame as the map, and not a moment after it.
+ * The colour of the names for the light of the base map, and on the satellite imagery, read by
+ * Mapbox from the map's own configuration: it changes in the same frame as the map, and not a
+ * moment after it.
  */
-function byLight(light: string, dark: string): ExpressionSpecification {
-  return ['match', ['config', 'lightPreset', basemapId], ['dusk', 'night'], dark, light];
+function byLight(light: string, dark: string, imagery: string): ExpressionSpecification {
+  return [
+    'case',
+    ['config', imageryOption, basemapId],
+    imagery,
+    ['match', ['config', 'lightPreset', basemapId], ['dusk', 'night'], dark, light],
+  ];
 }
 
 const nameColors = {
-  // The names of small places are a little paler, so that larger ones lead the eye.
+  // The names of small places are a little paler, so that larger ones lead the eye. On the
+  // imagery every name is white with a black halo, which reads on any photo.
   'text-color': [
     'case',
     selected,
-    byLight('#b45309', '#fbbf24'),
-    byTier((tier) => (tier.muted ? byLight('#4b5563', '#c4c9d1') : byLight('#111827', '#f3f4f6'))),
+    byLight('#b45309', '#fbbf24', '#fbbf24'),
+    byTier((tier) =>
+      tier.muted
+        ? byLight('#4b5563', '#c4c9d1', '#ffffff')
+        : byLight('#111827', '#f3f4f6', '#ffffff'),
+    ),
   ],
-  'text-halo-color': byLight('#ffffff', '#111827'),
+  'text-halo-color': byLight('#ffffff', '#111827', '#000000'),
 } satisfies Record<string, ExpressionSpecification>;
 
 /** The name of a city from the tiles, left out where its marker has the name beside it. */
