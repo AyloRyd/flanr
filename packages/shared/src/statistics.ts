@@ -7,13 +7,18 @@ const beginning = '0000-01-01';
 
 const isoDayPattern = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Whether the text is a YYYY-MM-DD day that exists, unlike 2025-02-30. */
+function isCalendarDay(value: string): boolean {
+  if (!isoDayPattern.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 /** A day as YYYY-MM-DD that exists in the calendar. */
 export const isoDaySchema = z
   .string()
   .regex(isoDayPattern, { message: 'Use YYYY-MM-DD' })
-  .refine((value) => new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value, {
-    message: 'Not a date in the calendar',
-  });
+  .refine(isCalendarDay, { message: 'Not a date in the calendar' });
 
 /**
  * The period of the statistics (FR-STAT-007). Without `from` it starts at the beginning, without

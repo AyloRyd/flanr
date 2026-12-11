@@ -5,6 +5,7 @@ import {
   type LucideIcon,
   ArrowLeft,
   Bookmark,
+  ChartColumn,
   Earth,
   Eye,
   EyeOff,
@@ -140,6 +141,11 @@ function Home({
         {listRow('visited', MapPinCheck)}
         {listRow('planned', Bookmark)}
         {listRow('wishlist', Heart)}
+        {data ? (
+          <NavItem icon={ChartColumn} label={t('statistics')} href="/me" />
+        ) : (
+          <NavItem icon={ChartColumn} label={t('statistics')} onClick={signIn} />
+        )}
       </NavSection>
 
       <NavSection title={t('explore')}>

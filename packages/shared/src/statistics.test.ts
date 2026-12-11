@@ -257,6 +257,8 @@ describe('statisticsQuerySchema (FR-STAT-007)', () => {
   it('refuses days that do not exist and a period that ends before it starts', () => {
     expect(statisticsQuerySchema.safeParse({ from: '2025-02-30' }).success).toBe(false);
     expect(statisticsQuerySchema.safeParse({ from: '2025' }).success).toBe(false);
+    expect(statisticsQuerySchema.safeParse({ from: 'yesterday' }).success).toBe(false);
+    expect(statisticsQuerySchema.safeParse({ from: '2025-13-45' }).success).toBe(false);
     expect(statisticsQuerySchema.safeParse({ from: '2025-02-01', to: '2025-01-31' }).success).toBe(
       false,
     );
