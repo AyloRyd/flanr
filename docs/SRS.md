@@ -4,7 +4,7 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.50 |
+| Version | 0.51 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
 | Date | 2026-12-11 |
@@ -64,6 +64,7 @@
 | 0.48 | 2026-12-11 | A. Malyshkin | On small screens a bottom bar with three tabs, as on common map services: Map, Saved and Profile. For now Saved and Profile do nothing for a signed-in user, and a guest's go to the sign-in page; the account stays in the search bar's account button. OI-029 (FR-MAP-008, §6.1) |
 | 0.49 | 2026-12-11 | A. Malyshkin | The map settings lose their main switch for the visited cities: the eye beside the Visited list shows and hides them (§6.1). The theme button in the header of the landing page switches to the other theme in one click (§6.1) |
 | 0.50 | 2026-12-11 | A. Malyshkin | In the city panel the actions and the community rating share their row in halves (§6.1) |
+| 0.51 | 2026-12-11 | A. Malyshkin | Open issues on following in the MVP (OI-030) and on what the countries and regions screen shows (OI-031); OI-025 also asks where the summary statistics are shown |
 
 ---
 
@@ -1585,11 +1586,13 @@ City pages are the main way new people find Flanr, so public pages must be reada
 | OI-022 | The population threshold above which city pages are indexed by search engines (NFR-SEO-006). | SEO | Resolved 2026-11-17: 50,000 people, plus a hand-picked list of well-known smaller cities, see NFR-SEO-006 |
 | OI-023 | How many cities one addition by rules can add (FR-LIST-008), and what the preview shows when the rules match more, for example all villages of a country. | Lists | Open, before R2 |
 | OI-024 | How suggested rules are found (FR-LIST-009): how many cities of a list or of the default lists it takes, which population thresholds are offered, and how dismissed suggestions are remembered. | Lists | Open |
-| OI-025 | Where the trip calendar is shown (FR-STAT-003), now that it is not in the left panel of the map, for example with the statistics or on the profile. Its last day must be the user's today; the API now ends it on the latest date anywhere on Earth. | Statistics | Open |
+| OI-025 | Where the trip calendar (FR-STAT-003) and the summary statistics (FR-STAT-001) are shown, now that the calendar is not in the left panel of the map: on a statistics screen of their own or on the profile. Its last day must be the user's today; the API now ends it on the latest date anywhere on Earth. | Statistics | Open |
 | OI-026 | What happens to the note of a planned city when the user logs a visit to it and the city moves to the Visited list (FR-LIST-010): it is kept with the city, moved to the first visit, or dropped after a warning. | Lists | Open, before R2 |
 | OI-027 | Details of connected AI assistants (FR-AI-001…002): the protocol, which actions are offered and with which permissions, whether deleting is allowed, limits per assistant, and how a Google Maps link in a note is matched to a place in Flanr (FR-LIST-010). | AI assistants | Open |
 | OI-028 | Separate themes for the interface and for the map in the settings: which choices each has, and whether the map follows the interface by default. | UI | Resolved 2026-12-07: the map settings have a map theme of light, dark or system, the system by default; the theme of the left panel changes only the interface, §6.1 |
 | OI-029 | What the Saved and Profile tabs of the phone's bottom bar open, apart from the account screen of the search bar's account button. | UI | Open |
+| OI-030 | Whether following other users (FR-SOC-001…002) comes with the profile pages in the MVP, although the feed stays in R2, or stays in R2 with the feed. | Social | Open |
+| OI-031 | What "countries and regions" shows: the user's statistics by country and first-level region (FR-STAT-002), or pages of countries and regions like the city page, with their data, cities and ratings. | Statistics, UI | Open |
 
 ---
 

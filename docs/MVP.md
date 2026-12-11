@@ -117,15 +117,17 @@ Each business rule gets unit tests before or together with its implementation (N
 
 ## Phase 7 — Web pages
 
+On 2026-12-08 the search, profile, list, onboarding and settings pages were removed from the web client (commit `deec5f1`), so that each comes back built for the map-first interface. Their API stays. The items below record what the first versions did; Phase 8c builds them again.
+
 - [x] City page: required and optional data, community rating, personal data, log visit, rate, add to lists (FR-CITY-001…004). Done: `/cities/{id}` with the data, the community rating and its criteria (FR-CITY-001…003) from `GET /v1/cities/{cityId}`; the user's own data (FR-CITY-004) from `GET /v1/me/cities/{cityId}`; saving to the Planned list; logging, changing and deleting visits (FR-VIS-006); setting the number of undated visits (FR-VIS-005); rating and deleting the rating (FR-RATE-004). Deleting the last visit to a rated city, or setting the undated visits to zero, says that the rating goes too, and the user confirms it (BR-005). The page lists the ten newest visits and loads the older ones on request. Marking the city as lived-in, now or before, with an optional period (FR-VIS-010, BR-016). Adding it to custom lists and creating a list for it (FR-LIST-004). The boundary map came with Phase 8.
 - [x] Links to external maps on the city page (FR-CITY-009).
 - [x] Visit form with date precision and the "before registration" option, help hint with the recommended visit model (FR-VIS-002, FR-VIS-003, FR-VIS-008). A dialog on the city page with day, month, year or no date; an undated visit needs the confirmation that it was before the registration date, which the form shows. The form checks the date with the same rules as the API (`checkVisitDate` in `packages/shared`), against today in the user's own time zone. Guests get the sign-in dialog.
 - [x] Rating form with criteria and the suggested subjective rating (FR-RATE-001…003). A dialog from the user's own data on the city page, shown only for a visited or lived-in city. Every criterion is optional; the subjective rating follows the rounded criteria average (`suggestedSubjectiveRating` in `packages/shared`) until the user picks one, and a link brings the suggestion back. An existing rating opens in the form and is replaced on saving (BR-008).
-- [x] Search page for cities and lists (Phase 5). `/search` finds and browses cities with the filters and sorting of FR-SRCH-003, `/search/lists` finds public lists (FR-SRCH-004). Both are GET forms, so every search has its own URL and works without JavaScript; the web app checks the filters with the API's own schema first. A Search link in the header and a search field on the home page lead there. Found lists are not links yet; they become links with the list pages.
-- [x] Profile page with lists, ratings, map and statistics (FR-PROF-004). `/users/{username}` with the profile information and the home city when it is shown, and tabs for the Visited list with the user's ratings, the Planned list and the custom lists. A private profile shows others only its public lists (FR-PRIV-001); the owner sees everything, with the number of visits and the lived-in marks. "Your profile" in the account menu leads there. The lists carry city IDs only, so `GET /v1/city-summaries` gives a page of them their names and places in one request. The map came with Phase 8, the statistics come with Phase 9.
-- [x] List pages and list editing (FR-LIST-003…005). `/users/{username}/lists/{id}` shows a list in its order; its owner creates, renames, describes, hides and deletes lists, moves entries, writes notes and removes cities. Found lists in the search open these pages.
-- [x] Onboarding flow for past visits (FR-VIS-007). `/onboarding` finds cities with the city search and adds them with a number of visits and, if known, the date of one visit; the others are undated and need the before-registration confirmation. Offered after signing up without a page to return to (Clerk's sign-up fallback) and from an empty Visited list.
-- [x] Settings: account, profile, visibility, data export, account deletion. `/settings`, in the account menu: username, display name and bio (FR-PROF-001, FR-PROF-002); profile visibility and whether the home city is shown (FR-PRIV-001, FR-PROF-003); email and sign-in through Clerk's account dialog (FR-AUTH-008); the export as a JSON file (NFR-GDPR-003); deleting the account after typing the username (FR-AUTH-009), which also deletes the user at Clerk. The end-to-end test of the deletion runs against the Clerk development instance.
+- [ ] Search page for cities and lists (Phase 5). `/search` finds and browses cities with the filters and sorting of FR-SRCH-003, `/search/lists` finds public lists (FR-SRCH-004). Both are GET forms, so every search has its own URL and works without JavaScript; the web app checks the filters with the API's own schema first. A Search link in the header and a search field on the home page lead there. Found lists are not links yet; they become links with the list pages.
+- [ ] Profile page with lists, ratings, map and statistics (FR-PROF-004). `/users/{username}` with the profile information and the home city when it is shown, and tabs for the Visited list with the user's ratings, the Planned list and the custom lists. A private profile shows others only its public lists (FR-PRIV-001); the owner sees everything, with the number of visits and the lived-in marks. "Your profile" in the account menu leads there. The lists carry city IDs only, so `GET /v1/city-summaries` gives a page of them their names and places in one request. The map came with Phase 8, the statistics come with Phase 9.
+- [ ] List pages and list editing (FR-LIST-003…005). `/users/{username}/lists/{id}` shows a list in its order; its owner creates, renames, describes, hides and deletes lists, moves entries, writes notes and removes cities. Found lists in the search open these pages.
+- [ ] Onboarding flow for past visits (FR-VIS-007). `/onboarding` finds cities with the city search and adds them with a number of visits and, if known, the date of one visit; the others are undated and need the before-registration confirmation. Offered after signing up without a page to return to (Clerk's sign-up fallback) and from an empty Visited list.
+- [ ] Settings: account, profile, visibility, data export, account deletion. `/settings`, in the account menu: username, display name and bio (FR-PROF-001, FR-PROF-002); profile visibility and whether the home city is shown (FR-PRIV-001, FR-PROF-003); email and sign-in through Clerk's account dialog (FR-AUTH-008); the export as a JSON file (NFR-GDPR-003); deleting the account after typing the username (FR-AUTH-009), which also deletes the user at Clerk. The end-to-end test of the deletion runs against the Clerk development instance.
 
 **Done when:** all MVP acceptance criteria of these requirements pass manually and the key flows are covered by Playwright.
 
@@ -164,6 +166,23 @@ The interface is rebuilt around the map, as common map services are (SRS 0.17, �
 - [ ] Later in this phase: the profile's map opened in the workspace, a remembered default view, pictures for the landing page.
 
 **Done when:** a guest gets from the landing page to any city on the map and its page, and the test user sees their cities in all three modes and their Visited list.
+
+---
+
+## Phase 8c — Pages of the map-first interface
+
+The pages removed on 2026-12-08 come back one at a time, built for the map-first interface (§6.1), and the city page is reworked. All of them are part of the MVP.
+
+- [ ] City page reworked (FR-CITY-001…012). The current `/cities/{id}` is a template.
+- [ ] Profile page, the own and other users' (FR-PROF-004, FR-MAP-007, FR-PRIV-001). Whether following comes with it: OI-030.
+- [ ] Settings and account: username, display name, bio, profile visibility, home city, email, data export and account deletion (FR-PROF-001…003, FR-PRIV-001, FR-AUTH-008, FR-AUTH-009, NFR-GDPR-003).
+- [ ] Lists: managing the custom lists and the list pages (FR-LIST-003…005, FR-LIST-010). The left panel shows lists, but creating, editing and the list page need rework.
+- [ ] Search page for cities and lists (FR-SRCH-003…004). The search bar on the map finds cities; the full search needs rework.
+- [ ] Onboarding of past visits (FR-VIS-007).
+- [ ] Countries and regions (FR-STAT-002). What the screen shows: OI-031.
+- [ ] Statistics: the summary and the trip calendar (FR-STAT-001, FR-STAT-003…004), see Phase 9. Where they are shown: OI-025.
+
+**Done when:** every screen of §6.1 is in the web client, and the key flows are covered by Playwright.
 
 ---
 
