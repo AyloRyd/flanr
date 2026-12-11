@@ -6,6 +6,7 @@ import {
   withBoldCountryNames,
   withCalmerLowZoom,
   withDarkerSpace,
+  withImageryLabels,
   withImageryOption,
 } from './base-styles.ts';
 
@@ -157,5 +158,67 @@ describe('names of countries (FR-MAP-001, FR-MAP-003)', () => {
     ]);
     expect(country?.layout['text-size']).toBe(12);
     expect(state?.layout['text-font']).toEqual(['DIN Pro Medium']);
+  });
+});
+
+describe('labels over the satellite imagery (FR-MAP-001)', () => {
+  const imagery = ['config', imageryOption];
+  const layer = (id: string, paint: Record<string, unknown>, text = true) =>
+    ({
+      id,
+      type: 'symbol',
+      source: 'composite',
+      layout: text ? { 'text-field': ['get', 'name'] } : {},
+      paint,
+    }) as never;
+  const paintOf = (style: StyleSpecification, id: string) =>
+    (style.layers.find((each) => each.id === id) as { paint: Record<string, unknown> }).paint;
+
+  it('makes labels white with a black halo on the imagery and keeps them elsewhere', () => {
+    const style = withImageryLabels({
+      version: 8,
+      sources: {},
+      layers: [layer('poi-label', { 'text-color': 'green', 'text-halo-color': 'white' })],
+    });
+
+    expect(paintOf(style, 'poi-label')['text-color']).toEqual([
+      'case',
+      imagery,
+      '#ffffff',
+      'green',
+    ]);
+    expect(paintOf(style, 'poi-label')['text-halo-color']).toEqual([
+      'case',
+      imagery,
+      '#000000',
+      'white',
+    ]);
+  });
+
+  it('chooses in each output of a value by zoom, where Mapbox needs the zoom', () => {
+    const byZoom = ['interpolate', ['linear'], ['zoom'], 5, 'red', 10, 'blue'];
+    const style = withImageryLabels({
+      version: 8,
+      sources: {},
+      layers: [layer('country-label', { 'text-color': byZoom })],
+    });
+
+    expect(paintOf(style, 'country-label')['text-color']).toEqual([
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      5,
+      ['case', imagery, '#ffffff', 'red'],
+      10,
+      ['case', imagery, '#ffffff', 'blue'],
+    ]);
+  });
+
+  it('leaves labels on signs and icons without text alone', () => {
+    const shield = layer('road-number-shield', { 'text-color': 'black' });
+    const arrow = layer('road-oneway-arrow', {}, false);
+    const style = withImageryLabels({ version: 8, sources: {}, layers: [shield, arrow] });
+
+    expect(style.layers).toEqual([shield, arrow]);
   });
 });
