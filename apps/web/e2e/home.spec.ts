@@ -8,20 +8,21 @@ test('the landing page has the site header with the app name (§6.1)', async ({ 
   await expect(page.getByRole('link', { name: en.app.name })).toBeVisible();
 });
 
-test('the theme can be switched to dark and back to light', async ({ page }) => {
+test('one click switches the theme to the other one, starting from the system theme (§6.1)', async ({
+  page,
+}) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   const html = page.locator('html');
+  const toggle = page.getByRole('button', { name: en.theme.switch });
 
-  await page.getByRole('button', { name: en.theme.label }).click();
-  await page.getByRole('menuitemradio', { name: en.theme.dark }).click();
+  await toggle.click();
   await expect(html).toHaveClass(/\bdark\b/);
 
   await page.reload();
   await expect(html).toHaveClass(/\bdark\b/);
 
-  await page.getByRole('button', { name: en.theme.label }).click();
-  await page.getByRole('menuitemradio', { name: en.theme.light }).click();
+  await toggle.click();
   await expect(html).not.toHaveClass(/\bdark\b/);
 });
 

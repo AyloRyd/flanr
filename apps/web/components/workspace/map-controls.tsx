@@ -64,31 +64,30 @@ interface MapControlsProps {
 }
 
 /** The options that are switches. */
-type ToggleKey = 'visited' | 'values' | 'smallMarkers' | 'cityMarkers' | 'boundaries';
+type ToggleKey = 'values' | 'smallMarkers' | 'cityMarkers' | 'boundaries';
 
 /**
- * Which cities the map shows and how, behind a button at the corner of the map: the visited
- * cities at all, the mode with its legend (FR-MAP-005), small markers, values inside markers,
- * boundaries and markers for all cities (FR-MAP-003). A guest has only the last.
+ * How the map shows the cities, behind a button at the corner of the map: the mode with its
+ * legend (FR-MAP-005), small markers, values inside markers, boundaries and markers for all
+ * cities (FR-MAP-003). A guest has only the last.
  */
 export function CityControls({ data, prefs, onChange, className }: MapControlsProps) {
   const t = useTranslations('map');
   const tw = useTranslations('workspace');
   const legend = useMemo(() => legendFor(prefs.mode, data?.visited ?? []), [prefs.mode, data]);
 
-  // Without the visited cities the options for them have nothing to change.
+  // Without the visited cities, hidden with the eye beside the Visited list in the left panel,
+  // the options for them have nothing to change.
   const hidden = data !== null && !prefs.visited;
 
   const toggle = (key: ToggleKey, label: string, disabled = false) => (
     <div className="relative flex items-center gap-1 has-disabled:opacity-50">
-      {key !== 'visited' && (
-        // Above the row: below it the popup may end.
-        <InfoTip
-          label={tw('optionInfo.label', { option: label })}
-          text={tw(`optionInfo.${key}`)}
-          className="inset-x-0 bottom-full mb-1"
-        />
-      )}
+      {/* Above the row: below it the popup may end. */}
+      <InfoTip
+        label={tw('optionInfo.label', { option: label })}
+        text={tw(`optionInfo.${key}`)}
+        className="inset-x-0 bottom-full mb-1"
+      />
       <Label htmlFor={`map-option-${key}`} className="font-normal">
         {label}
       </Label>
@@ -109,7 +108,6 @@ export function CityControls({ data, prefs, onChange, className }: MapControlsPr
       icon={<MapPinned className="size-5 sm:size-5.5" />}
       className={className}
     >
-      {data && <div className="p-3">{toggle('visited', tw('showVisited'))}</div>}
       {data && (
         <div className={cn('flex flex-col gap-2 p-3', hidden && 'opacity-50')}>
           <p id="map-mode" className="text-xs font-medium text-muted-foreground">

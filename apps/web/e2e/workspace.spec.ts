@@ -227,11 +227,6 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008, 
   await page.getByRole('switch', { name: workspace.smallMarkers }).check();
   await expect(page.getByRole('switch', { name: workspace.values })).toBeDisabled();
   await page.getByRole('switch', { name: workspace.smallMarkers }).uncheck();
-  // Without the visited cities the options for them are off limits.
-  await page.getByRole('switch', { name: workspace.showVisited }).uncheck();
-  await expect(page.getByRole('switch', { name: workspace.boundaries })).toBeDisabled();
-  await expect(page.getByRole('switch', { name: workspace.cityMarkers })).toBeEnabled();
-  await page.getByRole('switch', { name: workspace.showVisited }).check();
   // The legend folds and stays folded.
   await page.getByRole('button', { name: legend.title }).click();
   await expect(legendList).toBeHidden();
@@ -242,6 +237,12 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008, 
   await expect(page.getByRole('radio', { name: en.map.mode.population })).toBeChecked();
   await expect(page.getByRole('switch', { name: workspace.values })).toBeChecked();
   await page.keyboard.press('Escape');
+
+  // The phone's Saved and Profile tabs do nothing yet for a signed-in user (§6.1).
+  if (isNarrow(page)) {
+    await page.getByRole('button', { name: workspace.tabs.saved, exact: true }).click();
+    await expect(page).toHaveURL(/\/map$/);
+  }
 
   // The Visited list opens a city's panel.
   await openNavList(page, workspace.nav.visited);

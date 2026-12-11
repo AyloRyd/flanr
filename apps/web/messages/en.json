@@ -11,6 +11,7 @@
   },
   "theme": {
     "label": "Theme",
+    "switch": "Switch the theme",
     "light": "Light",
     "dark": "Dark",
     "system": "System"
@@ -316,7 +317,6 @@
       "rating": "Rating",
       "population": "Population"
     },
-    "showVisited": "Show visited cities",
     "values": "Values on markers",
     "smallMarkers": "Small markers",
     "cityMarkers": "Markers for all cities",
@@ -367,6 +367,12 @@
       "label": "Search cities",
       "results": "Cities found",
       "none": "No city matches this search."
+    },
+    "tabs": {
+      "label": "Sections",
+      "map": "Map",
+      "saved": "Saved",
+      "profile": "Profile"
     },
     "account": {
       "open": "Your account",
