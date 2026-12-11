@@ -2,7 +2,7 @@ import { createClerkClient } from '@clerk/backend';
 import { clerkSetup } from '@clerk/testing/playwright';
 import { clerkKeys } from './clerk-env';
 import { seedE2eDatabase } from './database';
-import { createClerkTestUser } from './fresh-user';
+import { createClerkTestUser, deleteStaleTestUsers } from './fresh-user';
 import {
   projectNames,
   testUserKey,
@@ -16,7 +16,7 @@ import {
  * Clerk's bot protection lets the tests through, and creates users for each Playwright project in
  * the Clerk development instance, so that projects running at the same time do not change each
  * other's data. The addresses use Clerk's `+clerk_test` form, which never receives mail. The users
- * are deleted again in global-teardown.ts.
+ * are deleted again in global-teardown.ts; those of earlier runs that were cancelled go first.
  */
 export default async function globalSetup(): Promise<void> {
   await seedE2eDatabase();
@@ -25,6 +25,7 @@ export default async function globalSetup(): Promise<void> {
   await clerkSetup({ publishableKey, secretKey });
 
   const clerk = createClerkClient({ secretKey });
+  await deleteStaleTestUsers(clerk);
   const users: TestUsers = {};
   const purposes: TestUserPurpose[] = ['main', 'signOut', 'private'];
   for (const project of projectNames) {
