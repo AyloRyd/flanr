@@ -37,6 +37,28 @@ export function withoutSettlementLabels(standard: StyleSpecification): StyleSpec
 }
 
 /**
+ * The Standard style with its names of countries in the bold weight of its font instead of the
+ * medium one, so that they stand above Flanr's names of cities, which go up to medium where
+ * whole countries are in view (FR-MAP-001, FR-MAP-003).
+ */
+export function withBoldCountryNames(standard: StyleSpecification): StyleSpecification {
+  return {
+    ...standard,
+    layers: standard.layers.map((layer) =>
+      layer.id === 'country-label'
+        ? ({
+            ...layer,
+            layout: {
+              ...layer.layout,
+              'text-font': [['concat', ['config', 'font'], ' Bold'], 'Arial Unicode MS Bold'],
+            },
+          } as LayerSpecification)
+        : layer,
+    ),
+  };
+}
+
+/**
  * How much thinner the main roads of the Standard style are drawn, by the zoom of the stops of
  * their width. Zoomed out to countries the roads are many and would cover the map.
  */
@@ -119,6 +141,68 @@ export function withImageryOption(standard: StyleSpecification): StyleSpecificat
       return { ...layer, filter } as LayerSpecification;
     }),
   } as StyleSpecification;
+}
+
+/** Labels drawn on a sign of their own, such as road numbers, which keep their colours. */
+const signLabels = /shield/;
+
+/**
+ * The Standard style with every label white with a black halo over the satellite imagery, as
+ * Flanr's names of cities are: the light halos of the Standard style stand out on a photo as
+ * pale smudges (FR-MAP-001). Labels on a sign of their own keep their colours.
+ */
+export function withImageryLabels(standard: StyleSpecification): StyleSpecification {
+  return {
+    ...standard,
+    layers: standard.layers.map((layer) => {
+      if (layer.type !== 'symbol' || !layer.layout?.['text-field'] || signLabels.test(layer.id)) {
+        return layer;
+      }
+      const paint: Record<string, unknown> = layer.paint ?? {};
+      return {
+        ...layer,
+        paint: {
+          ...paint,
+          'text-color': onImagery(paint['text-color'] ?? '#000000', '#ffffff'),
+          'text-halo-color': onImagery(paint['text-halo-color'] ?? 'rgba(0, 0, 0, 0)', '#000000'),
+          'text-halo-width': onImagery(paint['text-halo-width'] ?? 0, 1.2),
+        },
+      } as LayerSpecification;
+    }),
+  };
+}
+
+/**
+ * A paint value that is `imagery` over the satellite imagery and `value` elsewhere. Mapbox takes
+ * the zoom only at the top of an expression, so a value by zoom gets the choice in each output.
+ */
+export function onImagery(value: unknown, imagery: unknown): unknown {
+  if (isByZoom(value)) {
+    const [operator, ...rest] = value;
+    const head = operator === 'step' ? 2 : 3;
+    const args = rest.slice(head - 1);
+    return [
+      operator,
+      ...rest.slice(0, head - 1),
+      ...args.map((arg, index) =>
+        // In a step the outputs are at even places, in an interpolation at odd ones.
+        (operator === 'step' ? index % 2 === 0 : index % 2 === 1) ? onImagery(arg, imagery) : arg,
+      ),
+    ];
+  }
+  return ['case', ['config', imageryOption], imagery, value];
+}
+
+/** Whether a value is a step or interpolation by zoom. */
+function isByZoom(value: unknown): value is unknown[] {
+  if (!Array.isArray(value)) return false;
+  const input: unknown = value[0] === 'step' ? value[1] : value[2];
+  const operator: unknown = value[0];
+  return (
+    (operator === 'step' || String(operator).startsWith('interpolate')) &&
+    Array.isArray(input) &&
+    input[0] === 'zoom'
+  );
 }
 
 /** Layers that take a filter: those drawn from a source, apart from models and clips. */

@@ -64,10 +64,10 @@ export const boundaryDetailLevels = [
 ] as const;
 
 /**
- * Lowest zoom at which the outlines of municipalities are in the tiles. Further out they are so
- * dense that they would cover the map.
+ * Lowest zoom at which the outlines of municipalities are in the tiles: about where single towns
+ * can be told apart. Further out they are so dense that they would cover the map.
  */
-export const municipalityMinZoom = 8;
+export const municipalityMinZoom = 10;
 
 /** The detail levels of `boundaryDetailLevels` that municipality outlines use. */
 export const municipalityDetailLevels = boundaryDetailLevels.filter(

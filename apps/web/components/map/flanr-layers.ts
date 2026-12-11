@@ -6,8 +6,8 @@ import {
   capitalDotImage,
   cityDotImage,
 } from '@/components/map/marker-images';
-import { basemapId } from '@/lib/map/base-styles';
-import { zoomStops } from '@/lib/map/marker-scale';
+import { basemapId, imageryOption } from '@/lib/map/base-styles';
+import { zoomStopAt, zoomStops } from '@/lib/map/marker-scale';
 import { hazeAround, type MarkerCollection, type UnvisitedList } from '@/lib/map/layers';
 
 /**
@@ -355,11 +355,99 @@ export const clickableLayers = [
   layerIds.boundaryFill,
 ];
 
-/** The font of Mapbox's Standard style, with one that has all scripts. */
-const labelFont = ['DIN Pro Medium', 'Arial Unicode MS Regular'];
-
 const population: ExpressionSpecification = ['coalesce', ['get', 'population'], 0];
 const capital: ExpressionSpecification = ['get', 'capital'];
+
+/**
+ * The tiers of city names, as common map services have them, so that a large city stands out
+ * from the towns around it at a glance: each tier from its least number of people has its own
+ * size at each zoom of `nameZooms`, weight and colour. Capitals of countries count as the largest
+ * cities, capitals of regions at least as medium ones.
+ */
+const nameTiers = [
+  { least: 0, sizes: [7.5, 8, 11.5, 12.5], weight: 'Regular', farWeight: 'Regular', muted: true },
+  {
+    least: 100_000,
+    sizes: [9.5, 10.5, 15, 16.5],
+    weight: 'Medium',
+    farWeight: 'Medium',
+    muted: false,
+  },
+  {
+    least: 250_000,
+    sizes: [10.5, 11.5, 17, 19],
+    weight: 'Bold',
+    farWeight: 'Medium',
+    muted: false,
+  },
+  {
+    least: 1_000_000,
+    sizes: [11.5, 12.75, 18.5, 21],
+    weight: 'Bold',
+    farWeight: 'Medium',
+    muted: false,
+  },
+] as const;
+
+/**
+ * The zooms of the sizes in `nameTiers`. Zoomed out to countries and continents the names are a
+ * quarter smaller than closer in, so that bold capitals do not crowd the map; from zoom 8 on they
+ * have their full size.
+ */
+const nameZooms = [2, 5, 8, 14] as const;
+
+/** The number of people a city's name is ranked by: more for capitals, as above. */
+const rankedPopulation: ExpressionSpecification = [
+  'match',
+  capital,
+  'national',
+  ['max', population, 1_000_000],
+  'regional',
+  ['max', population, 100_000],
+  population,
+];
+
+/** A value for each tier of names, chosen by the city's ranked population. */
+function byTier<T>(value: (tier: (typeof nameTiers)[number]) => T): ExpressionSpecification {
+  const [first, ...rest] = nameTiers;
+  return [
+    'step',
+    rankedPopulation,
+    value(first),
+    ...rest.flatMap((tier) => [tier.least, value(tier)]),
+  ] as ExpressionSpecification;
+}
+
+/** The size of a city's name at the zoom of `nameZooms[stop]`. */
+const labelSizeAt = (stop: number) => byTier((tier) => tier.sizes[stop] ?? tier.sizes[0]);
+
+/** The size of a city's name: larger for its tier, and growing as the map zooms in. */
+const labelSize: ExpressionSpecification = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  ...nameZooms.flatMap((zoom, index) => [zoom, labelSizeAt(index)]),
+] as ExpressionSpecification;
+
+/** The font of Mapbox's Standard style in a weight, with one that has all scripts. */
+const fontOf = (weight: string) => [
+  'literal',
+  [`DIN Pro ${weight}`, `Arial Unicode MS ${weight === 'Bold' ? 'Bold' : 'Regular'}`],
+];
+
+/**
+ * The font of a city's name in the weight of its tier. Where whole countries are in view, before
+ * `boldNamesZoom`, no city is bolder than medium, so that the bold names of the countries stand
+ * above them.
+ */
+const boldNamesZoom = 8;
+const labelFont: ExpressionSpecification = [
+  'step',
+  ['zoom'],
+  byTier((tier) => fontOf(tier.farWeight)),
+  boldNamesZoom,
+  byTier((tier) => fontOf(tier.weight)),
+];
 
 /**
  * Which cities have a name at a zoom: zoomed out only capitals of countries and large cities,
@@ -414,16 +502,6 @@ const markerText = byZoom((people, farthest) =>
 );
 
 /**
- * The size of a city's name: larger for more people, and for capitals of countries and regions
- * at least the size of a large city.
- */
-const labelSize: ExpressionSpecification = [
-  'max',
-  ['step', population, 10.5, 10_000, 11.5, 100_000, 12.5, 500_000, 14, 1_000_000, 15],
-  ['match', capital, 'national', 16, 'regional', 13, 0],
-];
-
-/**
  * Which names are placed first where they would collide: capitals of countries, then of
  * regions, then by the number of people. Mapbox places lower keys first.
  */
@@ -447,24 +525,24 @@ const textLead = 1;
  * expression.
  */
 function nameOffset(
-  size: ExpressionSpecification | number,
   selectedId: number | null,
   edge: (scale: number) => ExpressionSpecification | number,
 ): ExpressionSpecification {
-  const at = ({ scale, ring }: (typeof zoomStops)[number]): ExpressionSpecification => {
+  const at = (zoom: number, index: number): ExpressionSpecification => {
+    const { scale, ring } = zoomStopAt(zoom);
     const beyond: ExpressionSpecification = [
       'case',
       ['==', ['id'], selectedId ?? -1],
       ['max', edge(scale), ring + ringStroke],
       edge(scale),
     ];
-    return ['/', ['max', 0, ['+', beyond, nameGap - textLead]], size];
+    return ['/', ['max', 0, ['+', beyond, nameGap - textLead]], labelSizeAt(index)];
   };
   return [
     'interpolate',
     ['linear'],
     ['zoom'],
-    ...zoomStops.flatMap((stop) => [stop.zoom, at(stop)]),
+    ...nameZooms.flatMap((zoom, index) => [zoom, at(zoom, index)]),
   ] as ExpressionSpecification;
 }
 
@@ -474,10 +552,8 @@ const markerEdge = (scale: number): ExpressionSpecification => [
   ['+', ['get', 'radius'], ['get', 'strokeWidth']],
   scale,
 ];
-const dotNameOffset = (selectedId: number | null) =>
-  nameOffset(labelSize, selectedId, () => dotRadius);
-const markerNameOffset = (selectedId: number | null) =>
-  nameOffset(labelSize, selectedId, markerEdge);
+const dotNameOffset = (selectedId: number | null) => nameOffset(selectedId, () => dotRadius);
+const markerNameOffset = (selectedId: number | null) => nameOffset(selectedId, markerEdge);
 
 /**
  * Flanr's names of the cities from the tiles, which the user clicks to select a city
@@ -581,16 +657,32 @@ function addMarkerNames(map: MapboxMap): void {
 }
 
 /**
- * The colours of the names for the light of the base map, read by Mapbox from the map's own
- * configuration: they change in the same frame as the map, and not a moment after it.
+ * A colour of the names in one of their two modes: dark on a light map, and light on the map at
+ * dusk or night and on the satellite imagery. Read by Mapbox from the map's own configuration,
+ * so it changes in the same frame as the map, and not a moment after it.
  */
-function byLight(light: string, dark: string): ExpressionSpecification {
-  return ['match', ['config', 'lightPreset', basemapId], ['dusk', 'night'], dark, light];
+function byMode(light: string, dark: string): ExpressionSpecification {
+  return [
+    'case',
+    ['config', imageryOption, basemapId],
+    dark,
+    ['match', ['config', 'lightPreset', basemapId], ['dusk', 'night'], dark, light],
+  ];
 }
 
+/**
+ * The names are black with a white halo, or white with a black halo. The names of small places
+ * are a little paler in both modes, so that larger ones lead the eye. The selected city is
+ * amber, to stand apart.
+ */
 const nameColors = {
-  'text-color': ['case', selected, byLight('#b45309', '#fbbf24'), byLight('#1f2937', '#e5e7eb')],
-  'text-halo-color': byLight('#ffffff', '#111827'),
+  'text-color': [
+    'case',
+    selected,
+    byMode('#b45309', '#fbbf24'),
+    byTier((tier) => (tier.muted ? byMode('#4b5563', '#dcdfe4') : byMode('#000000', '#ffffff'))),
+  ],
+  'text-halo-color': byMode('#ffffff', '#000000'),
 } satisfies Record<string, ExpressionSpecification>;
 
 /** The name of a city from the tiles, left out where its marker has the name beside it. */

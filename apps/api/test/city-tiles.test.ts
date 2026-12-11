@@ -157,14 +157,18 @@ describe('getCityTile (FR-MAP-003)', () => {
 });
 
 describe('municipality outlines in the city tiles (FR-MAP-001)', () => {
-  it('are in the tiles from zoom 8, with the municipality ID', async () => {
-    const outlines = await layerFeatures(tile, cityTileLayers.municipalities);
+  it('are in the tiles from zoom 10, with the municipality ID', async () => {
+    // Tile 10/537/341 holds the western edge of the municipality.
+    const outlines = await layerFeatures({ z: 10, x: 537, y: 341 }, cityTileLayers.municipalities);
 
     expect(outlines.map((o) => o.id)).toEqual([1]);
   });
 
   it('are not in the tiles further out', async () => {
-    // Tile 7/67/42 holds tile 8/134/85 and so the municipality.
-    expect(await layerFeatures({ z: 7, x: 67, y: 42 }, cityTileLayers.municipalities)).toEqual([]);
+    // Tiles 8/134/85 and 9/268/170 hold the western edge of the municipality too.
+    expect(await layerFeatures(tile, cityTileLayers.municipalities)).toEqual([]);
+    expect(await layerFeatures({ z: 9, x: 268, y: 170 }, cityTileLayers.municipalities)).toEqual(
+      [],
+    );
   });
 });

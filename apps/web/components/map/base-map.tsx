@@ -16,8 +16,10 @@ import {
   satelliteLayer,
   satelliteSource,
   satelliteSourceId,
+  withBoldCountryNames,
   withCalmerLowZoom,
   withDarkerSpace,
+  withImageryLabels,
   withImageryOption,
   withoutSettlementLabels,
   type BaseStyleName,
@@ -137,9 +139,13 @@ export function BaseMap({
     void Promise.all([import('mapbox-gl'), loadStandardStyle()]).then(([module, standard]) => {
       if (removed) return;
       const mapboxgl = module.default;
-      const darker = standard && withImageryOption(withCalmerLowZoom(withDarkerSpace(standard)));
+      const darker =
+        standard &&
+        withImageryLabels(withImageryOption(withCalmerLowZoom(withDarkerSpace(standard))));
       const basemap =
-        darker && created.current.ownCityNames ? withoutSettlementLabels(darker) : darker;
+        darker && created.current.ownCityNames
+          ? withBoldCountryNames(withoutSettlementLabels(darker))
+          : darker;
       const { initialView: view, cooperativeGestures: cooperative, attribution } = created.current;
       const viewOptions: Partial<MapOptions> =
         'bounds' in view
