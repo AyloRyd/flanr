@@ -1,13 +1,11 @@
 'use client';
 
-import { useUser } from '@clerk/nextjs';
 import { Bookmark, CircleUserRound, Map as MapIcon, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 import { mapOverlay } from '@/lib/map/panel-room';
 import { cn } from '@/lib/utils';
 
-/** The tabs of the phone's bottom bar: the map, the saved cities and lists, and the account. */
+/** The tabs of the phone's bottom bar: the map, the saved cities, and the profile. */
 export type PhoneTab = 'map' | 'saved' | 'profile';
 
 interface PhoneTabBarProps {
@@ -17,17 +15,11 @@ interface PhoneTabBarProps {
 
 /**
  * The bottom bar of phones, as on common map services (§6.1): the map, the saved cities and the
- * account. It stays over the screens it opens, and keeps clear of the phone's system bar. A
+ * profile. It stays over the screens it opens, and keeps clear of the phone's system bar. A
  * guest's Saved and Profile go straight to the sign-in page (FR-AUTH-002).
  */
 export function PhoneTabBar({ tab, onChange }: PhoneTabBarProps) {
   const t = useTranslations('workspace.tabs');
-  const { user } = useUser();
-  const avatar = user ? (
-    // A Clerk avatar, which Next.js does not need to resize.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={user.imageUrl} alt="" className="size-6 rounded-full" />
-  ) : null;
 
   return (
     <nav
@@ -44,7 +36,6 @@ export function PhoneTabBar({ tab, onChange }: PhoneTabBarProps) {
       />
       <Tab
         icon={CircleUserRound}
-        picture={avatar}
         label={t('profile')}
         active={tab === 'profile'}
         onClick={() => onChange('profile')}
@@ -55,15 +46,13 @@ export function PhoneTabBar({ tab, onChange }: PhoneTabBarProps) {
 
 interface TabProps {
   icon: LucideIcon;
-  /** Drawn instead of the icon, such as the user's avatar. */
-  picture?: ReactNode;
   label: string;
   active: boolean;
   onClick: () => void;
 }
 
 /** One tab: an icon in a lit pill while it is active, and its name under it. */
-function Tab({ icon: Icon, picture, label, active, onClick }: TabProps) {
+function Tab({ icon: Icon, label, active, onClick }: TabProps) {
   return (
     <button
       type="button"
@@ -80,7 +69,7 @@ function Tab({ icon: Icon, picture, label, active, onClick }: TabProps) {
           active && 'bg-primary/15 text-primary',
         )}
       >
-        {picture ?? <Icon aria-hidden className="size-5" />}
+        <Icon aria-hidden className="size-5" />
       </span>
       {label}
     </button>

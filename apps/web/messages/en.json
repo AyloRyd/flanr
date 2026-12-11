@@ -375,6 +375,9 @@
       "profile": "Profile"
     },
     "account": {
+      "open": "Your account",
+      "label": "Your account",
+      "manage": "Manage account",
       "signOut": "Sign out",
       "menu": "Account menu"
     },

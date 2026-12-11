@@ -13,6 +13,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { AccountButton, AccountScreen } from '@/components/workspace/account-screen';
 import { NorthButton } from '@/components/map/north-button';
 import { ZoomButtons } from '@/components/map/zoom-buttons';
 import { Button } from '@/components/ui/button';
@@ -77,7 +78,33 @@ function useMapPrefs(): [MapPrefs, (change: Partial<MapPrefs>) => void] {
 }
 
 /**
- * The tab of the phone's bottom bar. The Saved and account screens open as a step in the
+ * The account screen of phones. It opens as a step in the browser's history, so that going back
+ * closes it, as on common map services.
+ */
+function useAccountScreen() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onBack = () => setOpen(false);
+    window.addEventListener('popstate', onBack);
+    return () => window.removeEventListener('popstate', onBack);
+  }, [open]);
+
+  return {
+    open,
+    show: () => {
+      // The same address and router state: only a step to go back from.
+      window.history.pushState(window.history.state, '');
+      setOpen(true);
+    },
+    /** Closes it for a page that takes its place in the history. */
+    leave: () => setOpen(false),
+  };
+}
+
+/**
+ * The tab of the phone's bottom bar. The Saved and Profile screens open as a step in the
  * browser's history, so that going back closes them, as on common map services; switching
  * between them takes no further step.
  */
@@ -148,6 +175,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
     [selection, select, changePrefs],
   );
 
+  const account = useAccountScreen();
   const phone = usePhoneTab();
   const signIn = useSignIn();
   // A guest has nothing saved and no account: those tabs send them to sign in (FR-AUTH-002).
@@ -160,7 +188,13 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
       settlementType: city.settlementType,
       bounds: null,
     });
-    router.push(`/map/cities/${city.cityId}`);
+    // From the account screen of a phone the city takes the screen's place in the history.
+    if (account.open) {
+      account.leave();
+      router.replace(`/map/cities/${city.cityId}`);
+    } else {
+      router.push(`/map/cities/${city.cityId}`);
+    }
   };
 
   // A found city, or one of a custom list, has no position; the map moves once its panel has
@@ -175,7 +209,10 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
     onMap: { visited: prefs.visited, planned: prefs.planned, wishlist: prefs.wishlist },
     onOnMapChange: (list: MapList, shown: boolean) => changePrefs({ [list]: shown }),
     onSelectCity: openCity,
-    onSelectListCity: openFoundCity,
+    onSelectListCity: (city: CitySummary) => {
+      if (account.open) account.leave();
+      openFoundCity(city);
+    },
   };
 
   return (
@@ -219,7 +256,8 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
               <PanelLeft className="size-4.5" />
             </Button>
             <span aria-hidden className="hidden h-6 w-px shrink-0 bg-border sm:block" />
-            <MapSearch onSelectCity={openFoundCity} className="flex-1 pr-2 sm:pr-0" />
+            <MapSearch onSelectCity={openFoundCity} className="flex-1" />
+            <AccountButton onClick={account.show} className="sm:hidden" />
           </div>
 
           {/* Wide screens only: phones have the bottom bar. */}
@@ -266,7 +304,9 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
 
         {phone.tab !== 'map' && <PhoneScreen tab={phone.tab} />}
         {/* The city panel of phones opens from the bottom over where the bar would be. */}
-        {!panelOpen && <PhoneTabBar tab={phone.tab} onChange={showTab} />}
+        {account.open && <AccountScreen {...navProps} onLeave={account.leave} />}
+        {/* Not over the account screen, which takes the whole screen. */}
+        {!panelOpen && !account.open && <PhoneTabBar tab={phone.tab} onChange={showTab} />}
       </main>
     </WorkspaceContext.Provider>
   );
