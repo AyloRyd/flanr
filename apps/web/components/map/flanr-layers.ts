@@ -361,31 +361,28 @@ const capital: ExpressionSpecification = ['get', 'capital'];
 /**
  * The tiers of city names, as common map services have them, so that a large city stands out
  * from the towns around it at a glance: each tier from its least number of people has its own
- * size at each zoom of `nameZooms`, weight and colour. Capitals of countries count as the largest
+ * size at each zoom of `nameZooms` and weight. Capitals of countries count as the largest
  * cities, capitals of regions at least as medium ones.
  */
 const nameTiers = [
-  { least: 0, sizes: [7.5, 8, 11.5, 12.5], weight: 'Regular', farWeight: 'Regular', muted: true },
+  { least: 0, sizes: [7.5, 8, 11.5, 12.5], weight: 'Regular', farWeight: 'Regular' },
   {
     least: 100_000,
     sizes: [9.5, 10.5, 15, 16.5],
     weight: 'Medium',
     farWeight: 'Medium',
-    muted: false,
   },
   {
     least: 250_000,
     sizes: [10.5, 11.5, 17, 19],
     weight: 'Bold',
     farWeight: 'Medium',
-    muted: false,
   },
   {
     least: 1_000_000,
     sizes: [11.5, 12.75, 18.5, 21],
     weight: 'Bold',
     farWeight: 'Medium',
-    muted: false,
   },
 ] as const;
 
@@ -657,33 +654,26 @@ function addMarkerNames(map: MapboxMap): void {
 }
 
 /**
- * The colour of the names for the light of the base map, and on the satellite imagery, read by
- * Mapbox from the map's own configuration: it changes in the same frame as the map, and not a
- * moment after it.
+ * A colour of the names in one of their two modes: dark on a light map, and light on the map at
+ * dusk or night and on the satellite imagery. Read by Mapbox from the map's own configuration,
+ * so it changes in the same frame as the map, and not a moment after it.
  */
-function byLight(light: string, dark: string, imagery: string): ExpressionSpecification {
+function byMode(light: string, dark: string): ExpressionSpecification {
   return [
     'case',
     ['config', imageryOption, basemapId],
-    imagery,
+    dark,
     ['match', ['config', 'lightPreset', basemapId], ['dusk', 'night'], dark, light],
   ];
 }
 
+/**
+ * The names are black with a white halo, or white with a black halo, and nothing in between;
+ * the tiers differ by size and weight only. The selected city is amber, to stand apart.
+ */
 const nameColors = {
-  // The names of small places are a little paler, so that larger ones lead the eye. On the
-  // imagery every name is white with a black halo, which reads on any photo.
-  'text-color': [
-    'case',
-    selected,
-    byLight('#b45309', '#fbbf24', '#fbbf24'),
-    byTier((tier) =>
-      tier.muted
-        ? byLight('#4b5563', '#c4c9d1', '#ffffff')
-        : byLight('#111827', '#f3f4f6', '#ffffff'),
-    ),
-  ],
-  'text-halo-color': byLight('#ffffff', '#111827', '#000000'),
+  'text-color': ['case', selected, byMode('#b45309', '#fbbf24'), byMode('#000000', '#ffffff')],
+  'text-halo-color': byMode('#ffffff', '#000000'),
 } satisfies Record<string, ExpressionSpecification>;
 
 /** The name of a city from the tiles, left out where its marker has the name beside it. */
