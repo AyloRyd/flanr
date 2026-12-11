@@ -53,7 +53,7 @@ export function CityCard({ city }: { city: CardCity }) {
     >
       <span aria-hidden className="city-card-tail" />
       {emblems === undefined ? (
-        <Skeleton className={coatOfArmsBox} />
+        <ShieldSkeleton className={coatOfArmsBox} />
       ) : (
         emblems?.coatOfArms && (
           <Emblem src={emblems.coatOfArms} alt={tEmblems('coatOfArms')} box={coatOfArmsBox} />
@@ -81,12 +81,25 @@ export function CityCard({ city }: { city: CardCity }) {
 
 /** The boxes of the pictures, which their skeletons fill while they load. */
 const coatOfArmsBox = 'h-12 w-10';
-const flagBox = 'h-4 w-6';
+const flagBox = 'h-5 w-7';
 
 /** A grey block that pulses in place of a picture that is still loading. */
 function Skeleton({ className }: { className: string }) {
   return (
     <span aria-hidden className={cn('shrink-0 animate-pulse rounded-[3px] bg-muted', className)} />
+  );
+}
+
+/** A grey shield that pulses in place of a coat of arms that is still loading. */
+function ShieldSkeleton({ className }: { className: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 40 48"
+      className={cn('shrink-0 animate-pulse fill-muted', className)}
+    >
+      <path d="M3 3h34v19c0 12-7 19.5-17 23C10 41.5 3 34 3 22z" />
+    </svg>
   );
 }
 
@@ -112,10 +125,15 @@ function Emblem({
     <span
       className={cn(
         'relative grid shrink-0 place-items-center',
-        !flag || state === 'loading' ? box : 'h-4',
+        !flag || state === 'loading' ? box : 'h-5',
       )}
     >
-      {state === 'loading' && <Skeleton className="absolute inset-0" />}
+      {state === 'loading' &&
+        (flag ? (
+          <Skeleton className="absolute inset-0" />
+        ) : (
+          <ShieldSkeleton className="absolute inset-0 size-full" />
+        ))}
       {/* A plain img: Wikimedia already serves a picture of the right size. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -127,7 +145,7 @@ function Emblem({
           'max-h-full object-contain transition-opacity',
           state === 'loading' && 'opacity-0',
           flag
-            ? 'h-4 w-auto max-w-8 rounded-[2px] shadow-[0_0_0_1px_var(--border)]'
+            ? 'h-5 w-auto max-w-10 rounded-[2px] shadow-[0_0_0_1px_var(--border)]'
             : 'max-w-full drop-shadow-sm',
         )}
       />
