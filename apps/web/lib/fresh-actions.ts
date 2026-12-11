@@ -34,5 +34,6 @@ export const createList = freshly(listActions.createList);
 export const addToList = freshly(listActions.addToList);
 export const removeFromList = freshly(listActions.removeFromList);
 export const loadMyLists = freshly(listActions.loadMyLists);
+export const loadCityEmblems = freshly(mapActions.loadCityEmblems);
 export const loadCityPreview = freshly(mapActions.loadCityPreview);
 export const findCities = freshly(mapActions.findCities);
