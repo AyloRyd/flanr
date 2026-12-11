@@ -361,28 +361,31 @@ const capital: ExpressionSpecification = ['get', 'capital'];
 /**
  * The tiers of city names, as common map services have them, so that a large city stands out
  * from the towns around it at a glance: each tier from its least number of people has its own
- * size at each zoom of `nameZooms` and weight. Capitals of countries count as the largest
+ * size at each zoom of `nameZooms`, weight and colour. Capitals of countries count as the largest
  * cities, capitals of regions at least as medium ones.
  */
 const nameTiers = [
-  { least: 0, sizes: [7.5, 8, 11.5, 12.5], weight: 'Regular', farWeight: 'Regular' },
+  { least: 0, sizes: [7.5, 8, 11.5, 12.5], weight: 'Regular', farWeight: 'Regular', muted: true },
   {
     least: 100_000,
     sizes: [9.5, 10.5, 15, 16.5],
     weight: 'Medium',
     farWeight: 'Medium',
+    muted: false,
   },
   {
     least: 250_000,
     sizes: [10.5, 11.5, 17, 19],
     weight: 'Bold',
     farWeight: 'Medium',
+    muted: false,
   },
   {
     least: 1_000_000,
     sizes: [11.5, 12.75, 18.5, 21],
     weight: 'Bold',
     farWeight: 'Medium',
+    muted: false,
   },
 ] as const;
 
@@ -668,11 +671,17 @@ function byMode(light: string, dark: string): ExpressionSpecification {
 }
 
 /**
- * The names are black with a white halo, or white with a black halo, and nothing in between;
- * the tiers differ by size and weight only. The selected city is amber, to stand apart.
+ * The names are black with a white halo, or white with a black halo. The names of small places
+ * are a little paler in both modes, so that larger ones lead the eye. The selected city is
+ * amber, to stand apart.
  */
 const nameColors = {
-  'text-color': ['case', selected, byMode('#b45309', '#fbbf24'), byMode('#000000', '#ffffff')],
+  'text-color': [
+    'case',
+    selected,
+    byMode('#b45309', '#fbbf24'),
+    byTier((tier) => (tier.muted ? byMode('#4b5563', '#dcdfe4') : byMode('#000000', '#ffffff'))),
+  ],
   'text-halo-color': byMode('#ffffff', '#000000'),
 } satisfies Record<string, ExpressionSpecification>;
 
