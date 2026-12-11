@@ -15,7 +15,7 @@ interface PhoneTabBarProps {
 
 /**
  * The bottom bar of phones, as on common map services (§6.1): the map, the saved cities and the
- * profile. It stays over the screens it opens, and keeps clear of the phone's system bar. A
+ * profile, of which only the map does something yet. It keeps clear of the phone's system bar. A
  * guest's Saved and Profile go straight to the sign-in page (FR-AUTH-002).
  */
 export function PhoneTabBar({ tab, onChange }: PhoneTabBarProps) {
@@ -73,23 +73,5 @@ function Tab({ icon: Icon, label, active, onClick }: TabProps) {
       </span>
       {label}
     </button>
-  );
-}
-
-/**
- * A screen of a tab of the bottom bar, over the whole map above the bar: for now only its title;
- * what goes on the Saved and Profile screens comes later (§6.1).
- */
-export function PhoneScreen({ tab }: { tab: Exclude<PhoneTab, 'map'> }) {
-  const t = useTranslations('workspace.tabs');
-
-  return (
-    <section
-      aria-label={t(tab)}
-      // Clear of the bottom bar and the system bars of the Android app.
-      className="absolute inset-0 z-50 flex flex-col bg-background pt-(--inset-top) pb-[calc(4.625rem+var(--inset-bottom))]"
-    >
-      <h2 className="px-4 pt-4 text-xl font-semibold">{t(tab)}</h2>
-    </section>
   );
 }

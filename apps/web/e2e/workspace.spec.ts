@@ -243,15 +243,10 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008, 
   await expect(page.getByRole('switch', { name: workspace.values })).toBeChecked();
   await page.keyboard.press('Escape');
 
-  // The phone's Saved and Profile tabs show empty screens for now (§6.1).
+  // The phone's Saved and Profile tabs do nothing yet for a signed-in user (§6.1).
   if (isNarrow(page)) {
-    const tab = (name: string) => page.getByRole('button', { name, exact: true });
-    await tab(workspace.tabs.saved).click();
-    await expect(page.getByRole('region', { name: workspace.tabs.saved })).toBeVisible();
-    await tab(workspace.tabs.profile).click();
-    await expect(page.getByRole('region', { name: workspace.tabs.profile })).toBeVisible();
-    await tab(workspace.tabs.map).click();
-    await expect(page.getByRole('region', { name: workspace.tabs.profile })).toBeHidden();
+    await page.getByRole('button', { name: workspace.tabs.saved, exact: true }).click();
+    await expect(page).toHaveURL(/\/map$/);
   }
 
   // The Visited list opens a city's panel.

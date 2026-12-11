@@ -19,7 +19,7 @@ import { ZoomButtons } from '@/components/map/zoom-buttons';
 import { Button } from '@/components/ui/button';
 import { CityControls, MapLookControls } from '@/components/workspace/map-controls';
 import { MapSearch } from '@/components/workspace/map-search';
-import { PhoneScreen, PhoneTabBar, type PhoneTab } from '@/components/workspace/phone-tabs';
+import { PhoneTabBar, type PhoneTab } from '@/components/workspace/phone-tabs';
 import { useSignIn } from '@/components/use-sign-in';
 import { Sidebar } from '@/components/workspace/sidebar/sidebar';
 import type { MapList } from '@/components/workspace/sidebar/sidebar-nav';
@@ -103,34 +103,6 @@ function useAccountScreen() {
   };
 }
 
-/**
- * The tab of the phone's bottom bar. The Saved and Profile screens open as a step in the
- * browser's history, so that going back closes them, as on common map services; switching
- * between them takes no further step.
- */
-function usePhoneTab() {
-  const [tab, setTab] = useState<PhoneTab>('map');
-
-  useEffect(() => {
-    if (tab === 'map') return;
-    const onBack = () => setTab('map');
-    window.addEventListener('popstate', onBack);
-    return () => window.removeEventListener('popstate', onBack);
-  }, [tab]);
-
-  return {
-    tab,
-    show: (next: PhoneTab) => {
-      if (next === tab) return;
-      // Back to the map is the step back that the screen opened with.
-      if (next === 'map') return window.history.back();
-      // The same address and router state: only a step to go back from.
-      if (tab === 'map') window.history.pushState(window.history.state, '');
-      setTab(next);
-    },
-  };
-}
-
 interface MapWorkspaceProps {
   /** The signed-in user's cities; null for a guest. */
   data: UserMap | null;
@@ -176,10 +148,11 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
   );
 
   const account = useAccountScreen();
-  const phone = usePhoneTab();
   const signIn = useSignIn();
-  // A guest has nothing saved and no account: those tabs send them to sign in (FR-AUTH-002).
-  const showTab = (tab: PhoneTab) => (data || tab === 'map' ? phone.show(tab) : signIn());
+  // The Saved and Profile tabs have nothing to open yet; a guest goes to sign in (FR-AUTH-002).
+  const showTab = (tab: PhoneTab) => {
+    if (tab !== 'map' && !data) signIn();
+  };
 
   const openCity = (city: MapCity) => {
     select({
@@ -302,11 +275,10 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
           {children}
         </div>
 
-        {phone.tab !== 'map' && <PhoneScreen tab={phone.tab} />}
         {/* The city panel of phones opens from the bottom over where the bar would be. */}
         {account.open && <AccountScreen {...navProps} onLeave={account.leave} />}
         {/* Not over the account screen, which takes the whole screen. */}
-        {!panelOpen && !account.open && <PhoneTabBar tab={phone.tab} onChange={showTab} />}
+        {!panelOpen && !account.open && <PhoneTabBar tab="map" onChange={showTab} />}
       </main>
     </WorkspaceContext.Provider>
   );
