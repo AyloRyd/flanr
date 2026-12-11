@@ -11,6 +11,7 @@
   },
   "theme": {
     "label": "Theme",
+    "switch": "Switch the theme",
     "light": "Light",
     "dark": "Dark",
     "system": "System"
