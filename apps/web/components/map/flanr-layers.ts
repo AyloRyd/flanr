@@ -355,11 +355,60 @@ export const clickableLayers = [
   layerIds.boundaryFill,
 ];
 
-/** The font of Mapbox's Standard style, with one that has all scripts. */
-const labelFont = ['DIN Pro Medium', 'Arial Unicode MS Regular'];
-
 const population: ExpressionSpecification = ['coalesce', ['get', 'population'], 0];
 const capital: ExpressionSpecification = ['get', 'capital'];
+
+/**
+ * The tiers of city names, as common map services have them, so that a large city stands out
+ * from the towns around it at a glance: each tier from its least number of people has its own
+ * size at each zoom of `zoomStops`, weight and colour. Capitals of countries count as the largest
+ * cities, capitals of regions at least as medium ones.
+ */
+const nameTiers = [
+  { least: 0, sizes: [10, 11.5, 12.5], weight: 'Regular', muted: true },
+  { least: 100_000, sizes: [12.5, 15, 16.5], weight: 'Medium', muted: false },
+  { least: 250_000, sizes: [14, 17, 19], weight: 'Bold', muted: false },
+  { least: 1_000_000, sizes: [15.5, 18.5, 21], weight: 'Bold', muted: false },
+] as const;
+
+/** The number of people a city's name is ranked by: more for capitals, as above. */
+const rankedPopulation: ExpressionSpecification = [
+  'match',
+  capital,
+  'national',
+  ['max', population, 1_000_000],
+  'regional',
+  ['max', population, 100_000],
+  population,
+];
+
+/** A value for each tier of names, chosen by the city's ranked population. */
+function byTier<T>(value: (tier: (typeof nameTiers)[number]) => T): ExpressionSpecification {
+  const [first, ...rest] = nameTiers;
+  return [
+    'step',
+    rankedPopulation,
+    value(first),
+    ...rest.flatMap((tier) => [tier.least, value(tier)]),
+  ] as ExpressionSpecification;
+}
+
+/** The size of a city's name at the zoom of `zoomStops[stop]`. */
+const labelSizeAt = (stop: number) => byTier((tier) => tier.sizes[stop] ?? tier.sizes[0]);
+
+/** The size of a city's name: larger for its tier, and growing as the map zooms in. */
+const labelSize: ExpressionSpecification = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  ...zoomStops.flatMap((stop, index) => [stop.zoom, labelSizeAt(index)]),
+] as ExpressionSpecification;
+
+/** The font of Mapbox's Standard style in the weight of the tier, with one that has all scripts. */
+const labelFont = byTier((tier) => [
+  'literal',
+  [`DIN Pro ${tier.weight}`, `Arial Unicode MS ${tier.weight === 'Bold' ? 'Bold' : 'Regular'}`],
+]);
 
 /**
  * Which cities have a name at a zoom: zoomed out only capitals of countries and large cities,
@@ -414,16 +463,6 @@ const markerText = byZoom((people, farthest) =>
 );
 
 /**
- * The size of a city's name: larger for more people, and for capitals of countries and regions
- * at least the size of a large city.
- */
-const labelSize: ExpressionSpecification = [
-  'max',
-  ['step', population, 10.5, 10_000, 11.5, 100_000, 12.5, 500_000, 14, 1_000_000, 15],
-  ['match', capital, 'national', 16, 'regional', 13, 0],
-];
-
-/**
  * Which names are placed first where they would collide: capitals of countries, then of
  * regions, then by the number of people. Mapbox places lower keys first.
  */
@@ -447,24 +486,26 @@ const textLead = 1;
  * expression.
  */
 function nameOffset(
-  size: ExpressionSpecification | number,
   selectedId: number | null,
   edge: (scale: number) => ExpressionSpecification | number,
 ): ExpressionSpecification {
-  const at = ({ scale, ring }: (typeof zoomStops)[number]): ExpressionSpecification => {
+  const at = (
+    { scale, ring }: (typeof zoomStops)[number],
+    index: number,
+  ): ExpressionSpecification => {
     const beyond: ExpressionSpecification = [
       'case',
       ['==', ['id'], selectedId ?? -1],
       ['max', edge(scale), ring + ringStroke],
       edge(scale),
     ];
-    return ['/', ['max', 0, ['+', beyond, nameGap - textLead]], size];
+    return ['/', ['max', 0, ['+', beyond, nameGap - textLead]], labelSizeAt(index)];
   };
   return [
     'interpolate',
     ['linear'],
     ['zoom'],
-    ...zoomStops.flatMap((stop) => [stop.zoom, at(stop)]),
+    ...zoomStops.flatMap((stop, index) => [stop.zoom, at(stop, index)]),
   ] as ExpressionSpecification;
 }
 
@@ -474,10 +515,8 @@ const markerEdge = (scale: number): ExpressionSpecification => [
   ['+', ['get', 'radius'], ['get', 'strokeWidth']],
   scale,
 ];
-const dotNameOffset = (selectedId: number | null) =>
-  nameOffset(labelSize, selectedId, () => dotRadius);
-const markerNameOffset = (selectedId: number | null) =>
-  nameOffset(labelSize, selectedId, markerEdge);
+const dotNameOffset = (selectedId: number | null) => nameOffset(selectedId, () => dotRadius);
+const markerNameOffset = (selectedId: number | null) => nameOffset(selectedId, markerEdge);
 
 /**
  * Flanr's names of the cities from the tiles, which the user clicks to select a city
@@ -589,7 +628,13 @@ function byLight(light: string, dark: string): ExpressionSpecification {
 }
 
 const nameColors = {
-  'text-color': ['case', selected, byLight('#b45309', '#fbbf24'), byLight('#1f2937', '#e5e7eb')],
+  // The names of small places are a little paler, so that larger ones lead the eye.
+  'text-color': [
+    'case',
+    selected,
+    byLight('#b45309', '#fbbf24'),
+    byTier((tier) => (tier.muted ? byLight('#4b5563', '#c4c9d1') : byLight('#111827', '#f3f4f6'))),
+  ],
   'text-halo-color': byLight('#ffffff', '#111827'),
 } satisfies Record<string, ExpressionSpecification>;
 
