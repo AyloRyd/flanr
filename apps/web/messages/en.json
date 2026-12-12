@@ -12,9 +12,17 @@
   "theme": {
     "label": "Theme",
     "switch": "Switch the theme",
+    "more": "All themes",
+    "title": "Theme",
+    "description": "How the interface looks. The map has its own light and colours.",
     "light": "Light",
+    "lightHint": "White, for the day",
     "dark": "Dark",
-    "system": "System"
+    "darkHint": "Pure black, best for OLED screens",
+    "dim": "Dark grey",
+    "dimHint": "Dark, but softer than black",
+    "system": "System",
+    "systemHint": "Light or dark, as your device is"
   },
   "city": {
     "settlementType": {

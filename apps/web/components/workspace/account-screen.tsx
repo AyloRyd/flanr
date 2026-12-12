@@ -33,13 +33,13 @@ export function AccountScreen({ onLeave, ...nav }: AccountScreenProps) {
     >
       <div className="flex flex-col gap-5 px-4 pt-4 pb-6">
         {user ? (
-          <div className="flex flex-col gap-1 rounded-xl border p-2">
+          <div className="flex flex-col gap-1 rounded-xl border bg-linear-to-br from-primary/12 via-background to-background p-2">
             <div className="flex items-center gap-3 p-2">
               {/* A Clerk avatar, which Next.js does not need to resize. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={user.imageUrl} alt="" className="size-12 rounded-full" />
+              <img src={user.imageUrl} alt="" className="size-14 rounded-full" />
               <div className="min-w-0">
-                <p className="truncate font-medium">{user.fullName ?? user.username}</p>
+                <p className="truncate text-lg font-semibold">{user.fullName ?? user.username}</p>
                 {user.primaryEmailAddress && (
                   <p className="truncate text-sm text-muted-foreground">
                     {user.primaryEmailAddress.emailAddress}
@@ -65,8 +65,8 @@ export function AccountScreen({ onLeave, ...nav }: AccountScreenProps) {
           <GuestCard />
         )}
 
-        <SidebarNav {...nav} />
-        <SourceLink />
+        <SidebarNav {...nav} large />
+        <SourceLink className="px-3 py-3 text-sm" />
       </div>
     </section>
   );
@@ -84,7 +84,7 @@ function AccountLink({ icon, children, onClick }: AccountLinkProps) {
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-4 rounded-lg px-3 py-2.5 text-left hover:bg-muted [&_svg]:size-5 [&_svg]:text-muted-foreground"
+      className="flex min-h-12 items-center gap-4 rounded-lg px-3 py-2.5 text-left text-base hover:bg-muted [&_svg]:size-5.5 [&_svg]:text-muted-foreground"
     >
       {icon}
       {children}

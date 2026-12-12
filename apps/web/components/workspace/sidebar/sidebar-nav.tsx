@@ -14,18 +14,24 @@ import {
   Languages,
   ListChecks,
   MapPinCheck,
-  Monitor,
-  Moon,
   Newspaper,
   Palette,
   Settings,
-  Sun,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useTheme } from 'next-themes';
 import { useState, type ReactNode } from 'react';
 import { RatingValue } from '@/components/city/rating-value';
+import { ThemeChoices } from '@/components/theme-choices';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { InfoTip } from '@/components/ui/info-tip';
 import { CityList } from '@/components/workspace/city-list';
 import {
@@ -34,7 +40,15 @@ import {
   NewListButton,
 } from '@/components/workspace/sidebar/custom-lists';
 import { useSignIn } from '@/components/use-sign-in';
-import { NavCount, NavItem, NavSection } from '@/components/workspace/sidebar/nav-item';
+import {
+  LargeNavContext,
+  NavCount,
+  NavItem,
+  NavSection,
+  navIconClass,
+  navRowClass,
+  useLargeNav,
+} from '@/components/workspace/sidebar/nav-item';
 import { cn } from '@/lib/utils';
 
 /** The lists that can be shown on the map. */
@@ -47,7 +61,8 @@ type View =
   | { kind: 'planned' }
   | { kind: 'wishlist' }
   | { kind: 'lists' }
-  | { kind: 'list'; list: List };
+  | { kind: 'list'; list: List }
+  | { kind: 'theme' };
 
 export interface SidebarNavProps {
   /** The signed-in user's cities; null for a guest. */
@@ -63,8 +78,17 @@ export interface SidebarNavProps {
 /**
  * The navigation of the left panel and of the phone's account screen (FR-MAP-008, §6.1): every
  * part of Flanr, with what is not built yet marked as coming. A list opens in its place.
+ * On the phone's screen it is larger, for a finger, and every theme opens as a page of its own.
  */
-export function SidebarNav(props: SidebarNavProps) {
+export function SidebarNav({ large = false, ...props }: SidebarNavProps & { large?: boolean }) {
+  return (
+    <LargeNavContext value={large}>
+      <NavViews {...props} />
+    </LargeNavContext>
+  );
+}
+
+function NavViews(props: SidebarNavProps) {
   const [view, setView] = useState<View>({ kind: 'home' });
   const [listsVersion, setListsVersion] = useState(0);
   const home = () => setView({ kind: 'home' });
@@ -92,6 +116,12 @@ export function SidebarNav(props: SidebarNavProps) {
           <CustomListCities list={view.list} onSelect={props.onSelectListCity} />
         </SubView>
       );
+    case 'theme':
+      return (
+        <SubView title={<ThemeTitle />} onBack={home}>
+          <ThemeChoices large />
+        </SubView>
+      );
   }
 }
 
@@ -104,6 +134,7 @@ function Home({
   onOpen: (view: View) => void;
 }) {
   const t = useTranslations('workspace.nav');
+  const large = useLargeNav();
   const signIn = useSignIn();
   // A guest has no lists: what needs an account sends them to sign in (FR-AUTH-002).
   const open = (view: View) => (data ? onOpen(view) : signIn());
@@ -152,7 +183,8 @@ function Home({
       <NavSection title={t('preferences')}>
         <NavItem icon={Settings} label={t('settings')} soon />
         <NavItem icon={Languages} label={t('language')} soon />
-        <ThemeRow />
+        {/* On a phone every theme is a page of the screen; in the panel, a dialog over the map. */}
+        <ThemeRow onMore={large ? () => onOpen({ kind: 'theme' }) : undefined} />
       </NavSection>
     </nav>
   );
@@ -169,6 +201,7 @@ interface OnMapButtonProps {
 /** The eye beside a list that shows or hides its cities on the map. */
 function OnMapButton({ list, shown, empty, onChange }: OnMapButtonProps) {
   const t = useTranslations('workspace.nav');
+  const large = useLargeNav();
   const Icon = shown ? Eye : EyeOff;
   return (
     <Button
@@ -180,31 +213,32 @@ function OnMapButton({ list, shown, empty, onChange }: OnMapButtonProps) {
       onClick={() => onChange(!shown)}
       // Darker than the row under it, which is lit already.
       className={cn(
-        'size-8 shrink-0 hover:bg-foreground/10 dark:hover:bg-foreground/10',
+        'shrink-0 hover:bg-foreground/10 dark:hover:bg-foreground/10',
+        large ? 'size-11' : 'size-8',
         !shown && 'text-muted-foreground',
       )}
     >
-      <Icon aria-hidden />
+      <Icon aria-hidden className={large ? 'size-5.5' : undefined} />
     </Button>
   );
 }
 
-const themes = [
-  { value: 'light', icon: Sun },
-  { value: 'dark', icon: Moon },
-  { value: 'system', icon: Monitor },
-] as const;
-
-/** The interface's theme as three small icon buttons at the end of a row; the map has its own. */
-function ThemeRow() {
+/**
+ * The interface's theme: one click switches between light and dark, as on the landing page, and
+ * a second button opens every theme, the dark grey and the system's among them. The map has its
+ * own light and colours.
+ */
+function ThemeRow({ onMore }: { onMore: (() => void) | undefined }) {
   const t = useTranslations('theme');
   const tNav = useTranslations('workspace.nav');
-  const { theme, setTheme } = useTheme();
-  const current = theme ?? 'system';
+  const large = useLargeNav();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const buttonClass = cn('shrink-0 text-muted-foreground', large ? 'size-11' : 'size-8');
+  const iconClass = large ? 'size-5.5' : 'size-4.5';
 
   return (
-    <div className="relative flex items-center gap-3 px-2.5 py-1.5 text-sm">
-      <Palette aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
+    <div className={cn(navRowClass(large), 'relative py-0 pr-0.5', large ? 'min-h-12' : 'min-h-9')}>
+      <Palette aria-hidden className={navIconClass(large)} />
       <span className="flex flex-1 items-center gap-1">
         {t('label')}
         {/* Above the row, as wide as the panel: below it the panel may end. */}
@@ -214,27 +248,34 @@ function ThemeRow() {
           className="inset-x-1 bottom-full mb-1"
         />
       </span>
-      <div role="group" aria-label={t('label')} className="flex rounded-lg bg-muted p-0.5">
-        {themes.map(({ value, icon: Icon }) => (
-          <button
-            key={value}
-            type="button"
-            aria-label={t(value)}
-            aria-pressed={current === value}
-            onClick={() => setTheme(value)}
-            className={cn(
-              'grid size-7 place-items-center rounded-md',
-              current === value
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <Icon aria-hidden className="size-3.5" />
-          </button>
-        ))}
-      </div>
+      <ThemeToggle className={buttonClass} iconClassName={iconClass} />
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t('more')}
+        onClick={onMore ?? (() => setDialogOpen(true))}
+        className={buttonClass}
+      >
+        <SlidersHorizontal aria-hidden className={iconClass} />
+      </Button>
+      {!onMore && (
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogContent className="sm:max-w-sm">
+            <DialogHeader>
+              <DialogTitle>{t('title')}</DialogTitle>
+              <DialogDescription>{t('description')}</DialogDescription>
+            </DialogHeader>
+            <ThemeChoices />
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
+}
+
+function ThemeTitle() {
+  const t = useTranslations('theme');
+  return <>{t('title')}</>;
 }
 
 function DefaultListView({
@@ -294,19 +335,20 @@ interface SubViewProps {
 /** A list in place of the navigation, with the way back above it. */
 function SubView({ title, count, action, onBack, children }: SubViewProps) {
   const t = useTranslations('workspace.nav');
+  const large = useLargeNav();
   return (
-    <div className="flex min-h-0 flex-col gap-2">
+    <div className={cn('flex min-h-0 flex-col', large ? 'gap-3' : 'gap-2')}>
       <div className="mt-1 flex items-center gap-2 border-b pr-2.5 pb-2">
         <Button
           variant="ghost"
           size="icon"
           aria-label={t('back')}
           onClick={onBack}
-          className="size-8 text-muted-foreground"
+          className={cn('text-muted-foreground', large ? 'size-11' : 'size-8')}
         >
-          <ArrowLeft />
+          <ArrowLeft className={large ? 'size-5.5' : undefined} />
         </Button>
-        <h3 className="min-w-0 flex-1 truncate font-semibold">{title}</h3>
+        <h3 className={cn('min-w-0 flex-1 truncate font-semibold', large && 'text-lg')}>{title}</h3>
         {count !== undefined && <NavCount count={count} />}
         {action}
       </div>
