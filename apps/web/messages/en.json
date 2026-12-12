@@ -348,18 +348,6 @@
       "close": "Close the panel",
       "backToMap": "Back to the map"
     },
-    "calendar": {
-      "title": "Trip calendar",
-      "years": "Year",
-      "summary": "{visits, plural, one {# visit} other {# visits}} on {days, plural, one {# day} other {# days}} in {year}",
-      "dayLabel": "{date}: {count, plural, one {# visit} other {# visits}}, {cities}",
-      "citiesOfDay": "Cities of the day",
-      "less": "Less",
-      "more": "More",
-      "period": "The calendar covers the days from {from}, from which on every visit has a day.",
-      "before": "{count, plural, one {# earlier visit is} other {# earlier visits are}} not on it.",
-      "notShown": "The calendar needs a period in which every visit has a day. {count, plural, =0 {Log a visit with its day to start it.} other {Your # visits have no day or a less exact date for now.}}"
-    },
     "north": "Turn the map north up",
     "zoom": "Zoom",
     "zoomIn": "Zoom in",
@@ -408,7 +396,8 @@
       "private": "Private",
       "loadFailed": "This could not be loaded. Try again later.",
       "themeInfo": "This theme changes only the interface. To set the map’s own light and colours, open the map look at the top right of the map.",
-      "themeInfoLabel": "About the theme"
+      "themeInfoLabel": "About the theme",
+      "statistics": "Statistics"
     }
   },
   "lists": {
@@ -454,5 +443,86 @@
   },
   "confirm": {
     "cancel": "Cancel"
+  },
+  "profile": {
+    "private": "Private profile",
+    "you": "You",
+    "tabs": "Profile",
+    "statistics": "Statistics",
+    "map": "Map",
+    "lists": "Lists",
+    "soon": "Soon",
+    "backToMap": "Back to the map"
+  },
+  "statistics": {
+    "pageTitle": "Statistics of {name}",
+    "period": {
+      "label": "Period",
+      "all": "All time",
+      "month": "This month",
+      "year": "This year",
+      "lastYear": "Last year",
+      "threeYears": "Last 3 years",
+      "custom": "Custom",
+      "from": "From",
+      "to": "To",
+      "apply": "Show",
+      "range": "{from} – {to}",
+      "since": "Since {from}",
+      "until": "Until {to}"
+    },
+    "summary": {
+      "label": "Summary",
+      "cities": "Cities",
+      "countries": "Countries",
+      "visits": "Visits",
+      "travelDays": "Travel days",
+      "livedIn": "Lived in",
+      "travelDaysNote": "Days with a visit that has its day",
+      "livedInNote": "Counted among the cities, in all time only"
+    },
+    "notCounted": "{count, plural, one {# more visit may lie in this period but is not counted, as its date is not exact enough.} other {# more visits may lie in this period but are not counted, as their dates are not exact enough.}}",
+    "empty": "No visits in this period.",
+    "emptyOwn": "No visits in this period. Visits you log on a city's page count here.",
+    "private": "This profile is private: its statistics are shown only to its owner.",
+    "countries": {
+      "title": "Countries",
+      "cityCount": "{count, plural, one {# city} other {# cities}}",
+      "visitCount": "{count, plural, one {# visit} other {# visits}}",
+      "regions": "Regions of {country}",
+      "noRegion": "No region",
+      "showAll": "Show all {count}",
+      "showFewer": "Show fewer"
+    },
+    "cities": {
+      "title": "Most visited cities",
+      "visits": "{count, plural, one {# visit} other {# visits}}",
+      "livedIn": "Lived in",
+      "more": "{count, plural, one {and # more city} other {and # more cities}}"
+    },
+    "record": {
+      "title": "Records",
+      "busiestDay": "Most cities in one day",
+      "busiestDayValue": "{count} cities",
+      "none": "No day with more than one city yet.",
+      "topCountry": "Most visited country"
+    },
+    "log": {
+      "title": "Visits by month",
+      "monthSummary": "{days, plural, one {# day} other {# days}}, {visits, plural, one {# visit} other {# visits}}",
+      "onlyDays": "Only visits with their day are listed here."
+    },
+    "calendar": {
+      "title": "Trip calendar",
+      "years": "Year",
+      "summary": "{visits, plural, one {# visit} other {# visits}} on {days, plural, one {# day} other {# days}} in {year}",
+      "dayLabel": "{date}: {count, plural, one {# visit} other {# visits}}, {cities}",
+      "citiesOfDay": "Cities of the day",
+      "less": "Less",
+      "more": "More",
+      "period": "The calendar covers the days from {from}, from which on every visit of the period has a day.",
+      "before": "{count, plural, one {# visit of the period is} other {# visits of the period are}} not on it, as {count, plural, one {it has} other {they have}} a less exact date or {count, plural, one {lies} other {lie}} before.",
+      "notShown": "The calendar needs days on which every visit has a day. {count, plural, =0 {Visits logged with their day show up here.} other {The # visits of this period have no day or a less exact date.}}"
+    }
   }
 }

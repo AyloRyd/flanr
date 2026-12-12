@@ -4,7 +4,7 @@
 |---|---|
 | Document | Software Requirements Specification (SRS) |
 | Product | Flanr |
-| Version | 0.51 |
+| Version | 0.52 |
 | Status | Draft |
 | Author | Andrii Malyshkin |
 | Date | 2026-12-11 |
@@ -65,6 +65,7 @@
 | 0.49 | 2026-12-11 | A. Malyshkin | The map settings lose their main switch for the visited cities: the eye beside the Visited list shows and hides them (§6.1). The theme button in the header of the landing page switches to the other theme in one click (§6.1) |
 | 0.50 | 2026-12-11 | A. Malyshkin | In the city panel the actions and the community rating share their row in halves (§6.1) |
 | 0.51 | 2026-12-11 | A. Malyshkin | Open issues on following in the MVP (OI-030) and on what the countries and regions screen shows (OI-031); OI-025 also asks where the summary statistics are shown |
+| 0.52 | 2026-12-11 | A. Malyshkin | Statistics for a chosen period: all time, ready periods or any range of days, with which visits count in a period (FR-STAT-007). The statistics are a tab of the profile, also of other users (§6.1); OI-025 resolved. The regions of a country are shown with it (FR-STAT-002) |
 
 ---
 
@@ -988,7 +989,7 @@ Each mode MUST have a legend. The user MAY choose to show the value of the mode 
 #### FR-STAT-002 — Statistics by country and region
 **Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Concept §Map and statistics
 
-**Description.** The system MUST show visual statistics per country and per first-level region, at least the number of visited cities and visits in each.
+**Description.** The system MUST show visual statistics per country and per first-level region, at least the number of visited cities and visits in each. The regions of a country are shown with the country.
 
 **Acceptance criteria.**
 1. Given a user with visits in Germany and France, then each country is shown with its numbers of cities and visits.
@@ -1036,6 +1037,19 @@ This is a tentative decision for the MVP and will be revisited after the MVP, se
 **Priority:** Could · **Release:** Later · **Status:** Draft · **Source:** Concept §Map and statistics
 
 **Description.** The system MAY show which cities were visited in a year month by month, either by switching between months or by gradually filling in the map. Details will be defined closer to implementation.
+
+#### FR-STAT-007 — Statistics for a chosen period
+**Priority:** Must · **Release:** MVP · **Status:** Draft · **Source:** Owner, 2026-12-11
+
+**Description.** The statistics of a user MUST be shown for a period the viewer chooses: all time, which is the default, ready periods such as this month, this year, last year and the last three years (the current year and the two before it), and any range of days. All statistics of FR-STAT-001…003 follow the chosen period, and the period is part of the page's address, so that it can be shared. A visit counts in a period only if its whole date lies in it: a visit in July 2025 counts in 2025 but not in the period from 15 July 2025. Undated visits count only in a period that starts at the beginning and does not end before the registration date, as they lie anywhere before it (BR-002). Lived-in cities count only in all time (BR-016). The statistics MUST say how many visits may lie in the period but are not counted because their date is not exact enough. Within the period, the trip calendar covers only the days from which on every visit that may lie in the period has a day (FR-STAT-003).
+
+**Acceptance criteria.**
+1. Given visits on 2025-07-10, in July 2025 and in 2025, when the period is 2025, then all three count.
+2. Given the same visits, when the period is from 2025-07-01 to 2025-07-31, then two visits count and the statistics say that one more may lie in the period.
+3. Given a user with undated visits who registered on 2026-03-01, when the period is 2025, then the undated visits do not count and the statistics say how many may lie in the period.
+4. Given a lived-in city without visits, when the period is all time, then it counts as a visited city; when the period is this year, then it does not.
+
+**Related.** BR-012, BR-016, FR-STAT-004, OI-008.
 
 ### 4.9 Search (`FR-SRCH`)
 
@@ -1417,7 +1431,7 @@ The web client MUST be responsive and usable on desktop and mobile screens. It i
 | City page | The full page of a city: everything of the city panel and a small map with the boundary. On small screens a back button at the top right leads back to the map. The page that search engines index |
 | Left panel | At the left of the map, over its whole height, opened and closed by the button before the search bar, and closed by a cross at its top right. It leads to everything in Flanr: Flanr's name at the top (its logo later); the feed; the Visited and Planned lists and the Wishlist, each with an eye that shows or hides its cities on the map, inactive while the list is empty; the user's custom lists; countries and regions; recently opened; contributions; then the settings, the language and the theme of the interface, with an info icon whose note says that it changes only the interface and that the map's light and colours are chosen in the map's look at the top right of the map. At the bottom the account (avatar, name, email address), which opens the account menu beside the panel, its bottom in line with the account's: the profile, the settings, the account and signing out; beside it a button to sign out; and a link to Flanr's source code on GitHub. What Flanr does not have yet is shown inactive and marked as coming. A list opens inside the panel in place of the navigation, with a way back: Visited and Planned with their cities, the custom lists with their titles and numbers of cities, and a custom list with its cities, which open on the map. A guest sees the same navigation with an offer to sign in in place of the account. Small screens have no left panel; the account screen has the same navigation |
 | Account screen | On small screens, over the whole map: the account (profile, settings, account management, signing out) and the navigation of the left panel. Its bottom bar is hidden; going back closes it |
-| Profile | Profile information, lists, ratings, map, statistics |
+| Profile | Profile information, lists, ratings, map, statistics. The statistics are a tab of the profile, for the own profile and for others whose profile the viewer may see (FR-PRIV-001): the period to choose (FR-STAT-007), the summary (FR-STAT-001), the trip calendar (FR-STAT-003), the countries with their regions (FR-STAT-002), the most visited cities, the day with the most cities, and the visits month by month |
 | List page | Title, description, entries with notes |
 | Search | Cities and lists with filters and sorting |
 | Onboarding | Quick adding of past visits |
@@ -1586,7 +1600,7 @@ City pages are the main way new people find Flanr, so public pages must be reada
 | OI-022 | The population threshold above which city pages are indexed by search engines (NFR-SEO-006). | SEO | Resolved 2026-11-17: 50,000 people, plus a hand-picked list of well-known smaller cities, see NFR-SEO-006 |
 | OI-023 | How many cities one addition by rules can add (FR-LIST-008), and what the preview shows when the rules match more, for example all villages of a country. | Lists | Open, before R2 |
 | OI-024 | How suggested rules are found (FR-LIST-009): how many cities of a list or of the default lists it takes, which population thresholds are offered, and how dismissed suggestions are remembered. | Lists | Open |
-| OI-025 | Where the trip calendar (FR-STAT-003) and the summary statistics (FR-STAT-001) are shown, now that the calendar is not in the left panel of the map: on a statistics screen of their own or on the profile. Its last day must be the user's today; the API now ends it on the latest date anywhere on Earth. | Statistics | Open |
+| OI-025 | Where the trip calendar (FR-STAT-003) and the summary statistics (FR-STAT-001) are shown, now that the calendar is not in the left panel of the map: on a statistics screen of their own or on the profile. Its last day must be the user's today; the API now ends it on the latest date anywhere on Earth. | Statistics | Resolved 2026-12-11: on the statistics tab of the profile, for a chosen period, see FR-STAT-007 and §6.1 |
 | OI-026 | What happens to the note of a planned city when the user logs a visit to it and the city moves to the Visited list (FR-LIST-010): it is kept with the city, moved to the first visit, or dropped after a warning. | Lists | Open, before R2 |
 | OI-027 | Details of connected AI assistants (FR-AI-001…002): the protocol, which actions are offered and with which permissions, whether deleting is allowed, limits per assistant, and how a Google Maps link in a note is matched to a place in Flanr (FR-LIST-010). | AI assistants | Open |
 | OI-028 | Separate themes for the interface and for the map in the settings: which choices each has, and whether the map follows the interface by default. | UI | Resolved 2026-12-07: the map settings have a map theme of light, dark or system, the system by default; the theme of the left panel changes only the interface, §6.1 |
@@ -1608,7 +1622,7 @@ City pages are the main way new people find Flanr, so public pages must be reada
 | Rating cities | BR-005…BR-009, FR-RATE-001…008, FR-CITY-003, FR-SRCH-003 |
 | Lists | BR-004, FR-LIST-001…011, FR-MAP-006, FR-SRCH-004 |
 | AI assistants | FR-AI-001…002, FR-LIST-010 |
-| Map and statistics | FR-MAP-001…009, FR-STAT-001…006, FR-IMP-001, BR-014, §6.1 |
+| Map and statistics | FR-MAP-001…009, FR-STAT-001…007, FR-IMP-001, BR-014, §6.1 |
 | Social features | FR-PROF-004, FR-SOC-001…006, FR-SRCH-005 |
 | Privacy | BR-013, FR-PRIV-001…003, FR-LIST-005 |
 | Photos and attachments | FR-ATT-001…002 |

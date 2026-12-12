@@ -1,6 +1,7 @@
 'use client';
 
 import type { TripCalendar } from '@flanr/shared';
+import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { calendarYears, yearGrid, type CalendarDay } from '@/lib/calendar-grid';
@@ -20,17 +21,16 @@ const weekWidth = 14;
 
 interface TripCalendarViewProps {
   calendar: TripCalendar;
-  /** Names of the user's cities by ID. */
+  /** Names of the cities of the calendar by ID. */
   names: Map<number, string>;
-  onSelectCity: (cityId: number) => void;
 }
 
 /**
- * The trip calendar (FR-STAT-003, FR-STAT-004): the days of a year coloured by their visits, as
- * the GitHub contribution graph does, with the period it covers and the visits before it.
+ * The trip calendar within the chosen period (FR-STAT-003, FR-STAT-004, FR-STAT-007): the days
+ * of a year coloured by their visits, with the days it covers and the visits not on it.
  */
-export function TripCalendarView({ calendar, names, onSelectCity }: TripCalendarViewProps) {
-  const t = useTranslations('workspace.calendar');
+export function TripCalendarView({ calendar, names }: TripCalendarViewProps) {
+  const t = useTranslations('statistics.calendar');
   const format = useFormatter();
   const years = calendarYears(calendar);
   const [year, setYear] = useState(years[0] ?? 0);
@@ -169,13 +169,12 @@ export function TripCalendarView({ calendar, names, onSelectCity }: TripCalendar
           <ul className="mt-1 flex flex-wrap gap-1" aria-label={t('citiesOfDay')}>
             {selectedDay.cityIds.map((cityId, index) => (
               <li key={`${cityId}-${index}`}>
-                <button
-                  type="button"
-                  onClick={() => onSelectCity(cityId)}
-                  className="rounded-full bg-secondary px-2 py-0.5 hover:bg-muted"
+                <Link
+                  href={`/map/cities/${cityId}`}
+                  className="block rounded-md bg-secondary px-2 py-0.5 hover:bg-muted"
                 >
                   {names.get(cityId) ?? cityId}
-                </button>
+                </Link>
               </li>
             ))}
           </ul>

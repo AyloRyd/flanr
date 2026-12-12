@@ -14,6 +14,7 @@ import { createDefaultListStore } from './default-lists.ts';
 import { loadEnv } from './env.ts';
 import { createListStore } from './lists.ts';
 import { createLivedCityStore } from './lived-cities.ts';
+import { createStatisticsStore } from './statistics.ts';
 import { createRatingStore } from './ratings.ts';
 import { createVisitStore } from './visits.ts';
 import {
@@ -41,6 +42,7 @@ const app = createApp({
       : deleteUserByAuthProviderId(sql, event.authProviderId),
   visits: createVisitStore(sql),
   livedCities: createLivedCityStore(sql),
+  statistics: createStatisticsStore(sql),
   defaultLists: createDefaultListStore(sql),
   ratings: createRatingStore(sql),
   lists: createListStore(sql),

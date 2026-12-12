@@ -28,6 +28,8 @@ import { defaultListPaths, registerDefaultListRoutes } from './default-list-rout
 import type { DefaultListStore } from './default-lists.ts';
 import { livedCityPaths, registerLivedCityRoutes } from './lived-city-routes.ts';
 import type { LivedCityStore } from './lived-cities.ts';
+import { registerStatisticsRoutes } from './statistics-routes.ts';
+import type { StatisticsStore } from './statistics.ts';
 import { listPaths, registerListRoutes } from './list-routes.ts';
 import { registerListSearchRoutes } from './list-search-routes.ts';
 import type { ListStore } from './lists.ts';
@@ -62,6 +64,7 @@ export interface AppDependencies {
   lists: ListStore;
   profiles: ProfileStore;
   accounts: AccountStore;
+  statistics: StatisticsStore;
   /** The current time; replaced in tests. */
   now?: () => Date;
   writeRateLimit?: RateLimitOptions;
@@ -125,6 +128,7 @@ export function createApp({
   lists,
   profiles,
   accounts,
+  statistics,
   now = () => new Date(),
   writeRateLimit = defaultWriteRateLimit,
 }: AppDependencies) {
@@ -198,6 +202,7 @@ export function createApp({
   registerProfileRoutes(app, profiles);
   registerAccountRoutes(app, { accounts, visits, livedCities, defaultLists, ratings, lists }, now);
   registerUserContentRoutes(app, { profiles, defaultLists, ratings, lists });
+  registerStatisticsRoutes(app, { statistics, profiles }, now);
 
   // Clerk reports created, changed and deleted accounts here (FR-AUTH-003…005, FR-AUTH-009).
   app.post('/webhooks/clerk', async (c) => {

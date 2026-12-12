@@ -6,6 +6,7 @@ import { createApp } from './app.ts';
 import { noDefaultListStore } from './default-lists.ts';
 import { noListStore } from './lists.ts';
 import { noLivedCityStore } from './lived-cities.ts';
+import { noStatisticsStore } from './statistics.ts';
 import { noRatingStore } from './ratings.ts';
 import { noProfileStore } from './users.ts';
 import { noVisitStore } from './visits.ts';
@@ -33,6 +34,7 @@ const app = createApp({
   applyUserEvent: async () => {},
   visits: noVisitStore,
   livedCities: noLivedCityStore,
+  statistics: noStatisticsStore,
   defaultLists: noDefaultListStore,
   ratings: noRatingStore,
   lists: noListStore,

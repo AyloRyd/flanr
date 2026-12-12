@@ -7,6 +7,7 @@ import type { Sql } from '../src/db.ts';
 import { createDefaultListStore } from '../src/default-lists.ts';
 import { createListStore } from '../src/lists.ts';
 import { createLivedCityStore } from '../src/lived-cities.ts';
+import { createStatisticsStore } from '../src/statistics.ts';
 import { createRatingStore } from '../src/ratings.ts';
 import { createProfileStore, ensureUser } from '../src/users.ts';
 import { createVisitStore } from '../src/visits.ts';
@@ -45,6 +46,7 @@ export function createTestApi(sql: Sql): TestApi {
     applyUserEvent: async () => {},
     visits: createVisitStore(sql),
     livedCities: createLivedCityStore(sql),
+    statistics: createStatisticsStore(sql),
     defaultLists: createDefaultListStore(sql),
     ratings: createRatingStore(sql),
     lists: createListStore(sql),

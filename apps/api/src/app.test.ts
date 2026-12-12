@@ -10,6 +10,7 @@ import { noLivedCityStore } from './lived-cities.ts';
 import { noRatingStore } from './ratings.ts';
 import { noProfileStore } from './users.ts';
 import { noVisitStore } from './visits.ts';
+import { noStatisticsStore } from './statistics.ts';
 
 const user: CurrentUser = {
   id: 1,
@@ -42,6 +43,7 @@ const dependencies: AppDependencies = {
   lists: noListStore,
   profiles: noProfileStore,
   accounts: noAccountStore,
+  statistics: noStatisticsStore,
 };
 
 describe('GET /health', () => {

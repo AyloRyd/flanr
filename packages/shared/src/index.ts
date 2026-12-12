@@ -17,3 +17,4 @@ export * from './city.ts';
 export * from './rating-colors.ts';
 export * from './user-map.ts';
 export * from './trip-calendar.ts';
+export * from './statistics.ts';
