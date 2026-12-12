@@ -10,13 +10,14 @@ import { cn } from '@/lib/utils';
 /** What each theme looks like, drawn with fixed colours so every one shows in any theme. */
 const previews: Record<ThemeChoice, string> = {
   light: 'bg-white',
-  dark: 'bg-[oklch(0.17_0_0)]',
+  dark: 'bg-black',
   dim: 'bg-[oklch(0.27_0_0)]',
-  // Light at the top left and dark at the bottom right, as the device may be either.
-  system: 'bg-[linear-gradient(135deg,white_50%,oklch(0.17_0_0)_50%)]',
+  // Light at the top left and dark at the bottom right, as the device may be either. The
+  // picture starts under the border, or it repeats there as thin light lines at the edges.
+  system: 'bg-[linear-gradient(135deg,white_50%,black_50%)] bg-origin-border',
 };
 
-/** Every theme of the interface, each with a small picture of it (§6.1). */
+/** Every theme of the interface from light to dark, each with a small picture of it (§6.1). */
 export function ThemeChoices({ large = false }: { large?: boolean }) {
   const t = useTranslations('theme');
   const { theme, setTheme } = useTheme();

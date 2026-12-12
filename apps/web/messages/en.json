@@ -18,7 +18,7 @@
     "light": "Light",
     "lightHint": "White, for the day",
     "dark": "Dark",
-    "darkHint": "Near black, for the night",
+    "darkHint": "Pure black, best for OLED screens",
     "dim": "Dark grey",
     "dimHint": "Dark, but softer than black",
     "system": "System",

@@ -80,19 +80,20 @@
 .dark,
 .dim {
   color-scheme: dark;
-  --background: oklch(0.17 0 0);
+  /* Pure black, which an OLED screen shows with its pixels off. */
+  --background: oklch(0 0 0);
   --foreground: oklch(0.96 0 0);
-  --card: oklch(0.21 0 0);
+  --card: oklch(0.15 0 0);
   --card-foreground: oklch(0.96 0 0);
-  --popover: oklch(0.23 0 0);
+  --popover: oklch(0.18 0 0);
   --popover-foreground: oklch(0.96 0 0);
   --primary: oklch(0.67 0.2 15);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.26 0 0);
+  --secondary: oklch(0.21 0 0);
   --secondary-foreground: oklch(0.96 0 0);
-  --muted: oklch(0.26 0 0);
+  --muted: oklch(0.21 0 0);
   --muted-foreground: oklch(0.71 0 0);
-  --accent: oklch(0.28 0 0);
+  --accent: oklch(0.23 0 0);
   --accent-foreground: oklch(0.96 0 0);
   --destructive: oklch(0.7 0.19 22);
   --border: oklch(1 0 0 / 12%);
@@ -100,7 +101,7 @@
   --ring: oklch(0.96 0 0);
 }
 
-/* Dark grey: the dark theme a few steps lighter, for those who find it too black. */
+/* Dark grey: between the light theme and the black one, for those who find black too stark. */
 .dim {
   --background: oklch(0.27 0 0);
   --card: oklch(0.3 0 0);
