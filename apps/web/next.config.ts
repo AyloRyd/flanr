@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   // Hosts besides localhost that may open the dev server, such as a phone on the same network.
   // Next.js blocks the scripts of the dev server for other hosts.
   allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS?.split(',').filter(Boolean) ?? [],
+  // The Next.js badge in the corner of the dev server covers the map controls on phones.
+  devIndicators: false,
   // Workspace packages ship TypeScript sources, so Next.js compiles them.
   transpilePackages: ['@flanr/shared'],
   // The map loads the city tiles of the API from the site's own origin (FR-MAP-003), so the
