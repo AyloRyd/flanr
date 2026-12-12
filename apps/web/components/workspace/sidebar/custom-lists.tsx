@@ -13,7 +13,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useLargeNav } from '@/components/workspace/sidebar/nav-item';
 import { createList, loadListCities, loadMyLists } from '@/lib/list-actions';
+import { cn } from '@/lib/utils';
 
 /** What a request of the panel has brought so far. */
 type Loaded<T> = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; value: T };
@@ -48,6 +50,7 @@ interface CustomListsProps {
 /** The user's custom lists with their numbers of cities. */
 export function CustomLists({ onOpen, version }: CustomListsProps) {
   const t = useTranslations('workspace.nav');
+  const large = useLargeNav();
   const lists = useLoaded(loadMyLists, String(version));
 
   return (
@@ -62,16 +65,24 @@ export function CustomLists({ onOpen, version }: CustomListsProps) {
               <button
                 type="button"
                 onClick={() => onOpen(list)}
-                className="group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-muted"
+                className={cn(
+                  'group flex w-full items-center gap-3 rounded-lg text-left hover:bg-muted',
+                  large ? 'px-3 py-3' : 'px-2.5 py-2',
+                )}
               >
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5 text-sm font-medium">
+                  <span
+                    className={cn(
+                      'flex items-center gap-1.5 font-medium',
+                      large ? 'text-base' : 'text-sm',
+                    )}
+                  >
                     <span className="truncate">{list.title}</span>
                     {list.visibility === 'private' && (
                       <Lock aria-label={t('private')} className="size-3 shrink-0" />
                     )}
                   </span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className={cn('text-muted-foreground', large ? 'text-sm' : 'text-xs')}>
                     {t('cityCount', { count: list.entryCount })}
                   </span>
                 </span>
@@ -97,6 +108,7 @@ export function CustomListCities({
   onSelect: (city: CitySummary) => void;
 }) {
   const t = useTranslations('workspace.nav');
+  const large = useLargeNav();
   const cities = useLoaded(() => loadListCities(list.id), String(list.id));
 
   if (cities.state === 'loading') return <Placeholder rows={Math.min(list.entryCount, 6) || 1} />;
@@ -109,14 +121,24 @@ export function CustomListCities({
           <button
             type="button"
             onClick={() => onSelect(city)}
-            className="flex w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left hover:bg-muted"
+            className={cn(
+              'flex w-full items-center gap-3 rounded-lg text-left hover:bg-muted',
+              large ? 'px-3 py-2.5' : 'px-2.5 py-1.5',
+            )}
           >
             <span className="w-5 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
               {index + 1}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm">{city.name}</span>
-              <span className="block truncate text-xs text-muted-foreground">
+              <span className={cn('block truncate', large ? 'text-base' : 'text-sm')}>
+                {city.name}
+              </span>
+              <span
+                className={cn(
+                  'block truncate text-muted-foreground',
+                  large ? 'text-sm' : 'text-xs',
+                )}
+              >
                 {[city.region, city.country.name].filter(Boolean).join(', ')}
               </span>
             </span>
@@ -130,6 +152,7 @@ export function CustomListCities({
 /** A small button that makes a new list in a dialog. */
 export function NewListButton({ onCreated }: { onCreated: () => void }) {
   const t = useTranslations('lists');
+  const large = useLargeNav();
   const [open, setOpen] = useState(false);
 
   return (
@@ -138,7 +161,7 @@ export function NewListButton({ onCreated }: { onCreated: () => void }) {
         variant="outline"
         size="sm"
         onClick={() => setOpen(true)}
-        className="h-7 shrink-0 px-2"
+        className={cn('shrink-0', large ? 'h-9 px-3 text-sm' : 'h-7 px-2')}
       >
         <Plus aria-hidden />
         {t('new')}
