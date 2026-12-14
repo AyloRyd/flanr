@@ -88,19 +88,17 @@ export function TripCalendar({ stats, today }: TripCalendarProps) {
   // The first day the calendar shows: whether it starts later, so the days before are hatched.
   const firstShown = layout.kind === 'years' ? years.at(-1)?.from : from;
   const startsInside = firstShown !== undefined && firstShown !== null && firstShown < calendarFrom;
+  const note =
+    notPlaced > 0
+      ? t('notPlaced', { count: notPlaced, date: longDate(calendarFrom) })
+      : startsInside
+        ? t('startsOn', { date: longDate(calendarFrom) })
+        : null;
 
   return (
-    <CalendarSection
-      legend={<Legend hatched={startsInside} />}
-      note={
-        notPlaced > 0
-          ? t('notPlaced', { count: notPlaced, date: longDate(calendarFrom) })
-          : startsInside
-            ? t('startsOn', { date: longDate(calendarFrom) })
-            : null
-      }
-    >
+    <CalendarSection legend={<Legend hatched={startsInside} />}>
       <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_15rem]">
+        {/* The note ends the calendar's own column, so the chosen day's cities never move it. */}
         <div onKeyDown={moveAlongDays} className="flex min-w-0 flex-col gap-6">
           {layout.kind === 'months' ? (
             <div
@@ -133,6 +131,7 @@ export function TripCalendar({ stats, today }: TripCalendarProps) {
               )}
             </>
           )}
+          {note && <CalendarNote text={note} />}
         </div>
         <DayDetails
           date={selected}
@@ -146,7 +145,8 @@ export function TripCalendar({ stats, today }: TripCalendarProps) {
 
 interface CalendarSectionProps {
   legend?: ReactNode;
-  note: string | null;
+  /** Shown in place of the calendar, when the period has none. */
+  note?: string;
   children?: ReactNode;
 }
 
@@ -161,9 +161,13 @@ function CalendarSection({ legend, note, children }: CalendarSectionProps) {
         {legend}
       </div>
       {children}
-      {note && <p className="max-w-3xl text-sm text-muted-foreground">{note}</p>}
+      {note && <CalendarNote text={note} />}
     </section>
   );
+}
+
+function CalendarNote({ text }: { text: string }) {
+  return <p className="max-w-3xl text-sm text-muted-foreground">{text}</p>;
 }
 
 /** Moves the focus to the day with visits before or after, in the order of the dates. */
