@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { ProfileHeading } from '@/components/stats/profile-heading';
 import { StatsView } from '@/components/stats/stats-view';
 import { loadProfile, loadStats } from '@/lib/stats-page';
 import { periodFromSearch } from '@/lib/stats-period';
@@ -35,7 +34,7 @@ export default async function StatsPage({
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-8 sm:px-6 sm:py-12">
-      <ProfileHeading profile={profile} />
+      <h1 className="sr-only">{t('heading', { name: profile.displayName })}</h1>
       {stats ? (
         <StatsView
           stats={stats}

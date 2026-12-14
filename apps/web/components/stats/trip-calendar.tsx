@@ -2,7 +2,18 @@
 
 import { lastDayOfMonth, type StatsCity, type StatsPeriod, type UserStats } from '@flanr/shared';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { calendarLayout, type CalendarYear } from '@/lib/stats-calendar';
 import type { Month } from '@/lib/stats-period';
@@ -42,7 +53,8 @@ interface TripCalendarProps {
 /**
  * The dated visits of the period day by day (FR-STAT-003): a short period as the grids of its
  * months, a longer one as a row of weeks per year. Days before the calendar starts are hatched,
- * since visits without a day may lie on them. A chosen day lists its cities.
+ * since visits without a day may lie on them. Pointing at a day shows its date and the number
+ * of its cities; a chosen day lists them.
  */
 export function TripCalendar({ stats, today }: TripCalendarProps) {
   const t = useTranslations('stats.calendar');
@@ -50,6 +62,7 @@ export function TripCalendar({ stats, today }: TripCalendarProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   const [allYears, setAllYears] = useState(false);
+  const tip = useRef<DayTipHandle>(null);
   const visits = useMemo(
     () => new Map(stats.days.map((day) => [day.date, day.cityIds])),
     [stats.days],
@@ -94,12 +107,33 @@ export function TripCalendar({ stats, today }: TripCalendarProps) {
       : startsInside
         ? t('startsOn', { date: longDate(calendarFrom) })
         : null;
+  const describeDay = (date: string) => {
+    const day = format.dateTime(utcDay(date), { dateStyle: 'full', timeZone: 'UTC' });
+    return date < calendarFrom
+      ? t('dayBefore', { date: day })
+      : t('day', { date: day, count: new Set(visits.get(date)).size });
+  };
 
   return (
     <CalendarSection legend={<Legend hatched={startsInside} />}>
       <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_15rem]">
         {/* The note ends the calendar's own column, so the chosen day's cities never move it. */}
-        <div onKeyDown={moveAlongDays} className="flex min-w-0 flex-col gap-6">
+        <div
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') tip.current?.hide();
+            moveAlongDays(event);
+          }}
+          onPointerOver={(event) => {
+            // A tap chooses the day, which lists its cities anyway.
+            if (event.pointerType !== 'touch') pointAtDay(event.target, tip.current);
+          }}
+          onPointerLeave={() => tip.current?.hide()}
+          onFocus={(event) => {
+            if (event.target.matches(':focus-visible')) pointAtDay(event.target, tip.current);
+          }}
+          onBlur={() => tip.current?.hide()}
+          className="flex min-w-0 flex-col gap-6"
+        >
           {layout.kind === 'months' ? (
             <div
               className={cn(
@@ -139,6 +173,7 @@ export function TripCalendar({ stats, today }: TripCalendarProps) {
           cities={cities}
         />
       </div>
+      <DayTip ref={tip} describe={describeDay} />
     </CalendarSection>
   );
 }
@@ -183,6 +218,80 @@ function moveAlongDays(event: KeyboardEvent<HTMLElement>) {
   event.preventDefault();
   const target = edge === 'first' ? 0 : edge === 'last' ? days.length - 1 : index + (step ?? 0);
   days[Math.min(Math.max(target, 0), days.length - 1)]?.focus();
+}
+
+/** Shows the note of the day under the pointer or the focus, and hides it away from the days. */
+function pointAtDay(target: EventTarget, tip: DayTipHandle | null) {
+  if (!tip || !(target instanceof Element)) return;
+  const cell = target.closest<HTMLElement>('[data-day]');
+  if (cell?.dataset.day) tip.show(cell.dataset.day, cell.getBoundingClientRect());
+  // In the gaps between the days the note stays, so that it does not flicker.
+  else if (!target.closest('[data-days]')) tip.hide();
+}
+
+interface DayTipHandle {
+  show: (date: string, anchor: DOMRect) => void;
+  hide: () => void;
+}
+
+interface DayTipProps {
+  ref: Ref<DayTipHandle>;
+  describe: (date: string) => string;
+}
+
+/**
+ * The note over the day that the pointer or the keyboard is on: its date and the number of its
+ * cities, without their names. Its state is its own, so that pointing at the days does not draw
+ * the whole calendar again. It hides when anything scrolls, since that moves the day.
+ */
+function DayTip({ ref, describe }: DayTipProps) {
+  const [shown, setShown] = useState<{ date: string; anchor: DOMRect } | null>(null);
+  useImperativeHandle(
+    ref,
+    () => ({
+      show: (date, anchor) =>
+        setShown((current) => (current?.date === date ? current : { date, anchor })),
+      hide: () => setShown(null),
+    }),
+    [],
+  );
+  useEffect(() => {
+    if (!shown) return;
+    const hide = () => setShown(null);
+    window.addEventListener('scroll', hide, { capture: true, passive: true });
+    return () => window.removeEventListener('scroll', hide, { capture: true });
+  }, [shown]);
+
+  return shown
+    ? createPortal(<TipBox text={describe(shown.date)} anchor={shown.anchor} />, document.body)
+    : null;
+}
+
+/** How far the note keeps from the edges of the window. */
+const tipMargin = 8;
+
+/** The note itself, in the look of the other notes of Flanr (InfoTip), above the day. */
+function TipBox({ text, anchor }: { text: string; anchor: DOMRect }) {
+  const box = useRef<HTMLDivElement>(null);
+  // Centred over the day, but inside the window; its width is known only once it is drawn.
+  useLayoutEffect(() => {
+    const node = box.current;
+    if (!node) return;
+    const left = anchor.left + anchor.width / 2 - node.offsetWidth / 2;
+    const mostLeft = window.innerWidth - tipMargin - node.offsetWidth;
+    node.style.left = `${Math.max(tipMargin, Math.min(left, mostLeft))}px`;
+  }, [anchor, text]);
+
+  return (
+    <div
+      ref={box}
+      role="tooltip"
+      style={{ top: anchor.top - 6 }}
+      className="pointer-events-none fixed z-50 -translate-y-full rounded-lg border bg-popover px-2.5 py-1.5 text-xs whitespace-nowrap text-popover-foreground shadow-md"
+    >
+      {text}
+    </div>
+  );
 }
 
 interface YearStripProps {
@@ -236,7 +345,7 @@ function YearStrip({ year, visits, context }: YearStripProps) {
               </span>
             ))}
           </div>
-          <div className="grid grid-flow-col grid-rows-7 gap-[3px]" style={columns}>
+          <div data-days className="grid grid-flow-col grid-rows-7 gap-[3px]" style={columns}>
             {grid.weeks.flatMap((week, weekIndex) =>
               week.map((day, weekday) =>
                 day ? (
@@ -278,7 +387,7 @@ function MonthGrid({ month, period, visits, context }: MonthGridProps) {
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-lg font-semibold">{monthLabel(month)}</h3>
-      <div className="grid grid-cols-7 gap-1 text-center text-xs tabular-nums">
+      <div data-days className="grid grid-cols-7 gap-1 text-center text-xs tabular-nums">
         {weekdays.map((name, index) => (
           <span key={index} aria-hidden className="pb-1 text-muted-foreground">
             {name}
@@ -328,16 +437,21 @@ function DayCell({ day, inPeriod, context, numbered = false }: DayCellProps) {
       </span>
     );
   }
+  // The other days carry their date too, for the note that the pointer shows over each.
   if (!day.covered) {
     return (
-      <span aria-hidden className={cn(shape, 'hatched text-foreground/20')}>
+      <span aria-hidden data-day={day.date} className={cn(shape, 'hatched text-foreground/20')}>
         {number !== null && <span className="text-muted-foreground">{number}</span>}
       </span>
     );
   }
   if (day.level === 0) {
     return (
-      <span aria-hidden className={cn(shape, 'bg-foreground/10 text-muted-foreground')}>
+      <span
+        aria-hidden
+        data-day={day.date}
+        className={cn(shape, 'bg-foreground/10 text-muted-foreground')}
+      >
         {number}
       </span>
     );
@@ -348,7 +462,7 @@ function DayCell({ day, inPeriod, context, numbered = false }: DayCellProps) {
     <button
       type="button"
       data-day={day.date}
-      aria-label={t('day', { date, count: day.cityIds.length })}
+      aria-label={t('day', { date, count: new Set(day.cityIds).size })}
       aria-pressed={selected}
       tabIndex={context.tabbable === day.date ? 0 : -1}
       onClick={() => context.onSelect(day.date)}

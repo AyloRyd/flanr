@@ -179,7 +179,7 @@ The pages removed on 2026-12-08 come back one at a time, built for the map-first
 - [ ] Lists: managing the custom lists and the list pages (FR-LIST-003…005, FR-LIST-010). The left panel shows lists, but creating, editing and the list page need rework.
 - [ ] Search page for cities and lists (FR-SRCH-003…004). The search bar on the map finds cities; the full search needs rework.
 - [ ] Onboarding of past visits (FR-VIS-007).
-- [ ] Countries and regions (FR-STAT-002). What the screen shows: OI-031. The statistics page has places for the statistics by country and by region, marked as coming.
+- [ ] Countries and regions (FR-STAT-002). What the screen shows: OI-031.
 - [x] Statistics page over a chosen period (FR-STAT-001, FR-STAT-003…004, FR-STAT-007; resolves OI-025). `/users/{username}/stats` with the period in the URL, all time without one; the left panel links to it through `/me/stats`, which knows the username. `GET /v1/me/stats` and `GET /v1/users/{username}/stats` take `from` and `to` and return the period's numbers, cities, countries, days, records and the whole dated history for the ruler. The summary, the trip calendar, the records, the countries and cities, the ratings and a journal.
 
 **Done when:** every screen of §6.1 is in the web client, and the key flows are covered by Playwright.
