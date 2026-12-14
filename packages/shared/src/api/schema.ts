@@ -5263,6 +5263,344 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The statistics of the signed-in user for a period (FR-STAT-001…004, FR-STAT-007)
+         * @description Without `from` and `to` for all time, which counts undated visits and lived-in cities too (FR-STAT-001). A visit counts in a period when its whole date lies in it (FR-STAT-007).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The statistics */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            period: {
+                                from: string | null;
+                                to: string | null;
+                            };
+                            totals: {
+                                visits: number;
+                                cities: number;
+                                countries: number;
+                                regions: number;
+                                travelDays: number;
+                                livedIn: number;
+                                newCities: number | null;
+                                newCountries: number | null;
+                            };
+                            unplaced: {
+                                undated: number;
+                                imprecise: number;
+                            };
+                            cities: {
+                                cityId: number;
+                                name: string;
+                                countryCode: string;
+                                regionName: string | null;
+                                latitude: number;
+                                longitude: number;
+                                /** @enum {string} */
+                                settlementType: "city" | "town" | "village" | "hamlet";
+                                population: number | null;
+                                visits: number;
+                                livedIn: boolean;
+                                isNew: boolean;
+                                rating: number | null;
+                            }[];
+                            countries: {
+                                code: string;
+                                name: string;
+                                cities: number;
+                                visits: number;
+                                isNew: boolean;
+                            }[];
+                            days: {
+                                date: string;
+                                cityIds: number[];
+                            }[];
+                            months: {
+                                month: string;
+                                cityIds: number[];
+                            }[];
+                            years: {
+                                year: number;
+                                cityIds: number[];
+                            }[];
+                            records: {
+                                busiestDay: {
+                                    date: string;
+                                    cities: number;
+                                    days: number;
+                                } | null;
+                                longestStreak: {
+                                    from: string;
+                                    to: string;
+                                    days: number;
+                                } | null;
+                                busiestMonth: {
+                                    month: string;
+                                    visits: number;
+                                } | null;
+                            };
+                            history: {
+                                months: {
+                                    month: string;
+                                    visits: number;
+                                }[];
+                                years: {
+                                    year: number;
+                                    visits: number;
+                                }[];
+                                undated: number;
+                            };
+                            calendarFrom: string | null;
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description No valid session token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/{username}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The statistics of a user with a public profile for a period (FR-PROF-004)
+         * @description Part of the travel record, which a private profile hides (FR-PRIV-001). Without `from` and `to` for all time, which counts undated visits and lived-in cities too (FR-STAT-001). A visit counts in a period when its whole date lies in it (FR-STAT-007).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path: {
+                    username: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The statistics */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            period: {
+                                from: string | null;
+                                to: string | null;
+                            };
+                            totals: {
+                                visits: number;
+                                cities: number;
+                                countries: number;
+                                regions: number;
+                                travelDays: number;
+                                livedIn: number;
+                                newCities: number | null;
+                                newCountries: number | null;
+                            };
+                            unplaced: {
+                                undated: number;
+                                imprecise: number;
+                            };
+                            cities: {
+                                cityId: number;
+                                name: string;
+                                countryCode: string;
+                                regionName: string | null;
+                                latitude: number;
+                                longitude: number;
+                                /** @enum {string} */
+                                settlementType: "city" | "town" | "village" | "hamlet";
+                                population: number | null;
+                                visits: number;
+                                livedIn: boolean;
+                                isNew: boolean;
+                                rating: number | null;
+                            }[];
+                            countries: {
+                                code: string;
+                                name: string;
+                                cities: number;
+                                visits: number;
+                                isNew: boolean;
+                            }[];
+                            days: {
+                                date: string;
+                                cityIds: number[];
+                            }[];
+                            months: {
+                                month: string;
+                                cityIds: number[];
+                            }[];
+                            years: {
+                                year: number;
+                                cityIds: number[];
+                            }[];
+                            records: {
+                                busiestDay: {
+                                    date: string;
+                                    cities: number;
+                                    days: number;
+                                } | null;
+                                longestStreak: {
+                                    from: string;
+                                    to: string;
+                                    days: number;
+                                } | null;
+                                busiestMonth: {
+                                    month: string;
+                                    visits: number;
+                                } | null;
+                            };
+                            history: {
+                                months: {
+                                    month: string;
+                                    visits: number;
+                                }[];
+                                years: {
+                                    year: number;
+                                    visits: number;
+                                }[];
+                                undated: number;
+                            };
+                            calendarFrom: string | null;
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description The profile is private (FR-PRIV-001) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description No user has this username */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {

@@ -5,6 +5,7 @@ import {
   type LucideIcon,
   ArrowLeft,
   Bookmark,
+  ChartColumn,
   Earth,
   Eye,
   EyeOff,
@@ -171,6 +172,12 @@ function Home({
         {listRow('visited', MapPinCheck)}
         {listRow('planned', Bookmark)}
         {listRow('wishlist', Heart)}
+        {/* A guest has no statistics: the row sends them to sign in (FR-AUTH-002). */}
+        <NavItem
+          icon={ChartColumn}
+          label={t('stats')}
+          {...(data ? { href: '/me/stats' } : { onClick: signIn })}
+        />
       </NavSection>
 
       <NavSection title={t('explore')}>

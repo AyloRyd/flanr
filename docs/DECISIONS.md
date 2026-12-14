@@ -2,6 +2,14 @@
 
 Decisions made while preparing the project, with the reasons behind them. The concept and the SRS describe what Flanr is; this file explains why some choices were made. Newest first.
 
+## 2026-12-14
+
+- **A statistics page of the profile, `/users/{username}/stats`** (FR-STAT-007, resolves OI-025). The plan's profile paths are `/users/…`, not the `/u/…` of 2026-11-13. The left panel links to `/me/stats`, which sends the signed-in user on to their own page, so the panel needs no username. The owner reads their own statistics from `/v1/me/stats`, so they see them on a private profile too; anyone else gets 403 for a private profile.
+- **The period is chosen, not picked from presets.** The owner asked for any period rather than a list such as "last month" or "last three years". The page offers all time and any run of whole months: on a ruler of the dated visits by a click on a month or a year, or by dragging across months, by month and year in a popup, and by steps of the period's own length. The URL keeps the period in its shortest form (`?from=2024&to=2026`, `?from=2026-03&to=2026-05`), so it can be shared. The API also takes days.
+- **A visit counts in a period only when its whole date lies in it.** A visit in May counts for May and for its year, but not for half of May. Counting it in any period it touches would count it twice in two halves of a month; the visits left out are named in a note instead. Undated visits may lie in a period only when it starts before the registration.
+- **The calendar ends on the browser's today.** The server renders the page with its own day in UTC first, and the page switches to the browser's after hydration. Years of the calendar keep their whole shape, so their months line up.
+- **Visits keep the blue of the map's visits mode, lived-in cities its red**, on the ruler, the calendar and the countries. On a dark page more visits are brighter, not darker. Ratings keep the colours of appendix C.
+
 ## 2026-11-26
 
 - **Globe or flat map** as a map setting, remembered in the browser like the others (FR-MAP-002). The globe stays the default.

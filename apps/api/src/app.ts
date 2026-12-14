@@ -39,6 +39,8 @@ import { criteriaAdminPaths, registerCriteriaAdminRoutes } from './criteria-admi
 import { ratingPaths, registerRatingRoutes } from './rating-routes.ts';
 import type { RatingStore } from './ratings.ts';
 import { rateLimitWrites, type RateLimitOptions } from './rate-limit.ts';
+import { registerStatsRoutes } from './stats-routes.ts';
+import type { StatsStore } from './stats.ts';
 import { registerVisitRoutes, visitPaths } from './visit-routes.ts';
 import type { ProfileStore } from './users.ts';
 import type { VisitStore } from './visits.ts';
@@ -62,6 +64,7 @@ export interface AppDependencies {
   lists: ListStore;
   profiles: ProfileStore;
   accounts: AccountStore;
+  stats: StatsStore;
   /** The current time; replaced in tests. */
   now?: () => Date;
   writeRateLimit?: RateLimitOptions;
@@ -125,6 +128,7 @@ export function createApp({
   lists,
   profiles,
   accounts,
+  stats,
   now = () => new Date(),
   writeRateLimit = defaultWriteRateLimit,
 }: AppDependencies) {
@@ -198,6 +202,7 @@ export function createApp({
   registerProfileRoutes(app, profiles);
   registerAccountRoutes(app, { accounts, visits, livedCities, defaultLists, ratings, lists }, now);
   registerUserContentRoutes(app, { profiles, defaultLists, ratings, lists });
+  registerStatsRoutes(app, { stats, profiles }, now);
 
   // Clerk reports created, changed and deleted accounts here (FR-AUTH-003…005, FR-AUTH-009).
   app.post('/webhooks/clerk', async (c) => {
