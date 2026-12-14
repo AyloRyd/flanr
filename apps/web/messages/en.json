@@ -512,8 +512,8 @@
       "visits": "{count, plural, one {# visit} other {# visits}}",
       "new": "New",
       "livedIn": "Lived in",
-      "showAll": "Show all {count}",
-      "showFewer": "Show fewer"
+      "allCountries": "All {count, plural, one {# country} other {# countries}}",
+      "allCities": "All {count, plural, one {# city} other {# cities}}"
     },
     "ratings": {
       "title": "Ratings",
@@ -526,8 +526,72 @@
       "sometime": "Sometime in {month}",
       "undated": "{count, plural, one {# visit has} other {# visits have}} no date, so {count, plural, one {it is} other {they are}} not in the journal.",
       "visits": "{count, plural, one {# visit} other {# visits}}",
+      "facts": "{days, plural, one {# day} other {# days}}, {visits, plural, one {# visit} other {# visits}}",
+      "cities": "{count, plural, one {# city} other {# cities}}",
       "showAll": "Show all {count} months",
       "showMonth": "Show {month} as the period"
+    },
+    "tabs": {
+      "label": "Parts of the statistics",
+      "overview": "Overview",
+      "cities": "Cities",
+      "countries": "Countries"
+    },
+    "cityTable": {
+      "caption": "Cities of the period",
+      "search": "Search cities, regions and countries",
+      "country": "Country",
+      "allCountries": "All countries",
+      "option": "{label} ({count})",
+      "region": "Region",
+      "allRegions": "All regions",
+      "kind": "Visits",
+      "kinds": {
+        "all": "All cities",
+        "livedIn": "Lived in",
+        "new": "New in this period",
+        "again": "Visited more than once",
+        "once": "Visited once"
+      },
+      "rating": "Rating",
+      "ratings": {
+        "any": "Any rating",
+        "rated": "Rated",
+        "unrated": "Not rated",
+        "from9": "9 and higher",
+        "from8": "8 and higher",
+        "from7": "7 and higher",
+        "below7": "Below 7"
+      },
+      "reset": "Reset",
+      "count": "{count, plural, one {# city} other {# cities}}",
+      "countOf": "{shown} of {total, plural, one {# city} other {# cities}}",
+      "columns": {
+        "order": "Number",
+        "country": "Country",
+        "region": "Region",
+        "city": "City",
+        "population": "Population",
+        "visits": "Visits",
+        "rating": "Rating"
+      },
+      "livedIn": "Lived",
+      "none": "No city matches. Change the search or the filters.",
+      "empty": "No cities in this period."
+    },
+    "countryTable": {
+      "caption": "Countries of the period",
+      "columns": {
+        "order": "Number",
+        "country": "Country",
+        "cities": "Cities",
+        "visits": "Visits",
+        "regions": "Regions",
+        "livedIn": "Lived in",
+        "rating": "Average rating"
+      },
+      "showCities": "Show the cities of {country}",
+      "empty": "No countries in this period."
     }
   },
   "footer": {

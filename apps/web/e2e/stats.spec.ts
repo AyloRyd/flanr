@@ -60,6 +60,41 @@ test('the statistics show a period chosen on the ruler (FR-STAT-001, FR-STAT-007
   await expect(page.getByText('3 visits to 2 cities in 1 country.')).toBeVisible();
 });
 
+test('the tabs list every city and country of the period (FR-STAT-007)', async ({
+  page,
+  freshUser,
+}) => {
+  const me = await signInWithVisits(page, freshUser);
+  await page.goto(`/users/${me.username}/stats`);
+  const tabs = page.getByRole('navigation', { name: stats.tabs.label });
+
+  await tabs.getByRole('link', { name: stats.tabs.countries }).click();
+  await expect(page).toHaveURL(`/users/${me.username}/stats/countries`);
+  const countries = page.getByRole('table', { name: stats.countryTable.caption });
+  await countries.getByRole('link', { name: 'Germany' }).click();
+
+  // A country opens the city table with its cities, the most visited first.
+  await expect(page).toHaveURL(`/users/${me.username}/stats/cities?country=DE`);
+  await expect(page.getByRole('combobox', { name: stats.cityTable.country })).toHaveValue('DE');
+  const cities = page.getByRole('table', { name: stats.cityTable.caption });
+  await expect(cities.getByRole('link')).toHaveText(['Hilden', 'Solingen']);
+  await page.getByRole('searchbox', { name: stats.cityTable.search }).fill('soli');
+  await expect(cities.getByRole('link')).toHaveText(['Solingen']);
+
+  // The tabs switch in the browser, and the back button returns to the previous one.
+  await page.goBack();
+  await expect(page).toHaveURL(`/users/${me.username}/stats/countries`);
+  await expect(countries).toBeVisible();
+
+  // A chosen period keeps the tab: last month only Hilden was visited.
+  await tabs.getByRole('link', { name: stats.tabs.cities }).click();
+  await page.getByRole('button', { name: `${monthName(lastMonth)}: 1 visit` }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`/users/${me.username}/stats/cities\\?from=\\d{4}-\\d{2}&to=\\d{4}-\\d{2}$`),
+  );
+  await expect(cities.getByRole('link')).toHaveText(['Hilden']);
+});
+
 test('a private profile shows its statistics only to its owner (FR-PRIV-001)', async ({
   page,
   browser,

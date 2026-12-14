@@ -12236,6 +12236,9 @@
                           "name": {
                             "type": "string"
                           },
+                          "nameEn": {
+                            "type": "string"
+                          },
                           "countryCode": {
                             "type": "string"
                           },
@@ -12286,6 +12289,7 @@
                         "required": [
                           "cityId",
                           "name",
+                          "nameEn",
                           "countryCode",
                           "regionName",
                           "latitude",
@@ -12781,6 +12785,9 @@
                           "name": {
                             "type": "string"
                           },
+                          "nameEn": {
+                            "type": "string"
+                          },
                           "countryCode": {
                             "type": "string"
                           },
@@ -12831,6 +12838,7 @@
                         "required": [
                           "cityId",
                           "name",
+                          "nameEn",
                           "countryCode",
                           "regionName",
                           "latitude",

@@ -15,6 +15,7 @@ function city(cityId: number, name: string, countryCode: string, regionId: numbe
   return {
     cityId,
     name,
+    nameEn: name,
     countryCode,
     countryName: countryCode === 'FR' ? 'France' : 'Germany',
     regionId,

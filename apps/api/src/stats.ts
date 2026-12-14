@@ -27,7 +27,8 @@ export function createStatsStore(sql: Sql): StatsStore {
           SELECT city_id AS "cityId" FROM lived_cities WHERE user_id = ${userId}`,
         // Coordinates are rounded to about a metre, as on the map.
         sql<StatsCityInfo[]>`
-          SELECT c.id AS "cityId", c.name_local AS name, c.country_code AS "countryCode",
+          SELECT c.id AS "cityId", c.name_local AS name, c.name_en AS "nameEn",
+            c.country_code AS "countryCode",
             country.name_en AS "countryName", c.region_1_id AS "regionId",
             region.name_en AS "regionName",
             round(ST_Y(c.centre)::numeric, 5)::float8 AS latitude,

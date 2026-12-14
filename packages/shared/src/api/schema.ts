@@ -5314,6 +5314,7 @@ export interface paths {
                             cities: {
                                 cityId: number;
                                 name: string;
+                                nameEn: string;
                                 countryCode: string;
                                 regionName: string | null;
                                 latitude: number;
@@ -5475,6 +5476,7 @@ export interface paths {
                             cities: {
                                 cityId: number;
                                 name: string;
+                                nameEn: string;
                                 countryCode: string;
                                 regionName: string | null;
                                 latitude: number;
