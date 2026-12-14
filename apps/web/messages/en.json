@@ -195,7 +195,6 @@
     "wishFailed": "The city could not be saved. Please try again.",
     "wishVisited": "You have already been to this city, so it is in your Visited list.",
     "logVisit": "Log a visit",
-    "visitSaved": "Visit saved.",
     "visitForm": {
       "title": "Log a visit to {city}",
       "description": "Enter the date as precisely as you remember it.",
@@ -356,18 +355,6 @@
       "close": "Close the panel",
       "backToMap": "Back to the map"
     },
-    "calendar": {
-      "title": "Trip calendar",
-      "years": "Year",
-      "summary": "{visits, plural, one {# visit} other {# visits}} on {days, plural, one {# day} other {# days}} in {year}",
-      "dayLabel": "{date}: {count, plural, one {# visit} other {# visits}}, {cities}",
-      "citiesOfDay": "Cities of the day",
-      "less": "Less",
-      "more": "More",
-      "period": "The calendar covers the days from {from}, from which on every visit has a day.",
-      "before": "{count, plural, one {# earlier visit is} other {# earlier visits are}} not on it.",
-      "notShown": "The calendar needs a period in which every visit has a day. {count, plural, =0 {Log a visit with its day to start it.} other {Your # visits have no day or a less exact date for now.}}"
-    },
     "north": "Turn the map north up",
     "zoom": "Zoom",
     "zoomIn": "Zoom in",
@@ -399,6 +386,7 @@
       "visited": "Visited",
       "planned": "Planned",
       "wishlist": "Wishlist",
+      "stats": "Statistics",
       "onMap": "{list} on the map",
       "explore": "Explore",
       "lists": "Lists",
@@ -450,6 +438,160 @@
       "newListPlaceholder": "Title of the list",
       "create": "Create",
       "failed": "This could not be changed. Please try again."
+    }
+  },
+  "stats": {
+    "metaTitle": "Statistics of {name}",
+    "heading": "Statistics of {name}",
+    "privateProfile": "{name} keeps their profile private, so their statistics are not shown.",
+    "period": {
+      "label": "Period",
+      "allTime": "All time",
+      "previous": "Earlier",
+      "previousTo": "Earlier: {period}",
+      "next": "Later",
+      "nextTo": "Later: {period}",
+      "choose": "Choose months",
+      "from": "From",
+      "to": "To",
+      "month": "Month",
+      "year": "Year",
+      "show": "Show these months",
+      "ruler": "Visits month by month",
+      "hint": "Choose a month or a year, or drag across months.",
+      "monthVisits": "{month}: {count, plural, =0 {no visits} one {# visit} other {# visits}}",
+      "yearOnly": "{count, plural, one {# visit} other {# visits}} with only the year",
+      "undated": "{count, plural, one {# visit} other {# visits}} without a date",
+      "undatedShort": "Undated"
+    },
+    "summary": {
+      "sentence": "{visits, plural, one {<b>#</b> visit} other {<b>#</b> visits}} to {cities, plural, one {<b>#</b> city} other {<b>#</b> cities}} in {countries, plural, one {<b>#</b> country} other {<b>#</b> countries}}.",
+      "empty": "No visits in this period.",
+      "emptyAllTime": "No visits yet.",
+      "figures": "More numbers",
+      "newCities": "{count, plural, one {<b>#</b> new city} other {<b>#</b> new cities}}",
+      "newCountries": "{count, plural, one {<b>#</b> new country} other {<b>#</b> new countries}}",
+      "travelDays": "{count, plural, one {<b>#</b> travel day} other {<b>#</b> travel days}}",
+      "regions": "{count, plural, one {<b>#</b> region} other {<b>#</b> regions}}",
+      "livedIn": "{count, plural, one {<b>#</b> city lived in} other {<b>#</b> cities lived in}}",
+      "undated": "{count, plural, one {# visit without a date} other {# visits without a date}} may lie in this period. {count, plural, one {It counts} other {They count}} only for all time.",
+      "imprecise": "{count, plural, one {# visit dated only by month or year reaches} other {# visits dated only by month or year reach}} beyond this period, so {count, plural, one {it is} other {they are}} not counted in it.",
+      "datedFrom": "The calendar, the records and the journal count only visits with a date, the first of them in {when}."
+    },
+    "calendar": {
+      "title": "Trip calendar",
+      "day": "{count, plural, =0 {No cities} one {# city} other {# cities}} on {date}",
+      "dayBefore": "{date}: before the calendar starts",
+      "fewer": "Fewer",
+      "more": "More",
+      "hatched": "Before the calendar starts",
+      "notPlaced": "{count, plural, one {# visit is} other {# visits are}} not on the calendar. It starts on {date}: from that day on every visit has a day.",
+      "startsOn": "The calendar starts on {date}: from that day on every visit has a day.",
+      "outside": "This period ends before the calendar starts on {date}: from that day on every visit has a day.",
+      "none": "The calendar starts on the first day from which every visit has a day. With a visit dated only by this month or this year, that day has not come yet.",
+      "chooseDay": "Choose a coloured day to see its cities.",
+      "visits": "{count, plural, one {# visit} other {# visits}}",
+      "yearSummary": "{visits, plural, one {# visit} other {# visits}} on {days, plural, one {# day} other {# days}}",
+      "earlierYears": "Show {count, plural, one {# earlier year} other {# earlier years}}"
+    },
+    "records": {
+      "title": "Records",
+      "busiestDay": "Busiest day",
+      "busiestDayValue": "{count, plural, one {# city} other {# cities}}",
+      "busiestDayTies": "{date}, the latest of {count} such days",
+      "longestStreak": "Longest streak",
+      "streakValue": "{count, plural, one {# day} other {# days}} in a row",
+      "busiestMonth": "Busiest month",
+      "busiestMonthValue": "{count, plural, one {# visit} other {# visits}}",
+      "show": "Show {period}"
+    },
+    "places": {
+      "countries": "Countries",
+      "cities": "Cities",
+      "countryFacts": "{cities, plural, one {# city} other {# cities}}, {visits, plural, one {# visit} other {# visits}}",
+      "visits": "{count, plural, one {# visit} other {# visits}}",
+      "new": "New",
+      "livedIn": "Lived in",
+      "allCountries": "All {count, plural, one {# country} other {# countries}}",
+      "allCities": "All {count, plural, one {# city} other {# cities}}"
+    },
+    "ratings": {
+      "title": "Ratings",
+      "summary": "{rated} of {cities, plural, one {# city} other {# cities}} rated, {average} on average",
+      "bar": "{rating}: {count, plural, one {# city} other {# cities}}",
+      "none": "None of these cities has a rating yet."
+    },
+    "journal": {
+      "title": "Journal",
+      "sometime": "Sometime in {month}",
+      "undated": "{count, plural, one {# visit has} other {# visits have}} no date, so {count, plural, one {it is} other {they are}} not in the journal.",
+      "visits": "{count, plural, one {# visit} other {# visits}}",
+      "facts": "{days, plural, one {# day} other {# days}}, {visits, plural, one {# visit} other {# visits}}",
+      "cities": "{count, plural, one {# city} other {# cities}}",
+      "showAll": "Show all {count} months",
+      "showMonth": "Show {month} as the period"
+    },
+    "tabs": {
+      "label": "Parts of the statistics",
+      "overview": "Overview",
+      "cities": "Cities",
+      "countries": "Countries"
+    },
+    "cityTable": {
+      "caption": "Cities of the period",
+      "search": "Search cities, regions and countries",
+      "country": "Country",
+      "allCountries": "All countries",
+      "option": "{label} ({count})",
+      "region": "Region",
+      "allRegions": "All regions",
+      "kind": "Visits",
+      "kinds": {
+        "all": "All cities",
+        "livedIn": "Lived in",
+        "new": "New in this period",
+        "again": "Visited more than once",
+        "once": "Visited once"
+      },
+      "rating": "Rating",
+      "ratings": {
+        "any": "Any rating",
+        "rated": "Rated",
+        "unrated": "Not rated",
+        "from9": "9 and higher",
+        "from8": "8 and higher",
+        "from7": "7 and higher",
+        "below7": "Below 7"
+      },
+      "reset": "Reset",
+      "count": "{count, plural, one {# city} other {# cities}}",
+      "countOf": "{shown} of {total, plural, one {# city} other {# cities}}",
+      "columns": {
+        "order": "Number",
+        "country": "Country",
+        "region": "Region",
+        "city": "City",
+        "population": "Population",
+        "visits": "Visits",
+        "rating": "Rating"
+      },
+      "livedIn": "Lived",
+      "none": "No city matches. Change the search or the filters.",
+      "empty": "No cities in this period."
+    },
+    "countryTable": {
+      "caption": "Countries of the period",
+      "columns": {
+        "order": "Number",
+        "country": "Country",
+        "cities": "Cities",
+        "visits": "Visits",
+        "regions": "Regions",
+        "livedIn": "Lived in",
+        "rating": "Average rating"
+      },
+      "showCities": "Show the cities of {country}",
+      "empty": "No countries in this period."
     }
   },
   "footer": {

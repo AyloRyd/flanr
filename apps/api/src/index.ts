@@ -15,6 +15,7 @@ import { loadEnv } from './env.ts';
 import { createListStore } from './lists.ts';
 import { createLivedCityStore } from './lived-cities.ts';
 import { createRatingStore } from './ratings.ts';
+import { createStatsStore } from './stats.ts';
 import { createVisitStore } from './visits.ts';
 import {
   createProfileStore,
@@ -46,6 +47,7 @@ const app = createApp({
   lists: createListStore(sql),
   profiles: createProfileStore(sql),
   accounts: createAccountStore(sql, createClerkAccountRemover(env.CLERK_SECRET_KEY)),
+  stats: createStatsStore(sql),
   writeRateLimit: { limit: env.WRITE_RATE_LIMIT, windowMs: 60_000 },
 });
 

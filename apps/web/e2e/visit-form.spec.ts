@@ -51,7 +51,6 @@ test.describe('signed in', () => {
     await dialog.getByLabel(form.date, { exact: true }).fill('2025-03-14');
     await dialog.getByRole('button', { name: form.save }).click();
 
-    await expect(page.getByRole('status')).toHaveText(en.city.visitSaved);
     await expect(dialog).toBeHidden();
     expect(await visitsToCity(page)).toContainEqual(
       expect.objectContaining({ date: '2025-03-14', datePrecision: 'day' }),
@@ -66,7 +65,7 @@ test.describe('signed in', () => {
     await dialog.getByRole('radio', { name: 'May', exact: true }).check();
     await dialog.getByRole('button', { name: form.save }).click();
 
-    await expect(page.getByRole('status')).toHaveText(en.city.visitSaved);
+    await expect(dialog).toBeHidden();
     expect(await visitsToCity(page)).toContainEqual(
       expect.objectContaining({ date: '2024-05', datePrecision: 'month' }),
     );
@@ -104,7 +103,7 @@ test.describe('signed in', () => {
     await dialog.getByRole('checkbox').check();
     await dialog.getByRole('button', { name: form.save }).click();
 
-    await expect(page.getByRole('status')).toHaveText(en.city.visitSaved);
+    await expect(dialog).toBeHidden();
     const undated = (await visitsToCity(page)).filter((visit) => visit.date === null);
     expect(undated.length).toBeGreaterThan(before);
     expect(undated[0]?.beforeRegistration).toBe(true);
