@@ -195,7 +195,6 @@
     "wishFailed": "The city could not be saved. Please try again.",
     "wishVisited": "You have already been to this city, so it is in your Visited list.",
     "logVisit": "Log a visit",
-    "visitSaved": "Visit saved.",
     "visitForm": {
       "title": "Log a visit to {city}",
       "description": "Enter the date as precisely as you remember it.",
@@ -444,11 +443,6 @@
   "stats": {
     "metaTitle": "Statistics of {name}",
     "heading": "Statistics of {name}",
-    "sections": "Statistics",
-    "overview": "Overview",
-    "countries": "Countries",
-    "regions": "Regions",
-    "soon": "Soon",
     "privateProfile": "{name} keeps their profile private, so their statistics are not shown.",
     "period": {
       "label": "Period",
@@ -486,7 +480,8 @@
     },
     "calendar": {
       "title": "Trip calendar",
-      "day": "{date}: {count, plural, =0 {no visits} one {# visit} other {# visits}}",
+      "day": "{count, plural, =0 {No cities} one {# city} other {# cities}} on {date}",
+      "dayBefore": "{date}: before the calendar starts",
       "fewer": "Fewer",
       "more": "More",
       "hatched": "Before the calendar starts",
