@@ -48,6 +48,8 @@ export const statsCitySchema = z.object({
   cityId: z.number().int(),
   /** The local name. */
   name: z.string(),
+  /** The English name, so that the city can be found by either. */
+  nameEn: z.string(),
   countryCode: z.string(),
   /** The English name of the first-level region; null in countries without regions. */
   regionName: z.string().nullable(),
@@ -147,6 +149,7 @@ export type UserStats = z.infer<typeof userStatsSchema>;
 export interface StatsCityInfo {
   cityId: number;
   name: string;
+  nameEn: string;
   countryCode: string;
   countryName: string;
   regionId: number | null;
@@ -289,6 +292,7 @@ function periodCities(
       {
         cityId: info.cityId,
         name: info.name,
+        nameEn: info.nameEn,
         countryCode: info.countryCode,
         regionName: info.regionName,
         latitude: info.latitude,

@@ -1,19 +1,22 @@
 'use client';
 
 import type { StatsCity, StatsCountry } from '@flanr/shared';
-import { House } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 import { RatingValue } from '@/components/city/rating-value';
 import { Button } from '@/components/ui/button';
 import { flagEmoji } from '@/lib/flag';
+import { LivedBadge, NewBadge } from './badges';
 import { CityLink } from './city-link';
+import { TabLink } from './stats-tabs';
 
-/** How many countries and cities show before the button for all of them. */
+/** How many countries and cities the overview shows; their tabs have all of them. */
 const shownCountries = 8;
 const shownCities = 10;
 
-/** The countries of the period (FR-STAT-002) and its cities, the most visited first. */
+/**
+ * The period's most visited countries (FR-STAT-002) and cities, with links to the tabs that
+ * have all of them.
+ */
 export function StatsPlaces({
   countries,
   cities,
@@ -32,8 +35,7 @@ export function StatsPlaces({
 
 function CountryList({ countries }: { countries: StatsCountry[] }) {
   const t = useTranslations('stats.places');
-  const [all, setAll] = useState(false);
-  const shown = all ? countries : countries.slice(0, shownCountries);
+  const shown = countries.slice(0, shownCountries);
   const peak = Math.max(1, ...countries.map((country) => country.visits));
 
   return (
@@ -59,15 +61,18 @@ function CountryList({ countries }: { countries: StatsCountry[] }) {
           </li>
         ))}
       </ul>
-      <ShowAll total={countries.length} limit={shownCountries} all={all} onChange={setAll} />
+      {countries.length > shownCountries && (
+        <Button asChild variant="outline" className="self-start">
+          <TabLink tab="countries">{t('allCountries', { count: countries.length })}</TabLink>
+        </Button>
+      )}
     </section>
   );
 }
 
 function CityRanking({ cities }: { cities: StatsCity[] }) {
   const t = useTranslations('stats.places');
-  const [all, setAll] = useState(false);
-  const shown = all ? cities : cities.slice(0, shownCities);
+  const shown = cities.slice(0, shownCities);
 
   return (
     <section aria-labelledby="stats-cities" className="flex flex-col gap-5">
@@ -83,12 +88,7 @@ function CityRanking({ cities }: { cities: StatsCity[] }) {
             </span>
             <CityLink city={city} className="flex-1 font-medium" />
             {city.isNew && <NewBadge />}
-            {city.livedIn && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-lived/10 px-1.5 py-0.5 text-xs font-medium text-lived">
-                <House aria-hidden className="size-3" />
-                {t('livedIn')}
-              </span>
-            )}
+            {city.livedIn && <LivedBadge label={t('livedIn')} />}
             {city.visits > 0 && (
               <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
                 {t('visits', { count: city.visits })}
@@ -100,7 +100,11 @@ function CityRanking({ cities }: { cities: StatsCity[] }) {
           </li>
         ))}
       </ol>
-      <ShowAll total={cities.length} limit={shownCities} all={all} onChange={setAll} />
+      {cities.length > shownCities && (
+        <Button asChild variant="outline" className="self-start">
+          <TabLink tab="cities">{t('allCities', { count: cities.length })}</TabLink>
+        </Button>
+      )}
     </section>
   );
 }
@@ -111,32 +115,5 @@ function SectionTitle({ id, title, count }: { id: string; title: string; count: 
       {title}
       <span className="text-base font-normal text-muted-foreground tabular-nums">{count}</span>
     </h2>
-  );
-}
-
-/** Marks a city or a country first visited in the period. */
-function NewBadge() {
-  const t = useTranslations('stats.places');
-  return (
-    <span className="shrink-0 rounded-md border border-visits-3/40 px-1.5 py-px text-xs font-medium text-visits-3">
-      {t('new')}
-    </span>
-  );
-}
-
-interface ShowAllProps {
-  total: number;
-  limit: number;
-  all: boolean;
-  onChange: (all: boolean) => void;
-}
-
-function ShowAll({ total, limit, all, onChange }: ShowAllProps) {
-  const t = useTranslations('stats.places');
-  if (total <= limit) return null;
-  return (
-    <Button variant="outline" className="self-start" onClick={() => onChange(!all)}>
-      {all ? t('showFewer') : t('showAll', { count: total })}
-    </Button>
   );
 }

@@ -1,13 +1,17 @@
 'use client';
 
 import type { UserStats } from '@flanr/shared';
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { historyRuler } from '@/lib/history-ruler';
 import type { Period } from '@/lib/stats-period';
+import { tabOfPath } from '@/lib/stats-tabs';
 import { cn } from '@/lib/utils';
 import { ChooseMonths } from './choose-months';
+import { CityTable } from './city-table';
+import { CountryTable } from './country-table';
 import { HistoryRulerView } from './history-ruler-view';
 import { PeriodHeader } from './period-header';
 import { RatingSpread } from './rating-spread';
@@ -16,6 +20,7 @@ import { StatsNavigationProvider, useStatsNavigation } from './stats-navigation'
 import { StatsPlaces } from './stats-places';
 import { StatsRecords } from './stats-records';
 import { StatsSummary } from './stats-summary';
+import { StatsTabs } from './stats-tabs';
 import { TripCalendar } from './trip-calendar';
 import { useToday } from './use-today';
 
@@ -30,7 +35,8 @@ interface StatsViewProps {
 /**
  * The statistics of a user over a period they choose (FR-STAT-001…004, FR-STAT-007): the
  * period's name and its numbers in a sentence, the ruler of the whole history to choose another
- * period from, and the period's calendar, records, places, ratings and journal.
+ * period from, and three tabs for the period: the overview of its calendar, records, places,
+ * ratings and journal, and the tables of all its cities and countries.
  */
 export function StatsView({ stats, period, serverToday }: StatsViewProps) {
   return (
@@ -42,6 +48,7 @@ export function StatsView({ stats, period, serverToday }: StatsViewProps) {
 
 function StatsSections({ stats, serverToday }: Omit<StatsViewProps, 'period'>) {
   const today = useToday(serverToday);
+  const tab = tabOfPath(usePathname());
   const { pending } = useStatsNavigation();
   const ruler = useMemo(() => historyRuler(stats.history, today), [stats.history, today]);
   const firstMonth = ruler.months[0]?.month ?? today.slice(0, 7);
@@ -68,17 +75,30 @@ function StatsSections({ stats, serverToday }: Omit<StatsViewProps, 'period'>) {
           }
         />
       </section>
-      {/* Keyed by the period, so that a chosen day or an opened list starts afresh. */}
-      <div
-        key={`${stats.period.from}/${stats.period.to}`}
-        aria-busy={pending}
-        className={cn('flex flex-col gap-16 sm:gap-20', loading)}
-      >
-        <TripCalendar stats={stats} today={today} />
-        <StatsRecords records={stats.records} />
-        <StatsPlaces countries={stats.countries} cities={stats.cities} />
-        <RatingSpread cities={stats.cities} />
-        <StatsJournal stats={stats} />
+      <div className="flex flex-col gap-10">
+        <StatsTabs
+          tab={tab}
+          counts={{ cities: stats.cities.length, countries: stats.countries.length }}
+        />
+        {tab === 'overview' ? (
+          // Keyed by the period, so that a chosen day or an opened month starts afresh.
+          <div
+            key={`${stats.period.from}/${stats.period.to}`}
+            aria-busy={pending}
+            className={cn('flex flex-col gap-16 sm:gap-20', loading)}
+          >
+            <TripCalendar stats={stats} today={today} />
+            <StatsRecords records={stats.records} />
+            <StatsPlaces countries={stats.countries} cities={stats.cities} />
+            <RatingSpread cities={stats.cities} />
+            <StatsJournal stats={stats} />
+          </div>
+        ) : (
+          // Not keyed: the search, filters and order of a table stay when the period changes.
+          <div aria-busy={pending} className={loading}>
+            {tab === 'cities' ? <CityTable stats={stats} /> : <CountryTable stats={stats} />}
+          </div>
+        )}
       </div>
     </div>
   );

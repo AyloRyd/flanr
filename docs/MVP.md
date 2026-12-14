@@ -179,8 +179,8 @@ The pages removed on 2026-12-08 come back one at a time, built for the map-first
 - [ ] Lists: managing the custom lists and the list pages (FR-LIST-003…005, FR-LIST-010). The left panel shows lists, but creating, editing and the list page need rework.
 - [ ] Search page for cities and lists (FR-SRCH-003…004). The search bar on the map finds cities; the full search needs rework.
 - [ ] Onboarding of past visits (FR-VIS-007).
-- [ ] Countries and regions (FR-STAT-002). What the screen shows: OI-031.
-- [x] Statistics page over a chosen period (FR-STAT-001, FR-STAT-003…004, FR-STAT-007; resolves OI-025). `/users/{username}/stats` with the period in the URL, all time without one; the left panel links to it through `/me/stats`, which knows the username. `GET /v1/me/stats` and `GET /v1/users/{username}/stats` take `from` and `to` and return the period's numbers, cities, countries, days, records and the whole dated history for the ruler. The summary, the trip calendar, the records, the countries and cities, the ratings and a journal.
+- [ ] Countries and regions (FR-STAT-002). The statistics page has a tab with all the period's countries (2026-12-14); the regions and anything more wait for OI-031.
+- [x] Statistics page over a chosen period (FR-STAT-001, FR-STAT-003…004, FR-STAT-007; resolves OI-025). `/users/{username}/stats` with the period in the URL, all time without one; the left panel links to it through `/me/stats`, which knows the username. `GET /v1/me/stats` and `GET /v1/users/{username}/stats` take `from` and `to` and return the period's numbers, cities, countries, days, records and the whole dated history for the ruler. The summary, the trip calendar, the records, the countries and cities, the ratings and a journal whose months fold open. Tabs at `/stats/cities` and `/stats/countries` hold tables of all the period's cities, searched, filtered and sorted in the browser in the order of the owner's own spreadsheet, and of all its countries.
 
 **Done when:** every screen of §6.1 is in the web client, and the key flows are covered by Playwright.
 
@@ -189,7 +189,7 @@ The pages removed on 2026-12-08 come back one at a time, built for the map-first
 ## Phase 9 — Statistics
 
 - [x] Summary: cities, countries, visits (FR-STAT-001). On the statistics page of Phase 8c, with a chosen period (FR-STAT-007).
-- [ ] Statistics by country and first-level region (FR-STAT-002). The statistics page lists the countries with their cities and visits and counts the regions; the screens by country and by region wait for OI-031.
+- [ ] Statistics by country and first-level region (FR-STAT-002). The countries tab of the statistics page lists every country with its cities, visits, regions, lived-in cities and average rating, and the page counts the regions; the statistics by region wait for OI-031.
 - [ ] Trip calendar from dated visits, with the coverage note (FR-STAT-003…004). Moved to Phase 8b.
 - [ ] Global statistics for guests: most visited and best rated cities (FR-STAT-005).
 
