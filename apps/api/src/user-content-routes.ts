@@ -20,11 +20,11 @@ import type { RatingStore } from './ratings.ts';
 import { idFromCursor, idParam, invalidCursor, json, problemResponse } from './route-helpers.ts';
 import type { ContentOwner, ProfileStore } from './users.ts';
 
-const userParams = z.object({ username: z.string().min(1).max(100) });
+export const userParams = z.object({ username: z.string().min(1).max(100) });
 const userListParams = userParams.extend({ listId: idParam });
 
 /** Responses of every route that shows the content of another user. */
-const contentErrors = {
+export const contentErrors = {
   400: problemResponse('Invalid request'),
   403: problemResponse('The profile is private (FR-PRIV-001)'),
   404: problemResponse('No user has this username'),
@@ -138,6 +138,23 @@ export interface UserContentStores {
 }
 
 /**
+ * Finds the user of the path, or answers why their travel record cannot be shown: there is no
+ * such user, or the profile is private (FR-PRIV-001).
+ */
+export async function findPublicOwner(
+  c: Context,
+  profiles: ProfileStore,
+  username: string,
+): Promise<{ owner: ContentOwner } | { response: Response }> {
+  const owner = await profiles.findContentOwner(username);
+  if (!owner) return { response: problem(c, 404, 'User not found') };
+  if (owner.profileVisibility === 'private') {
+    return { response: problem(c, 403, 'Profile is private') };
+  }
+  return { owner };
+}
+
+/**
  * What everyone, guests included, can see of a user's content. Of a private profile only the
  * public custom lists are shown (FR-PRIV-001, FR-PRIV-003), and of a public one everything but
  * the private custom lists (FR-LIST-005). The owner reads their own content through the routes
@@ -147,18 +164,7 @@ export function registerUserContentRoutes(
   app: OpenAPIHono<AuthEnv>,
   { profiles, defaultLists, ratings, lists }: UserContentStores,
 ): void {
-  /** Finds the user of the path, or answers why their content cannot be shown. */
-  async function publicOwner(
-    c: Context,
-    username: string,
-  ): Promise<{ owner: ContentOwner } | { response: Response }> {
-    const owner = await profiles.findContentOwner(username);
-    if (!owner) return { response: problem(c, 404, 'User not found') };
-    if (owner.profileVisibility === 'private') {
-      return { response: problem(c, 403, 'Profile is private') };
-    }
-    return { owner };
-  }
+  const publicOwner = (c: Context, username: string) => findPublicOwner(c, profiles, username);
 
   /** Finds the user of the path, whatever the visibility of the profile. */
   async function listOwner(

@@ -48,6 +48,16 @@
   --color-rating-8: #1f8e4f;
   --color-rating-9: #196839;
   --color-rating-10: #17a0f5;
+
+  /*
+   * Visits as the visits mode of the map colours them (FR-MAP-005), from one to many: the trip
+   * calendar and the statistics use them too. The lived-in colour is that of the map's houses.
+   */
+  --color-visits-1: var(--visits-1);
+  --color-visits-2: var(--visits-2);
+  --color-visits-3: var(--visits-3);
+  --color-visits-4: var(--visits-4);
+  --color-lived: #e11d48;
 }
 
 /*
@@ -75,6 +85,10 @@
   --border: oklch(0.91 0 0);
   --input: oklch(0.87 0 0);
   --ring: oklch(0.24 0 0);
+  --visits-1: #60a5fa;
+  --visits-2: #2563eb;
+  --visits-3: #1e40af;
+  --visits-4: #172554;
 }
 
 .dark,
@@ -99,6 +113,11 @@
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 18%);
   --ring: oklch(0.96 0 0);
+  /* On a dark page more visits are brighter, not darker. */
+  --visits-1: #1e40af;
+  --visits-2: #2563eb;
+  --visits-3: #60a5fa;
+  --visits-4: #bfdbfe;
 }
 
 /* Dark grey: between the light theme and the black one, for those who find black too stark. */
@@ -127,6 +146,14 @@
   [role='button']:not(:disabled) {
     cursor: pointer;
   }
+}
+
+/*
+ * Thin diagonal lines in the text colour, for what may hold visits nobody can place: the undated
+ * visits of the statistics and the days before the trip calendar starts.
+ */
+@utility hatched {
+  background-image: repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 5px);
 }
 
 /*

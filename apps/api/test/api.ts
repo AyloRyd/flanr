@@ -8,6 +8,7 @@ import { createDefaultListStore } from '../src/default-lists.ts';
 import { createListStore } from '../src/lists.ts';
 import { createLivedCityStore } from '../src/lived-cities.ts';
 import { createRatingStore } from '../src/ratings.ts';
+import { createStatsStore } from '../src/stats.ts';
 import { createProfileStore, ensureUser } from '../src/users.ts';
 import { createVisitStore } from '../src/visits.ts';
 
@@ -53,6 +54,7 @@ export function createTestApi(sql: Sql): TestApi {
       if (authProviderId === unremovableAuthAccount) throw new Error('Provider is down');
       removedAuthAccounts.push(authProviderId);
     }),
+    stats: createStatsStore(sql),
     now: testNow,
     writeRateLimit: { limit: 10_000, windowMs: 60_000 },
   });

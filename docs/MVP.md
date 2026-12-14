@@ -161,7 +161,7 @@ The interface is rebuilt around the map, as common map services are (SRS 0.17, �
 - [x] Population mode with larger markers above smaller ones; values inside markers as an option (FR-MAP-005). Markers are images with the value drawn in, so a larger one covers a smaller one completely; a house marks lived-in cities.
 - [x] Map settings behind a button at the top right, in a popup; the button moves aside for the city panel. An option shows the boundaries of all visited cities, another switches between the globe and a flat map (FR-MAP-002). A click on a city always moves the map to it. The criteria of the community rating are folded in the city panel. City names thinned by zoom and sized by population and capital status, with a dot (FR-MAP-003).
 - [x] Left panel with the Visited and Planned lists (FR-MAP-008), with a filter.
-- [x] Trip calendar (FR-STAT-003, FR-STAT-004), moved here from Phase 9. `GET /v1/trip-calendar`; a year at a time, a day's cities on click. Taken out of the left panel on 2026-11-26; the component waits for its place (OI-025).
+- [x] Trip calendar (FR-STAT-003, FR-STAT-004), moved here from Phase 9. `GET /v1/trip-calendar`; a year at a time, a day's cities on click. Taken out of the left panel on 2026-11-26; rebuilt for the statistics page of Phase 8c on 2026-12-14, which replaced the component.
 - [x] Search bar on the map at the top left after the button for the left panel, as on phones; the account menu at the top right above the map settings, the theme at the bottom of the left panel (SRS 0.27, §6.1).
 - [ ] Later in this phase: the profile's map opened in the workspace, a remembered default view, pictures for the landing page.
 
@@ -179,8 +179,8 @@ The pages removed on 2026-12-08 come back one at a time, built for the map-first
 - [ ] Lists: managing the custom lists and the list pages (FR-LIST-003…005, FR-LIST-010). The left panel shows lists, but creating, editing and the list page need rework.
 - [ ] Search page for cities and lists (FR-SRCH-003…004). The search bar on the map finds cities; the full search needs rework.
 - [ ] Onboarding of past visits (FR-VIS-007).
-- [ ] Countries and regions (FR-STAT-002). What the screen shows: OI-031.
-- [ ] Statistics: the summary and the trip calendar (FR-STAT-001, FR-STAT-003…004), see Phase 9. Where they are shown: OI-025.
+- [ ] Countries and regions (FR-STAT-002). What the screen shows: OI-031. The statistics page has places for the statistics by country and by region, marked as coming.
+- [x] Statistics page over a chosen period (FR-STAT-001, FR-STAT-003…004, FR-STAT-007; resolves OI-025). `/users/{username}/stats` with the period in the URL, all time without one; the left panel links to it through `/me/stats`, which knows the username. `GET /v1/me/stats` and `GET /v1/users/{username}/stats` take `from` and `to` and return the period's numbers, cities, countries, days, records and the whole dated history for the ruler. The summary, the trip calendar, the records, the countries and cities, the ratings and a journal.
 
 **Done when:** every screen of §6.1 is in the web client, and the key flows are covered by Playwright.
 
@@ -188,8 +188,8 @@ The pages removed on 2026-12-08 come back one at a time, built for the map-first
 
 ## Phase 9 — Statistics
 
-- [ ] Summary: cities, countries, visits (FR-STAT-001).
-- [ ] Statistics by country and first-level region (FR-STAT-002).
+- [x] Summary: cities, countries, visits (FR-STAT-001). On the statistics page of Phase 8c, with a chosen period (FR-STAT-007).
+- [ ] Statistics by country and first-level region (FR-STAT-002). The statistics page lists the countries with their cities and visits and counts the regions; the screens by country and by region wait for OI-031.
 - [ ] Trip calendar from dated visits, with the coverage note (FR-STAT-003…004). Moved to Phase 8b.
 - [ ] Global statistics for guests: most visited and best rated cities (FR-STAT-005).
 
