@@ -89,6 +89,24 @@ test('a guest opens the map and a city (FR-MAP-008, FR-MAP-004)', async ({ page 
   await expectSignInForm(page);
 });
 
+test('the left panel switches the theme and opens every theme, the dark grey among them (§6.1)', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/map');
+  const html = page.locator('html');
+  const nav = await openNavHome(page);
+
+  await nav.getByRole('button', { name: en.theme.switch }).click();
+  await expect(html).toHaveClass(/\bdark\b/);
+
+  // A dialog on wide screens, a page of the account screen on phones.
+  await nav.getByRole('button', { name: en.theme.more }).click();
+  await page.getByRole('radio', { name: new RegExp(`^${en.theme.dim}`) }).click();
+  await expect(html).toHaveClass(/\bdim\b/);
+  await expect(html).not.toHaveClass(/\bdark\b/);
+});
+
 test('the search bar above the map opens a found city (FR-SRCH-001, FR-MAP-004, §6.1)', async ({
   page,
 }) => {

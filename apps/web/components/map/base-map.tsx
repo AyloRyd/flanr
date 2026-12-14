@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
 import { Segmented } from '@/components/ui/segmented';
+import { isDarkTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import {
   basemapConfig,
@@ -105,7 +106,7 @@ export function BaseMap({
   const t = useTranslations('map');
   const { resolvedTheme } = useTheme();
   const look: MapLook = mapLook ?? {
-    light: resolvedTheme === 'dark' ? 'night' : 'day',
+    light: isDarkTheme(resolvedTheme) ? 'night' : 'day',
     palette: 'default',
   };
   const { light, palette } = look;
