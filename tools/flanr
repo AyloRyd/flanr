@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Starts everything Flanr needs for development (the database, the API and the web server) and
+# stops all of it again when it ends itself, in whichever way: on Ctrl+C, when its terminal
+# closes, when it is killed, or when a server fails.
+#
+# Once the web server answers, it prints the links to open and the account to sign in with when
+# testing the map. The Tailscale address and the account come from the gitignored .env
+# (DEV_TAILSCALE_URL, DEV_TEST_LOGIN_EMAIL, DEV_TEST_LOGIN_PASSWORD), never from this file: the
+# repository is public.
+#
+# To have it as a command: ln -s "$PWD/tools/flanr" ~/.local/bin/flanr
+set -euo pipefail
+
+# The checkout that this file is in, also when it is called through a link.
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
+
+web_port=3000
+paths=(/map /settings)
+
+# One value from .env, without sourcing the whole file into the environment.
+env_value() {
+  [[ -f .env ]] || return 0
+  { grep -E "^$1=" .env || true; } | tail -n 1 | cut -d= -f2- | sed -e 's/^["'\'']//' -e 's/["'\'']$//'
+}
+
+bold=$'\e[1m' dim=$'\e[2m' accent=$'\e[38;5;204m' reset=$'\e[0m'
+
+print_links() {
+  local tailscale email password
+  tailscale="$(env_value DEV_TAILSCALE_URL)"
+  email="$(env_value DEV_TEST_LOGIN_EMAIL)"
+  password="$(env_value DEV_TEST_LOGIN_PASSWORD)"
+  tailscale="${tailscale%/}"
+
+  printf '\n%s%s Flanr is running%s\n' "$bold" "$accent" "$reset"
+  printf '%sLocal%s\n' "$bold" "$reset"
+  for path in "${paths[@]}"; do printf '  http://localhost:%s%s\n' "$web_port" "$path"; done
+  printf '%sTailscale%s\n' "$bold" "$reset"
+  if [[ -n "$tailscale" ]]; then
+    for path in "${paths[@]}"; do printf '  %s%s\n' "$tailscale" "$path"; done
+  else
+    printf '  %sDEV_TAILSCALE_URL is empty in .env%s\n' "$dim" "$reset"
+  fi
+  printf '%sTest login%s\n' "$bold" "$reset"
+  printf '  email     %s\n' "${email:-${dim}DEV_TEST_LOGIN_EMAIL is empty in .env${reset}}"
+  printf '  password  %s\n\n' "${password:-${dim}DEV_TEST_LOGIN_PASSWORD is empty in .env${reset}}"
+}
+
+# Stops the servers, given their process group, and the database. The data of the database stays
+# in its volume.
+stop_all() {
+  kill -TERM -- "-$1"
+  for _ in {1..50}; do
+    kill -0 -- "-$1" || break
+    sleep 0.1
+  done
+  kill -KILL -- "-$1"
+  # In a session of its own, so that closing the terminal does not interrupt it.
+  setsid --wait docker compose stop
+} >/dev/null 2>&1 </dev/null
+
+stop() {
+  local status=$?
+  # A second Ctrl+C must not leave the rest running, nor a closed terminal that takes no output.
+  trap '' INT TERM HUP PIPE
+  trap - EXIT
+  set +e
+  printf '\nStopping the servers and the database…\n' 2>/dev/null
+  stop_all "$servers"
+  echo stopped >&"$lifeline"
+  exit "$status"
+}
+
+# A second start would fail on the port, and then stop the database of the first.
+if curl -s -o /dev/null "http://localhost:$web_port"; then
+  echo "Port $web_port is taken: Flanr, or another server, is already running." >&2
+  exit 1
+fi
+
+# The servers get a process group of their own, so that all their processes can be stopped at once.
+setsid pnpm dev </dev/null &
+servers=$!
+# The Claude app, for one, kills this script before it can stop anything. A process apart from it
+# reads from it until it ends, and does the stopping if the script did not say that it has.
+exec {lifeline}> >(
+  exec setsid --fork bash -c "$(declare -f stop_all); read -r || stop_all $servers" >/dev/null 2>&1
+)
+trap stop EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
+until curl -s -o /dev/null "http://localhost:$web_port"; do
+  # The servers failed to start: end with their exit code.
+  if ! kill -0 "$servers" 2>/dev/null; then
+    wait "$servers"
+    exit
+  fi
+  sleep 1
+done
+print_links
+
+wait "$servers"

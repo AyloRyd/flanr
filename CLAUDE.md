@@ -45,6 +45,8 @@ Do not run the full end-to-end suite on the owner's computer: it loads the lapto
 
 For a change the owner should see first (anything visible in the UI or on the map), start the dev server and let the owner try the change before the PR is merged. Keep a "Decisions worth a look" section in the PR description: the owner reads that part.
 
+Start and stop the dev server only with `tools/flanr` (the owner has it as the command `flanr`), never with `pnpm dev`, `next dev` or `docker compose` directly. It starts the database, the API and the web server together. To stop, end the script itself (Ctrl+C, closing its terminal, or the stop button of the app): it then stops all of them, the database container too, so that nothing keeps loading the owner's laptop. When something about starting or stopping changes, such as a new service, a port or a command, change the script in the same commit.
+
 Every time you start the dev server (or report that it is running), remind the owner of the Tailscale link to it and the login to test the map with. Both live in the gitignored `.env` (`DEV_TAILSCALE_URL`, `DEV_TEST_LOGIN_EMAIL`, `DEV_TEST_LOGIN_PASSWORD`), never in the repository. If a value is empty, say so and ask the owner for it.
 
 Every time you start the dev server, remind the owner, besides the usual localhost links:

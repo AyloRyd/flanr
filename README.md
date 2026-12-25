@@ -16,10 +16,10 @@ Requirements: Node.js 24 or newer, pnpm 10, Docker.
 ```bash
 cp .env.example .env
 pnpm install
-pnpm dev
+tools/flanr
 ```
 
-`pnpm dev` starts the database in Docker and runs both apps:
+`tools/flanr` starts the database in Docker and runs both apps. Ctrl+C, or closing the terminal, stops all of them, the database too; its data is kept. To have it as the command `flanr`, link it into a folder of your `PATH`: `ln -s "$PWD/tools/flanr" ~/.local/bin/flanr`.
 
 | Service  | URL                          |
 | -------- | ---------------------------- |
@@ -77,6 +77,7 @@ apps/api               Hono API
 packages/shared        Types and zod schemas shared by web and API, the API contract and client
 packages/db            Drizzle schema, migrations and database client
 packages/data-import   City data import from OpenStreetMap and Wikidata
+tools/flanr            Starts and stops the database, the API and the web server for development
 tools/osmium           Docker image with osmium for processing OSM extracts
 tools/tippecanoe       Docker image with tippecanoe for building PMTiles
 tools/tile-bench       Map stand and measurements for the city tiles
