@@ -159,6 +159,14 @@
 }
 
 /*
+ * While the map moves, the bars over it do not blur what lies behind them (useMovingMark). Their
+ * background lets hardly any of it through, but the browser would blur it for every frame.
+ */
+[data-map-moving] .backdrop-blur {
+  backdrop-filter: none;
+}
+
+/*
  * The map's attribution in black in both themes, on its light background (NFR-LIC-001). Its
  * links only change the cursor on hover.
  */

@@ -105,10 +105,12 @@ describe('GET /tiles/cities/:z/:x/:y (FR-MAP-003)', () => {
 
     await app.request('/tiles/cities/8/134/85.mvt');
     await app.request('/tiles/cities/8/134/85');
+    await app.request('/tiles/cities/8/134/85.mvt?part=points');
 
     expect(requested).toEqual([
       { z: 8, x: 134, y: 85 },
       { z: 8, x: 134, y: 85 },
+      { z: 8, x: 134, y: 85, part: 'points' },
     ]);
   });
 
@@ -118,7 +120,7 @@ describe('GET /tiles/cities/:z/:x/:y (FR-MAP-003)', () => {
     expect(response.status).toBe(204);
   });
 
-  it.each(['13/0/0', '2/4/0', '2/0/4', 'a/0/0', '2/-1/0', '2/1.5/0'])(
+  it.each(['13/0/0', '2/4/0', '2/0/4', 'a/0/0', '2/-1/0', '2/1.5/0', '2/1/1.mvt?part=roads'])(
     'rejects invalid coordinates %s with a problem response',
     async (path) => {
       const response = await createApp(dependencies).request(`/tiles/cities/${path}.mvt`);

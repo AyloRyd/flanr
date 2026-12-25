@@ -267,9 +267,22 @@ test('a signed-in user sees their cities and lists next to the map (FR-MAP-008, 
   const visitedList = leftPanel(page).getByRole('list', { name: workspace.lists.visited });
   await expect(visitedList.getByRole('listitem')).toHaveCount(2);
   await expect(visitedList).toContainText(workspace.lists.livedIn);
+  // The panel is there with the click, before the server has answered (FR-MAP-004).
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  const cityRequests = `**/map/cities/${visited}?*`;
+  await page.route(cityRequests, async (route) => {
+    await answered;
+    await route.continue();
+  });
   await visitedList.getByRole('button', { name: /Leverkusen/ }).click();
+  await expect(cityPanel(page, 'Leverkusen')).toHaveAttribute('aria-busy', 'true');
+  answer();
   await expect(page).toHaveURL(new RegExp(`/map/cities/${visited}$`));
-  await expect(cityPanel(page, 'Leverkusen')).toBeVisible();
+  await expect(cityPanel(page, 'Leverkusen')).not.toHaveAttribute('aria-busy');
+  await page.unroute(cityRequests);
 
   // The Planned list.
   await openNavList(page, workspace.nav.planned);

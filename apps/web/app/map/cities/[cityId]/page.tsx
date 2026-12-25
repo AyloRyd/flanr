@@ -23,8 +23,11 @@ export async function generateMetadata({ params }: CityPanelPageProps): Promise<
 
 /** The map with the city panel of one city open (FR-MAP-004). */
 export default async function CityPanelPage({ params }: CityPanelPageProps) {
-  const loaded = await loadCity((await params).cityId);
+  const { cityId } = await params;
+  const loading = loadOwnData(Number(cityId));
+  // Without the city the page is not found, whatever became of the user's data for it.
+  loading.catch(() => {});
+  const loaded = await loadCity(cityId);
   if (!loaded) notFound();
-  const own = await loadOwnData(loaded.city.id);
-  return <CityPanel city={loaded.city} rating={loaded.rating} own={own} />;
+  return <CityPanel city={loaded.city} rating={loaded.rating} own={await loading} />;
 }

@@ -65,7 +65,7 @@ The import filters the extract with osmium (it runs in Docker, nothing to instal
 
 ### Map tiles
 
-The API serves the city layer as vector tiles at `/tiles/cities/{z}/{x}/{y}.mvt`, built by PostGIS from boundaries that the import simplifies per zoom range. `pnpm tiles:build` builds the same layer as a PMTiles archive in `data/tiles/`. `tools/tile-bench` has a map page to look at both.
+The API serves the city layer as vector tiles at `/tiles/cities/{z}/{x}/{y}.mvt`, built by PostGIS from boundaries that the import simplifies per zoom range. The map takes them in two parts, `?part=points` and `?part=areas`. The API keeps built tiles in memory for an hour. `pnpm tiles:build` builds the same layer as a PMTiles archive in `data/tiles/`. `tools/tile-bench` has a map page to look at both.
 
 Unit and integration tests need the database to be running (`pnpm db:up`). They use a separate `flanr_test` database.
 

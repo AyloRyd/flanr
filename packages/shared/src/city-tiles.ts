@@ -11,6 +11,14 @@ export const cityTileLayers = {
 
 export const cityTileMaxZoom = 12;
 
+/**
+ * The parts of a tile that the map asks for on their own, so that a change to the names of the
+ * cities does not make it lay out every boundary again: the points, and the areas with the
+ * boundaries and the outlines of municipalities.
+ */
+export const cityTileParts = ['points', 'areas'] as const;
+export type CityTilePart = (typeof cityTileParts)[number];
+
 export type SettlementType = 'city' | 'town' | 'village' | 'hamlet';
 
 /** Lowest zoom at which a settlement's point is in the tiles. Smaller settlements appear later. */

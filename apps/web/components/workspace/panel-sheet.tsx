@@ -46,6 +46,8 @@ interface PanelSheetProps {
   label: string;
   /** The frame: its place, size, border and corners. Its content scrolls inside it. */
   className: string;
+  /** The content is still loading. */
+  busy?: boolean;
   children: ReactNode;
 }
 
@@ -57,7 +59,7 @@ interface PanelSheetProps {
  * A drag starts only with the panel scrolled to its top, so that scrolling in it stays scrolling.
  * The content scrolls inside the frame, so that the frame's round corners also clip the scrollbar.
  */
-export function PanelSheet({ label, className, children }: PanelSheetProps) {
+export function PanelSheet({ label, className, busy = false, children }: PanelSheetProps) {
   const sheet = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -204,6 +206,7 @@ export function PanelSheet({ label, className, children }: PanelSheetProps) {
       <aside
         ref={sheet}
         aria-label={label}
+        aria-busy={busy || undefined}
         data-expanded={expanded || undefined}
         className={cn('flex flex-col overflow-hidden', className)}
       >
@@ -221,6 +224,8 @@ interface SheetBarProps {
   /** The full city page, which the expand button opens on wide screens. */
   pageHref: string;
   closeHref: string;
+  /** Called as well when the panel is closed. */
+  onClose?: () => void;
   labels: { expand: string; close: string; back: string };
 }
 
@@ -228,7 +233,7 @@ interface SheetBarProps {
  * The bar at the top of the panel. On a phone the expand button fills the screen with the sheet
  * instead of opening the page, and a full sheet has a back button instead.
  */
-export function SheetBar({ actions, pageHref, closeHref, labels }: SheetBarProps) {
+export function SheetBar({ actions, pageHref, closeHref, onClose, labels }: SheetBarProps) {
   const { expanded, expand, collapse } = useContext(SheetContext);
 
   return (
@@ -269,7 +274,12 @@ export function SheetBar({ actions, pageHref, closeHref, labels }: SheetBarProps
         </Button>
       )}
       <Button variant="ghost" size="icon" asChild>
-        <Link href={closeHref} aria-label={labels.close} title={labels.close}>
+        <Link
+          href={closeHref}
+          aria-label={labels.close}
+          title={labels.close}
+          onClick={() => onClose?.()}
+        >
           <X />
         </Link>
       </Button>

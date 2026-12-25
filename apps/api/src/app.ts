@@ -217,6 +217,7 @@ export function createApp({
       x: c.req.param('x'),
       // The file extension is optional: /tiles/cities/8/134/85.mvt
       y: c.req.param('y').replace(/\.mvt$/, ''),
+      part: c.req.query('part'),
     });
     if (!params.success) {
       return problem(c, 400, 'Invalid tile coordinates', params.error.issues[0]?.message);

@@ -4,12 +4,13 @@ import { createCityStore } from './cities.ts';
 import { createApp } from './app.ts';
 import { createCitySearch, createGeography } from './city-search.ts';
 import { getCityTile } from './city-tiles.ts';
+import { cacheTiles } from './tile-cache.ts';
 import {
   createClerkAccountRemover,
   createClerkTokenVerifier,
   createClerkWebhookReader,
 } from './clerk.ts';
-import { createSql, isDatabaseReachable } from './db.ts';
+import { createSql, createTileSql, isDatabaseReachable } from './db.ts';
 import { createDefaultListStore } from './default-lists.ts';
 import { loadEnv } from './env.ts';
 import { createListStore } from './lists.ts';
@@ -25,9 +26,14 @@ import {
 
 const env = loadEnv();
 const sql = createSql(env.DATABASE_URL);
+const tileSql = createTileSql(env.DATABASE_URL);
 const app = createApp({
   checkDatabase: () => isDatabaseReachable(sql),
-  getCityTile: (params) => getCityTile(sql, params),
+  getCityTile: cacheTiles((params) => getCityTile(tileSql, params), {
+    maxBytes: 64 * 1024 * 1024,
+    // As long as browsers may keep a tile (Cache-Control in app.ts).
+    maxAgeMs: 60 * 60 * 1000,
+  }),
   searchCities: createCitySearch(sql),
   cities: createCityStore(sql),
   geography: createGeography(sql),

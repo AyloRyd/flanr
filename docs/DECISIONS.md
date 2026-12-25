@@ -2,6 +2,14 @@
 
 Decisions made while preparing the project, with the reasons behind them. The concept and the SRS describe what Flanr is; this file explains why some choices were made. Newest first.
 
+## 2026-12-25
+
+- **The city tiles reach the map as three sources (FR-MAP-003, NFR-PERF-003).** The map stuttered because Flanr drew the boundary of every city in view with an opacity of 0 for all but the selected one, chosen by feature-state. Mapbox still builds, uploads and draws such lines: about a million points for each of two layers over Germany at zoom 8. Now the names have a source of their own, the areas that a click looks in are a fill that is never drawn, and the shown boundaries are a third source filtered to the selected and outlined cities. A change to a layer makes Mapbox lay out every layer of its source again, so the parts also no longer hold each other up. The tiles take `?part=points` or `?part=areas`; without it they have everything, as before.
+- **Tiles are built with an index for large boundaries and kept for an hour.** Far out only large boundaries are in a tile, and PostGIS read all of them to find these. An index on their extent does it. The tile queries are not prepared: PostgreSQL otherwise settles on one plan for all zooms after five queries, which took up to 13 s for some tiles. They have their own connections, so that a screen full of tiles does not hold up the pages. The API keeps built tiles in memory (64 MB, one hour), so new city data can take an hour to show on the map.
+- **The city panel opens with the click (FR-MAP-004)**, with the name the map already knows and grey blocks until the city's data is there. Before, nothing happened until the server had answered.
+- **Multisampling stays on every screen.** Turning it off on dense screens would save 1–3 ms of GPU time a frame, but Mapbox then draws the edge of the globe with a bright white rim.
+- **The bars over the map do not blur it while it moves.** They are 95 % opaque, so the blur is hardly visible, but the browser made it anew for every frame.
+
 ## 2026-11-26
 
 - **Globe or flat map** as a map setting, remembered in the browser like the others (FR-MAP-002). The globe stays the default.

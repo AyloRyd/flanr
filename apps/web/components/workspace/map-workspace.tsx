@@ -9,14 +9,18 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
+  useTransition,
   type ReactNode,
 } from 'react';
 import { AccountButton, AccountScreen } from '@/components/workspace/account-screen';
 import { NorthButton } from '@/components/map/north-button';
+import { useMovingMark } from '@/components/map/use-moving-mark';
 import { ZoomButtons } from '@/components/map/zoom-buttons';
 import { Button } from '@/components/ui/button';
+import { OpeningPanel, type OpeningCity } from '@/components/workspace/city-panel/opening-panel';
 import { CityControls, MapLookControls } from '@/components/workspace/map-controls';
 import { MapSearch } from '@/components/workspace/map-search';
 import { PhoneTabBar, type PhoneTab } from '@/components/workspace/phone-tabs';
@@ -119,11 +123,13 @@ interface MapWorkspaceProps {
 export function MapWorkspace({ data, children }: MapWorkspaceProps) {
   const t = useTranslations('workspace');
   const router = useRouter();
-  const panelOpen = usePathname().startsWith('/map/cities/');
+  const pathname = usePathname();
   const [prefs, changePrefs] = useMapPrefs();
   const [leftOpen, setLeftOpen] = useState(false);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [map, setMap] = useState<MapboxMap | null>(null);
+  const main = useRef<HTMLElement>(null);
+  useMovingMark(map, main);
 
   const select = useCallback((next: Selection | null) => {
     setSelection((before) => {
@@ -138,13 +144,32 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
       return next;
     });
   }, []);
+
+  // The panel of a city opens with the click and fills once its page has loaded: until then the
+  // page before it is still there, below.
+  const [isLoading, startLoading] = useTransition();
+  const [opening, setOpening] = useState<OpeningCity | null>(null);
+  const openCity = useCallback(
+    (next: Selection, name: string | null, { replace = false } = {}) => {
+      const page = `/map/cities/${next.cityId}`;
+      select(next);
+      setOpening({ cityId: next.cityId, name, settlementType: next.settlementType });
+      startLoading(() => (replace ? router.replace(page) : router.push(page)));
+    },
+    [router, select],
+  );
+  const openingCity =
+    isLoading && opening && pathname !== `/map/cities/${opening.cityId}` ? opening : null;
+  const panelOpen = openingCity !== null || pathname.startsWith('/map/cities/');
+
   const workspace = useMemo<Workspace>(
     () => ({
       selection,
       select,
+      openCity,
       showOnMap: (list) => changePrefs({ [list]: true }),
     }),
-    [selection, select, changePrefs],
+    [selection, select, openCity, changePrefs],
   );
 
   const account = useAccountScreen();
@@ -154,34 +179,35 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
     if (tab !== 'map' && !data) signIn();
   };
 
-  const openCity = (city: MapCity) => {
-    select({
-      cityId: city.cityId,
-      position: positionOf(city),
-      settlementType: city.settlementType,
-      bounds: null,
-    });
+  const openListedCity = (city: MapCity) => {
     // From the account screen of a phone the city takes the screen's place in the history.
-    if (account.open) {
-      account.leave();
-      router.replace(`/map/cities/${city.cityId}`);
-    } else {
-      router.push(`/map/cities/${city.cityId}`);
-    }
+    if (account.open) account.leave();
+    openCity(
+      {
+        cityId: city.cityId,
+        position: positionOf(city),
+        settlementType: city.settlementType,
+        bounds: null,
+      },
+      city.name,
+      { replace: account.open },
+    );
   };
 
   // A found city, or one of a custom list, has no position; the map moves once its panel has
   // the boundary.
   const openFoundCity = (city: CitySummary) => {
-    select({ cityId: city.id, position: null, settlementType: city.settlementType, bounds: null });
-    router.push(`/map/cities/${city.id}`);
+    openCity(
+      { cityId: city.id, position: null, settlementType: city.settlementType, bounds: null },
+      city.name,
+    );
   };
 
   const navProps = {
     data,
     onMap: { visited: prefs.visited, planned: prefs.planned, wishlist: prefs.wishlist },
     onOnMapChange: (list: MapList, shown: boolean) => changePrefs({ [list]: shown }),
-    onSelectCity: openCity,
+    onSelectCity: openListedCity,
     onSelectListCity: (city: CitySummary) => {
       if (account.open) account.leave();
       openFoundCity(city);
@@ -192,6 +218,7 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
     <WorkspaceContext.Provider value={workspace}>
       <main
         id="main"
+        ref={main}
         // Moves the map's folded attribution beside the open city panel, as the zoom buttons.
         data-city-panel={panelOpen || undefined}
         // Moves the map's logo and attribution above the bottom bar of phones.
@@ -273,6 +300,15 @@ export function MapWorkspace({ data, children }: MapWorkspaceProps) {
           </div>
 
           {children}
+          {openingCity && (
+            <OpeningPanel
+              city={openingCity}
+              onClose={() => {
+                setOpening(null);
+                select(null);
+              }}
+            />
+          )}
         </div>
 
         {/* The city panel of phones opens from the bottom over where the bar would be. */}

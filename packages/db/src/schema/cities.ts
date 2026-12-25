@@ -222,6 +222,12 @@ export const cityTileShapes = pgTable(
   (t) => [
     primaryKey({ columns: [t.cityId, t.minZoom] }),
     index('city_tile_shapes_geom_gix').using('gist', t.geom),
+    // The larger side of a boundary's box: tiles far out need only the few largest of them, and
+    // measuring every boundary took a second for each tile. The query of the tiles has the same
+    // expression (apps/api/src/city-tiles.ts).
+    index('city_tile_shapes_extent_idx').on(
+      sql`greatest(ST_XMax(${t.geom}) - ST_XMin(${t.geom}), ST_YMax(${t.geom}) - ST_YMin(${t.geom}))`,
+    ),
   ],
 );
 
