@@ -10,7 +10,7 @@ import {
   createClerkTokenVerifier,
   createClerkWebhookReader,
 } from './clerk.ts';
-import { createSql, isDatabaseReachable } from './db.ts';
+import { createSql, createTileSql, isDatabaseReachable } from './db.ts';
 import { createDefaultListStore } from './default-lists.ts';
 import { loadEnv } from './env.ts';
 import { createListStore } from './lists.ts';
@@ -26,9 +26,10 @@ import {
 
 const env = loadEnv();
 const sql = createSql(env.DATABASE_URL);
+const tileSql = createTileSql(env.DATABASE_URL);
 const app = createApp({
   checkDatabase: () => isDatabaseReachable(sql),
-  getCityTile: cacheTiles((params) => getCityTile(sql, params), {
+  getCityTile: cacheTiles((params) => getCityTile(tileSql, params), {
     maxBytes: 64 * 1024 * 1024,
     // As long as browsers may keep a tile (Cache-Control in app.ts).
     maxAgeMs: 60 * 60 * 1000,

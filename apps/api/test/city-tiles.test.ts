@@ -151,6 +151,19 @@ describe('getCityTile (FR-MAP-003)', () => {
     expect(names).not.toContain('Verschwunden');
   });
 
+  it('returns only the asked part of a tile', async () => {
+    const layersOf = async (part: 'points' | 'areas') => {
+      const data = await getCityTile(sql, { z: 10, x: 537, y: 342, part });
+      return data ? Object.keys(new VectorTile(new PbfReader(data)).layers).sort() : [];
+    };
+
+    expect(await layersOf('points')).toEqual([cityTileLayers.points]);
+    expect(await layersOf('areas')).toEqual([
+      cityTileLayers.boundaries,
+      cityTileLayers.municipalities,
+    ]);
+  });
+
   it('returns null for a tile without cities', async () => {
     expect(await getCityTile(sql, { z: 8, x: 0, y: 0 })).toBeNull();
   });

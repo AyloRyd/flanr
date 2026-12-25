@@ -27,6 +27,15 @@ describe('city tile cache (FR-MAP-003)', () => {
     expect(build).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the parts of a tile apart', async () => {
+    const { build, getTile } = setUp();
+
+    await getTile({ ...at(5), part: 'points' });
+    await getTile({ ...at(5), part: 'areas' });
+
+    expect(build).toHaveBeenCalledTimes(2);
+  });
+
   it('remembers empty tiles too', async () => {
     const { build, getTile } = setUp();
 

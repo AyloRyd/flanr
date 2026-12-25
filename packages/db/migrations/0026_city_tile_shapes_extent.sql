@@ -1,0 +1,1 @@
+CREATE INDEX "city_tile_shapes_extent_idx" ON "city_tile_shapes" USING btree (greatest(ST_XMax("geom") - ST_XMin("geom"), ST_YMax("geom") - ST_YMin("geom")));

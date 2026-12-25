@@ -50,7 +50,7 @@ export function cacheTiles(getTile: GetTile, options: TileCacheOptions): GetTile
   };
 
   return async (params) => {
-    const key = `${params.z}/${params.x}/${params.y}`;
+    const key = `${params.z}/${params.x}/${params.y}/${params.part ?? ''}`;
     const entry = entries.get(key);
     if (entry && now() - entry.storedAt < maxAgeMs) {
       // Moves the tile to the end, as the most recently used.
