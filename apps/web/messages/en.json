@@ -352,6 +352,7 @@
     },
     "panel": {
       "label": "City panel of {city}",
+      "loading": "City panel, loading",
       "expand": "Open the full page",
       "close": "Close the panel",
       "backToMap": "Back to the map"

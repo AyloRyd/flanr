@@ -1,5 +1,17 @@
-import { cityTileLayers, cityTileMaxZoom, municipalityMinZoom } from '@flanr/shared';
-import type { ExpressionSpecification, GeoJSONSource, Map as MapboxMap } from 'mapbox-gl';
+import {
+  boundaryMinZoom,
+  cityTileLayers,
+  cityTileMaxZoom,
+  municipalityMinZoom,
+  type CityTilePart,
+  type SettlementType,
+} from '@flanr/shared';
+import type {
+  ExpressionSpecification,
+  GeoJSONSource,
+  Map as MapboxMap,
+  VectorSourceSpecification,
+} from 'mapbox-gl';
 import {
   addCityDot,
   addMarkerImages,
@@ -16,9 +28,18 @@ import { hazeAround, type MarkerCollection, type UnvisitedList } from '@/lib/map
  * change of the base style, which removes all of them.
  */
 
+/**
+ * The city tiles reach the map as three sources. A change to a layer makes Mapbox lay out all
+ * layers of its source again, so the names, the areas of all cities and the few boundaries that
+ * are shown do not hold each other up.
+ */
 export const citySourceId = 'flanr-cities';
+const areaSourceId = 'flanr-city-areas';
+const boundarySourceId = 'flanr-city-boundaries';
 export const layerIds = {
   municipalities: 'flanr-municipality-outlines',
+  /** The areas of all cities, never drawn: a click or the pointer inside one finds the city. */
+  cityAreas: 'flanr-city-areas',
   boundaryFill: 'flanr-city-boundary-fill',
   boundaryLine: 'flanr-city-boundary-line',
   boundaryCasing: 'flanr-city-boundary-casing',
@@ -40,31 +61,47 @@ const casing = '#ffffff';
 const emissive = 1;
 
 const selected: ExpressionSpecification = ['boolean', ['feature-state', 'selected'], false];
-/** A boundary shown like the selected one: selected, or one of the user's outlined cities. */
-const shown: ExpressionSpecification = [
-  'any',
-  selected,
-  ['boolean', ['feature-state', 'outlined'], false],
-];
+
+/** The city tiles of the API, or the part of them that a source needs. */
+function cityTiles(part: CityTilePart): VectorSourceSpecification {
+  return {
+    type: 'vector',
+    tiles: [`${window.location.origin}/tiles/cities/{z}/{x}/{y}.mvt?part=${part}`],
+    maxzoom: cityTileMaxZoom,
+  };
+}
 
 /** All cities of Flanr from the API's vector tiles, and their boundaries for the highlight. */
 export function addCityTiles(map: MapboxMap): void {
   if (map.getSource(citySourceId)) return;
-  map.addSource(citySourceId, {
-    type: 'vector',
-    tiles: [`${window.location.origin}/tiles/cities/{z}/{x}/{y}.mvt`],
-    maxzoom: cityTileMaxZoom,
-  });
+  map.addSource(citySourceId, cityTiles('points'));
+  map.addSource(areaSourceId, cityTiles('areas'));
+  map.addSource(boundarySourceId, cityTiles('areas'));
   addMunicipalityOutlines(map);
-  const boundaries = { source: citySourceId, 'source-layer': cityTileLayers.boundaries };
-  // Boundaries are invisible until shown; the fill also lets a click inside a city find it.
+  map.addLayer({
+    id: layerIds.cityAreas,
+    type: 'fill',
+    source: areaSourceId,
+    'source-layer': cityTileLayers.boundaries,
+    minzoom: Math.min(...Object.values(boundaryMinZoom)),
+    filter: selectableAreas,
+    // Mapbox does not draw a layer whose opacity is plainly 0, but still finds its features. An
+    // opacity by feature would draw every boundary in view, a million points of them.
+    paint: { 'fill-opacity': 0 },
+  });
+  const boundaries = {
+    source: boundarySourceId,
+    'source-layer': cityTileLayers.boundaries,
+    // Until showBoundaries names the cities.
+    layout: { visibility: 'none' },
+  } as const;
   map.addLayer({
     id: layerIds.boundaryFill,
     type: 'fill',
     ...boundaries,
     paint: {
       'fill-color': highlight,
-      'fill-opacity': ['case', shown, 0.12, 0],
+      'fill-opacity': 0.12,
       'fill-emissive-strength': emissive,
     },
   });
@@ -75,7 +112,7 @@ export function addCityTiles(map: MapboxMap): void {
     paint: {
       'line-color': casing,
       'line-width': 5,
-      'line-opacity': ['case', shown, 0.9, 0],
+      'line-opacity': 0.9,
       'line-emissive-strength': emissive,
     },
   });
@@ -86,7 +123,6 @@ export function addCityTiles(map: MapboxMap): void {
     paint: {
       'line-color': highlight,
       'line-width': 2.5,
-      'line-opacity': ['case', shown, 1, 0],
       'line-emissive-strength': emissive,
     },
   });
@@ -108,6 +144,32 @@ export function addCityTiles(map: MapboxMap): void {
 }
 
 /**
+ * The areas that select their city: from the zoom of its settlement type on. The tiles have large
+ * boundaries earlier, but only to be outlined: a click in the empty land of a far-out map would
+ * otherwise pick a village.
+ */
+const selectableAreas: ExpressionSpecification = [
+  'step',
+  ['zoom'],
+  false,
+  ...[...new Set(Object.values(boundaryMinZoom))]
+    .sort((a, b) => a - b)
+    .flatMap((zoom) => [
+      zoom,
+      [
+        'in',
+        ['get', 'type'],
+        [
+          'literal',
+          (Object.keys(boundaryMinZoom) as SettlementType[]).filter(
+            (type) => boundaryMinZoom[type] <= zoom,
+          ),
+        ],
+      ],
+    ]),
+] as ExpressionSpecification;
+
+/**
  * Thin, pale outlines of municipalities (FR-MAP-001), a little lighter than the land at night and
  * a little darker by day. They lie under the roads and the boundaries of regions and countries of
  * the base map, which stay visible on top. The colour is opaque: a neighbour's outline on the
@@ -117,7 +179,7 @@ function addMunicipalityOutlines(map: MapboxMap): void {
   map.addLayer({
     id: layerIds.municipalities,
     type: 'line',
-    source: citySourceId,
+    source: areaSourceId,
     'source-layer': cityTileLayers.municipalities,
     minzoom: municipalityMinZoom,
     slot: 'bottom',
@@ -247,11 +309,17 @@ export function addSelectionLayer(map: MapboxMap, position: [number, number] | n
       ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: position }, properties: {} }]
       : [],
   });
-  if (map.getLayer(layerIds.selection)) return;
+  const visibility = position ? 'visible' : 'none';
+  if (map.getLayer(layerIds.selection)) {
+    map.setLayoutProperty(layerIds.selection, 'visibility', visibility);
+    return;
+  }
   map.addLayer({
     id: layerIds.selection,
     type: 'circle',
     source: layerIds.selection,
+    // Mapbox keeps tiles for every source with a visible layer, also for an empty one.
+    layout: { visibility },
     paint: {
       'circle-radius': [
         'interpolate',
@@ -277,13 +345,18 @@ export function addHazeLayer(map: MapboxMap, boundary: GeoJSON.MultiPolygon | nu
     type: 'FeatureCollection',
     features: boundary ? [{ type: 'Feature', geometry: hazeAround(boundary), properties: {} }] : [],
   });
-  if (map.getLayer(layerIds.haze)) return;
-  const below = map.getLayer(layerIds.boundaryFill) ? layerIds.boundaryFill : undefined;
+  const visibility = boundary ? 'visible' : 'none';
+  if (map.getLayer(layerIds.haze)) {
+    map.setLayoutProperty(layerIds.haze, 'visibility', visibility);
+    return;
+  }
+  const below = map.getLayer(layerIds.cityAreas) ? layerIds.cityAreas : undefined;
   map.addLayer(
     {
       id: layerIds.haze,
       type: 'fill',
       source: layerIds.haze,
+      layout: { visibility },
       paint: {
         'fill-color': '#ffffff',
         'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9.5, 0, 10.5, 0.25],
@@ -294,15 +367,12 @@ export function addHazeLayer(map: MapboxMap, boundary: GeoJSON.MultiPolygon | nu
   );
 }
 
-/** Highlights the boundary of one city in the tiles, or none (FR-MAP-004). */
-export function selectBoundary(map: MapboxMap, cityId: number | null, previous: number | null) {
+/** Highlights the name of the selected city, or none (FR-MAP-004). */
+export function selectName(map: MapboxMap, cityId: number | null, previous: number | null) {
   if (!map.getSource(citySourceId)) return;
-  // The boundary and the name of the city, which share the city's ID in the tiles.
-  for (const sourceLayer of [cityTileLayers.boundaries, cityTileLayers.points]) {
-    const target = { source: citySourceId, sourceLayer };
-    if (previous !== null) map.setFeatureState({ ...target, id: previous }, { selected: false });
-    if (cityId !== null) map.setFeatureState({ ...target, id: cityId }, { selected: true });
-  }
+  const target = { source: citySourceId, sourceLayer: cityTileLayers.points };
+  if (previous !== null) map.setFeatureState({ ...target, id: previous }, { selected: false });
+  if (cityId !== null) map.setFeatureState({ ...target, id: cityId }, { selected: true });
   // The name beside the city's marker.
   for (const source of [layerIds.visited, layerIds.unvisited]) {
     if (!map.getSource(source)) continue;
@@ -325,17 +395,27 @@ function moveNamesOffRing(map: MapboxMap, cityId: number | null): void {
 }
 
 /**
- * Shows the boundaries of these cities as the selected one's is shown, and hides those of the
- * cities shown before that are not among them.
+ * Shows the boundaries of these cities and of no others (FR-MAP-004): the selected city and the
+ * user's outlined ones. The layers hold nothing but these boundaries, and without any their
+ * source loads no tiles.
  */
-export function outlineBoundaries(map: MapboxMap, cityIds: number[], previous: number[]): void {
-  if (!map.getSource(citySourceId)) return;
-  const target = { source: citySourceId, sourceLayer: cityTileLayers.boundaries };
-  const next = new Set(cityIds);
-  for (const id of previous) {
-    if (!next.has(id)) map.setFeatureState({ ...target, id }, { outlined: false });
+export function showBoundaries(map: MapboxMap, cityIds: number[]): void {
+  const visibility = cityIds.length > 0 ? 'visible' : 'none';
+  for (const id of [layerIds.boundaryFill, layerIds.boundaryCasing, layerIds.boundaryLine]) {
+    if (!map.getLayer(id)) continue;
+    if (cityIds.length > 0) map.setFilter(id, isOneOf(cityIds, true, false));
+    map.setLayoutProperty(id, 'visibility', visibility);
   }
-  for (const id of next) map.setFeatureState({ ...target, id }, { outlined: true });
+}
+
+/** One value for the features with one of these IDs, of which there is at least one, else another. */
+function isOneOf(
+  ids: number[],
+  value: ExpressionSpecification | string | boolean,
+  otherwise: ExpressionSpecification | string | boolean,
+): ExpressionSpecification {
+  // Mapbox takes every ID once only.
+  return ['match', ['id'], [...new Set(ids)], value, otherwise];
 }
 
 function setSourceData(map: MapboxMap, id: string, data: GeoJSON.FeatureCollection): void {
@@ -352,7 +432,7 @@ export const clickableLayers = [
   layerIds.unvisited,
   layerIds.cityLabels,
   layerIds.cityPoints,
-  layerIds.boundaryFill,
+  layerIds.cityAreas,
 ];
 
 const population: ExpressionSpecification = ['coalesce', ['get', 'population'], 0];
@@ -687,7 +767,7 @@ const nameColors = {
 
 /** The name of a city from the tiles, left out where its marker has the name beside it. */
 function labelText(marked: number[]): ExpressionSpecification {
-  return ['case', ['in', ['id'], ['literal', marked]], '', ['get', 'name']];
+  return marked.length > 0 ? isOneOf(marked, '', ['get', 'name']) : ['get', 'name'];
 }
 
 /** Tells the names which cities have a marker now. */

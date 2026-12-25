@@ -168,8 +168,9 @@ export function BaseMap({
           // Added below as a folded button, on wide maps too.
           attributionControl: false,
           cooperativeGestures: cooperative,
-          // Smooth edges on boundaries and other lines, at some cost on weak devices.
-          antialias: true,
+          // Smooth edges on 3D buildings. The pixels of dense screens, such as those of phones,
+          // are too small to show steps, and there it is a third of the work of the GPU.
+          antialias: window.devicePixelRatio < 2,
           ...viewOptions,
         });
       } catch (error) {

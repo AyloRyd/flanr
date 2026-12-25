@@ -3,7 +3,7 @@
 import { boundaryMinZoom } from '@flanr/shared';
 import type { CapitalStatus, MapCity, SettlementType, UserMap } from '@flanr/shared';
 import type { Map as MapboxMap, MapMouseEvent, Popup } from 'mapbox-gl';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -19,9 +19,9 @@ import {
   addVisitedLayer,
   clickableLayers,
   layerIds,
-  outlineBoundaries,
-  selectBoundary,
+  selectName,
   setMarkedCities,
+  showBoundaries,
   showCityMarkers,
 } from '@/components/map/flanr-layers';
 import { useWorkspace } from '@/components/workspace/workspace-context';
@@ -133,8 +133,7 @@ function clearPanelRoom(map: MapboxMap) {
  */
 export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProps) {
   const t = useTranslations('map');
-  const router = useRouter();
-  const { selection, select } = useWorkspace();
+  const { selection, openCity } = useWorkspace();
   const [map, setMap] = useState<MapboxMap | null>(null);
   const pathname = usePathname();
   // Back from the city page, the map starts where it was and does not move to the city again.
@@ -191,22 +190,24 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   const selectedId = selection?.cityId ?? null;
   const selectedBoundary = selection?.boundary ?? null;
 
+  /** The selected city and the outlined ones, whose boundaries the map shows. */
+  const bounded = useMemo(
+    () => (selectedId === null ? outlined : [selectedId, ...outlined]),
+    [selectedId, outlined],
+  );
+
   /**
-   * The boundaries the map shows now: the selected one and the outlined ones. Kept apart from
-   * the state, so that the map clears exactly what it highlighted, also when the highlight came
-   * with the style.
+   * The city whose name the map highlights now. Kept apart from the state, so that the map clears
+   * exactly what it highlighted, also when the highlight came with the style.
    */
-  const highlighted = useRef<{ selected: number | null; outlined: number[] }>({
-    selected: null,
-    outlined: [],
-  });
+  const highlighted = useRef<number | null>(null);
 
   const current = useRef({
     visited,
     unvisited,
     shownUnvisited,
     marked,
-    outlined,
+    bounded,
     prefs,
     selectedPosition,
     selectedId,
@@ -218,7 +219,7 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
       unvisited,
       shownUnvisited,
       marked,
-      outlined,
+      bounded,
       prefs,
       selectedPosition,
       selectedId,
@@ -235,9 +236,9 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
     addCityLabels(target, now.marked);
     addSelectionLayer(target, now.selectedPosition);
     // A new style starts without any highlight.
-    selectBoundary(target, now.selectedId, null);
-    outlineBoundaries(target, now.outlined, []);
-    highlighted.current = { selected: now.selectedId, outlined: now.outlined };
+    selectName(target, now.selectedId, null);
+    showBoundaries(target, now.bounded);
+    highlighted.current = now.selectedId;
   }, []);
 
   useEffect(() => {
@@ -261,8 +262,8 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
   useEffect(() => {
     if (!map?.getSource(layerIds.selection)) return;
     addSelectionLayer(map, selectedPosition);
-    selectBoundary(map, selectedId, highlighted.current.selected);
-    highlighted.current.selected = selectedId;
+    selectName(map, selectedId, highlighted.current);
+    highlighted.current = selectedId;
   }, [map, selectedId, selectedPosition]);
 
   useEffect(() => {
@@ -271,9 +272,8 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
 
   useEffect(() => {
     if (!map?.getSource(layerIds.selection)) return;
-    outlineBoundaries(map, outlined, highlighted.current.outlined);
-    highlighted.current.outlined = outlined;
-  }, [map, outlined]);
+    showBoundaries(map, bounded);
+  }, [map, bounded]);
 
   // The map moves to a selected city once, and fits its boundary when the panel has it.
   const moved = useRef<{ cityId: number; fitted: boolean } | null>(
@@ -324,11 +324,10 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
         [point.x + 4, point.y + 4],
       ];
       const found = layers.length > 0 ? map.queryRenderedFeatures(box, { layers }) : [];
-      // A boundary larger than a marker comes before the zoom of its type, but only to be
-      // outlined: a click in the empty land of a far-out map would otherwise pick a village.
+      // While the map zooms out, the tiles of closer in are still there with their smaller areas.
       return found.filter(
         (feature) =>
-          feature.layer?.id !== layerIds.boundaryFill ||
+          feature.layer?.id !== layerIds.cityAreas ||
           boundaryMinZoom[feature.properties?.type as SettlementType] <= map.getZoom(),
       );
     };
@@ -351,8 +350,9 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
         flyToCity(map, [event.lngLat.lng, event.lngLat.lat], settlementType);
         moved.current = { cityId, fitted: false };
       }
-      select({ cityId, position, settlementType, bounds: null });
-      router.push(`/map/cities/${cityId}`);
+      // The areas of cities in the tiles have no names.
+      const name = typeof properties.name === 'string' ? properties.name : null;
+      openCity({ cityId, position, settlementType, bounds: null }, name);
     };
     const onMove = (event: MapMouseEvent) => {
       map.getCanvas().style.cursor = near(event).length > 0 ? 'pointer' : '';
@@ -363,7 +363,7 @@ export function WorkspaceMap({ data, prefs, onMap, className }: WorkspaceMapProp
       map.off('click', onClick);
       map.off('mousemove', onMove);
     };
-  }, [map, router, select]);
+  }, [map, openCity]);
 
   const { card, comingId } = useCityCard(map);
   // The card's data loads from the moment the pointer rests on a city, before the card shows.
