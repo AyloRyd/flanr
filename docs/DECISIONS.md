@@ -2,6 +2,22 @@
 
 Decisions made while preparing the project, with the reasons behind them. The concept and the SRS describe what Flanr is; this file explains why some choices were made. Newest first.
 
+## 2026-12-14
+
+- **A statistics page of the profile, `/users/{username}/stats`** (FR-STAT-007, resolves OI-025). The plan's profile paths are `/users/…`, not the `/u/…` of 2026-11-13. The left panel links to `/me/stats`, which sends the signed-in user on to their own page, so the panel needs no username. The owner reads their own statistics from `/v1/me/stats`, so they see them on a private profile too; anyone else gets 403 for a private profile.
+- **The period is chosen, not picked from presets.** The owner asked for any period rather than a list such as "last month" or "last three years". The page offers all time and any run of whole months: on a ruler of the dated visits by a click on a month or a year, or by dragging across months, by month and year in a popup, and by steps of the period's own length. The URL keeps the period in its shortest form (`?from=2024&to=2026`, `?from=2026-03&to=2026-05`), so it can be shared. The API also takes days.
+- **A visit counts in a period only when its whole date lies in it.** A visit in May counts for May and for its year, but not for half of May. Counting it in any period it touches would count it twice in two halves of a month; the visits left out are named in a note instead. Undated visits may lie in a period only when it starts before the registration.
+- **The calendar ends on the browser's today.** The server renders the page with its own day in UTC first, and the page switches to the browser's after hydration. Years of the calendar keep their whole shape, so their months line up.
+- **The statistics page has no profile header.** The owner had the avatar, the name and the tabs for the statistics by country and by region taken off; how those are shown is open (OI-031). The page keeps a heading for screen readers only.
+- **Pointing at a day of the calendar shows its date and the number of its cities**, as GitHub's calendar does, in the look of Flanr's own notes. One note serves the whole calendar and is drawn over the page, so that the scrolling row of weeks does not cut it off.
+- **No message after a visit is saved.** "Visit saved." under the button to log a visit moved the city panel; the owner had it removed. The dialog closes, and the panel shows the visit.
+- **Tabs for the overview, the cities and the countries**, under the ruler, at paths of their own (`/stats`, `/stats/cities`, `/stats/countries`). The period applies to all of them and stays when the tab changes. The page already has all of the period's statistics, so the browser switches tabs without asking the server; the address changes, so a tab can be shared and the back button works. There is no tab for regions until OI-031 is settled, as the owner asked.
+- **The city table follows the owner's own spreadsheet.** By default the countries run from A to Z, and in each the lived-in cities come first, then the most visited, then the largest; a country's name stands only at its first city while the table is in that order, like the coloured country cells of the spreadsheet. Any column sorts it; a third click on a header goes back to that order. The search finds the local and the English name, the region and the country without accents. The search, filters and order stay in the page rather than in the URL, and stay when the period changes; a filter for a country or region the new period lacks is set aside. The country table opens the city table of a country with `?country=`.
+- **The journal folds by month.** The owner asked for "each day" to fold, pointing at the example they liked, and the example folds months: the days are the lines of a month's timeline. The latest month is open; twelve show before a button for all of them.
+- **The overview keeps the most visited countries and cities** and links to their tabs instead of unfolding the lists.
+- **A country's average rating** is the mean of the user's ratings of its cities, to a tenth like the page's average of all ratings.
+- **Visits keep the blue of the map's visits mode, lived-in cities its red**, on the ruler, the calendar and the countries. On a dark page more visits are brighter, not darker. Ratings keep the colours of appendix C.
+
 ## 2026-11-26
 
 - **Globe or flat map** as a map setting, remembered in the browser like the others (FR-MAP-002). The globe stays the default.

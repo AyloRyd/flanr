@@ -24,7 +24,7 @@ interface LogVisitButtonProps {
   lived?: boolean;
   /** For the button itself, such as its corners when it is part of a group. */
   buttonClassName?: string;
-  /** For the block of the button and its status, such as its width in a row. */
+  /** For the block of the button, such as its width in a row. */
   className?: string;
 }
 
@@ -42,7 +42,6 @@ export function LogVisitButton({
 }: LogVisitButtonProps) {
   const t = useTranslations('city');
   const [open, setOpen] = useState(false);
-  const [saved, setSaved] = useState(false);
   const signIn = useSignIn();
 
   function openForm() {
@@ -50,7 +49,6 @@ export function LogVisitButton({
       signIn();
       return;
     }
-    setSaved(false);
     setOpen(true);
   }
 
@@ -65,9 +63,6 @@ export function LogVisitButton({
         <CalendarPlus aria-hidden />
         {t('logVisit')}
       </Button>
-      <p role="status" className="text-sm text-muted-foreground empty:hidden">
-        {saved && t('visitSaved')}
-      </p>
 
       {registeredOn !== null && (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -80,10 +75,7 @@ export function LogVisitButton({
             <VisitForm
               cityId={cityId}
               registeredOn={registeredOn}
-              onSaved={() => {
-                setOpen(false);
-                setSaved(true);
-              }}
+              onSaved={() => setOpen(false)}
               onCancel={() => setOpen(false)}
             />
           </DialogContent>
